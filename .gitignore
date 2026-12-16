@@ -1,0 +1,19 @@
+# Only the reviewed public edition belongs in this repository.
+/*
+!/.gitignore
+!/README.md
+!/.github/
+!/.github/workflows/
+!/.github/workflows/pages.yml
+!/site/
+/site/*
+!/site/index.html
+!/site/style.css
+!/site/app.js
+!/site/commander.js
+!/site/data.js
+!/site/README.md
+!/site/assets/
+/site/assets/*
+!/site/assets/edicao/
+!/site/assets/fonts/

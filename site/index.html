@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#17291e" />
+    <meta
+      name="description"
+      content="Sonic Curupira Beer: o arquivo de uma amizade, de RPG a Magic."
+    />
+    <title>Sonic Curupira Beer — A guilda</title>
+    <meta
+      property="og:image"
+      content="https://gierrejunior.github.io/sonic-curupira-beer/assets/edicao/taverna.webp"
+    />
+    <meta property="og:title" content="Sonic Curupira Beer" />
+    <meta
+      property="og:description"
+      content="A resenha é lendária. Explore as crônicas, as cartas e a taverna da guilda."
+    />
+    <link rel="icon" href="assets/edicao/brasao.webp" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Ir para o conteúdo</a>
+    <header class="header">
+      <div class="shell navbar">
+        <a class="brand" href="#inicio"
+          ><img src="assets/edicao/brasao.webp" alt="" /><span
+            >SONIC CURUPIRA<span class="brand-sub">BEER</span></span
+          ></a
+        ><button
+          id="menu"
+          class="icon-btn menu"
+          aria-expanded="false"
+          aria-controls="nav"
+          aria-label="Abrir navegação"
+        >
+          ☰
+        </button>
+        <nav id="nav" aria-label="Principal">
+          <a href="#inicio">Início</a><a href="#historia">História</a
+          ><a href="#jogos">Jogos</a><a href="#membros">Lendários</a
+          ><a href="#memorias">Acervo</a><a href="#memes">Memes</a
+          ><a href="#taverna">Taverna</a>
+        </nav>
+        <button
+          class="icon-btn theme-btn"
+          id="theme"
+          aria-label="Alternar tema"
+          title="Alternar tema"
+        >
+          ☀
+        </button>
+      </div>
+    </header>
+    <noscript
+      ><p class="shell notice">
+        Ative o JavaScript para navegar e usar as ferramentas da guilda.
+      </p></noscript
+    >
+    <main id="main" class="shell" tabindex="-1">
+      <section class="page" id="inicio">
+        <div class="hero">
+          <img
+            class="hero-art"
+            src="assets/edicao/taverna.webp"
+            srcset="
+              assets/edicao/taverna-768.webp  768w,
+              assets/edicao/taverna.webp     1536w
+            "
+            sizes="(max-width: 700px) 100vw, 74vw"
+            width="1536"
+            height="1024"
+            alt=""
+            fetchpriority="high"
+          />
+          <div class="hero-copy">
+            <p class="eyebrow hero-mark">A TAVERNA DA GUILDA</p>
+            <h1>A resenha<br />é <em>lendária.</em></h1>
+            <p>
+              Uma mesa de RPG virou muitos mundos. Entre dados, decks e partidas
+              que iam ser só mais uma, nasceu o Sonic Curupira Beer.
+            </p>
+            <div class="actions">
+              <a class="btn primary" href="#historia"
+                >Conheça a guilda <span aria-hidden="true">↗</span></a
+              >
+              <a class="btn secondary" href="#membros">Ver as cartas</a>
+            </div>
+          </div>
+          <p class="hero-caption">
+            <span aria-hidden="true">✦</span> A taverna do Curupira
+          </p>
+        </div>
+        <div class="home-paths">
+          <a href="#historia"
+            ><span class="path-icon" aria-hidden="true">✧</span
+            ><span
+              ><strong>Desde 2015</strong
+              ><small>Os primeiros registros</small></span
+            ><span aria-hidden="true">↗</span></a
+          >
+          <a href="#jogos"
+            ><span class="path-icon" aria-hidden="true">◈</span
+            ><span
+              ><strong><span id="stat-games">13</span> mundos</strong
+              ><small>Jogos e plataformas</small></span
+            ><span aria-hidden="true">↗</span></a
+          >
+          <a href="#memorias"
+            ><span class="path-icon" aria-hidden="true">▤</span
+            ><span
+              ><strong>Acervo da guilda</strong
+              ><small
+                ><span id="stat-archive">5</span> registros nesta edição</small
+              ></span
+            ><span aria-hidden="true">↗</span></a
+          >
+          <a href="#taverna"
+            ><span class="path-icon" aria-hidden="true">⚄</span
+            ><span
+              ><strong>Ferramentas</strong
+              ><small>Dados e mesa de Commander</small></span
+            ><span aria-hidden="true">↗</span></a
+          >
+        </div>
+        <section class="section guild-rooms" aria-labelledby="rooms-title">
+          <div class="section-title">
+            <div>
+              <h2 id="rooms-title">A mesa está posta.</h2>
+              <p>Do primeiro dado à próxima partida.</p>
+            </div>
+            <a class="text-link" href="#jogos"
+              >Todos os jogos <span aria-hidden="true">↗</span></a
+            >
+          </div>
+          <div class="room-grid">
+            <a class="room room-story" href="#historia">
+              <img
+                src="assets/edicao/cronicas.webp"
+                width="508"
+                height="1020"
+                alt=""
+                loading="lazy"
+              />
+              <div class="room-copy">
+                <span class="eyebrow">CRÔNICAS DA GUILDA</span>
+                <h3>Do d20 ao<br />Commander.</h3>
+                <p>
+                  Miniaturas de papel, Fight of Characters e noites de Magic.
+                </p>
+              </div>
+              <span class="room-arrow" aria-hidden="true">↗</span>
+            </a>
+            <a class="room room-cards" href="#membros">
+              <img
+                src="assets/edicao/grimorio.webp"
+                width="508"
+                height="1020"
+                alt=""
+                loading="lazy"
+              />
+              <div class="room-copy">
+                <span class="eyebrow">CRÔNICAS DA RESENHA</span>
+                <h3>Os lendários.</h3>
+                <p>Cartas de fãs para colecionar.</p>
+              </div>
+              <span class="room-arrow" aria-hidden="true">↗</span>
+            </a>
+            <a class="room room-tools" href="#taverna">
+              <img
+                src="assets/edicao/ferramentas.webp"
+                width="508"
+                height="1020"
+                alt=""
+                loading="lazy"
+              />
+              <div class="room-copy">
+                <span class="eyebrow">A TAVERNA</span>
+                <h3>O turno é seu.</h3>
+                <p>Role os dados ou abra uma mesa.</p>
+              </div>
+              <span class="room-arrow" aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </section>
+        <div class="section">
+          <div class="section-title">
+            <h2>Relíquias do acervo</h2>
+            <a class="text-link" href="#memorias"
+              >Ver o acervo <span aria-hidden="true">↗</span></a
+            >
+          </div>
+          <div id="home-gallery" class="gallery home-gallery"></div>
+        </div>
+      </section>
+      <section class="page" id="historia" hidden>
+        <div class="pagehead pagehead-historia">
+          <h1>Crônicas da <em>guilda.</em></h1>
+          <p>
+            Começamos com RPG. O resto é uma coleção de mundos, encontros e
+            lembranças. As datas abaixo são dos registros, não necessariamente
+            da primeira partida.
+          </p>
+        </div>
+        <div id="timeline" class="timeline"></div>
+        <div class="section">
+          <div class="section-title">
+            <div>
+              <span class="eyebrow">CRÔNICAS DA GUILDA</span>
+              <h2>Histórias de campanha</h2>
+            </div>
+          </div>
+          <div id="stories"></div>
+        </div>
+        <div class="section">
+          <div class="section-title">
+            <div>
+              <span class="eyebrow">BESTIÁRIO / RPG</span>
+              <h2>Personagens inesquecíveis</h2>
+            </div>
+          </div>
+          <div id="characters"></div>
+        </div>
+      </section>
+      <section class="page" id="jogos" hidden>
+        <div class="pagehead pagehead-jogos">
+          <h1>O <em>multiverso.</em></h1>
+          <p>
+            De Tormenta a Sea of Thieves, passando pela bagunça de Fight of
+            Characters.
+          </p>
+        </div>
+        <div class="toolbar">
+          <label for="game-type">Tipo de jogo</label
+          ><select id="game-type">
+            <option value="Todos">Todos os tipos</option></select
+          ><span id="game-count" class="muted" aria-live="polite"></span>
+        </div>
+        <div class="games" id="games"></div>
+      </section>
+      <section class="page" id="membros" hidden>
+        <div class="pagehead pagehead-cartas">
+          <p class="eyebrow">CRÔNICAS DA RESENHA</p>
+          <h1>Os <em>lendários.</em></h1>
+          <p>
+            Criaturas, mágicas e relíquias da guilda. Abra um booster ou faça a
+            sua versão de uma carta.
+          </p>
+          <div class="actions">
+            <button class="btn primary" id="draw-card">Sortear uma carta</button
+            ><button class="btn secondary" id="edit-cards">
+              Editar coleção
+            </button>
+          </div>
+        </div>
+        <p class="notice" id="edition-note">
+          Cartas de fãs com personagens e habilidades ficcionais. Protótipos
+          para partidas entre amigos.
+        </p>
+        <a
+          class="btn secondary"
+          id="local-card-download"
+          href="assets/local/SCB-Cartas-Card-Conjurer.zip"
+          download
+          hidden
+          >Baixar PNGs e fonte do Card Conjurer</a
+        >
+
+        <div class="filter-panel card-filters">
+          <label
+            >Buscar nas cartas<input
+              type="search"
+              id="card-search"
+              placeholder="Nome, tipo ou habilidade"
+          /></label>
+          <label
+            >Cor de mana<select id="card-color">
+              <option value="">Todas</option>
+              <option value="W">Branca</option>
+              <option value="U">Azul</option>
+              <option value="B">Preta</option>
+              <option value="R">Vermelha</option>
+              <option value="G">Verde</option>
+              <option value="C">Incolor</option>
+            </select></label
+          >
+          <p id="card-count" role="status"></p>
+        </div>
+        <div id="cards" class="cards"></div>
+        <section class="section panel booster" aria-labelledby="booster-title">
+          <div class="section-title">
+            <div>
+              <h2 id="booster-title">Booster da resenha</h2>
+              <p id="album-progress" role="status"></p>
+            </div>
+            <button class="btn primary" id="open-booster">
+              Abrir 3 cartas
+            </button>
+          </div>
+          <div id="booster-cards" class="cards"></div>
+          <details>
+            <summary>Ver meu álbum</summary>
+            <ul id="album-list"></ul>
+          </details>
+        </section>
+        <div class="section">
+          <div class="section-title">
+            <div>
+              <span class="eyebrow">SCB / MINIEXPANSÃO DO CAOS</span>
+              <h2>Mágicas e relíquias</h2>
+            </div>
+          </div>
+          <p class="muted" style="margin-bottom: 18px">
+            Piadas da guilda, uma taverna e a última cerveja.
+          </p>
+          <div class="cards" id="spell-cards"></div>
+        </div>
+        <div class="section">
+          <div class="section-title">
+            <div>
+              <span class="eyebrow">COMMANDER / ARQUIVO</span>
+              <h2>Decks da guilda</h2>
+            </div>
+          </div>
+          <div id="decks"></div>
+        </div>
+      </section>
+      <section class="page" id="memorias" hidden>
+        <div class="pagehead pagehead-acervo">
+          <h1>Acervo da <em>guilda.</em></h1>
+          <p id="archive-intro">
+            Ilustrações, brasão e outras relíquias da guilda. Procure por jogo,
+            ano ou palavra-chave.
+          </p>
+        </div>
+        <div class="filter-panel">
+          <label class="search-label" for="search">Buscar no acervo</label
+          ><input
+            id="search"
+            type="search"
+            placeholder="Busque por título, categoria ou ano"
+          />
+          <div class="filter-grid">
+            <label>Categoria<select id="cat"></select></label
+            ><label>Ano<select id="year"></select></label
+            ><label
+              >Formato<select id="format">
+                <option value="Todos">Todos</option>
+                <option value="foto">Imagens</option>
+                <option value="video">Vídeos</option>
+                <option value="favoritos">Favoritos</option>
+              </select></label
+            ><label
+              >Ordem<select id="sort">
+                <option value="recent">Mais recentes</option>
+                <option value="old">Mais antigos</option>
+                <option value="name">Título A–Z</option>
+              </select></label
+            >
+          </div>
+          <div class="toolbar">
+            <span id="archive-count" role="status"></span
+            ><button class="text-link" id="clear">Limpar filtros</button>
+          </div>
+        </div>
+        <div id="gallery" class="gallery"></div>
+        <div class="pagination" id="pagination"></div>
+      </section>
+      <section class="page" id="memes" hidden>
+        <div class="pagehead pagehead-memes">
+          <h1>Grimório do <em>caos.</em></h1>
+          <p>
+            Uma coleção de reações, referências e frases que encontraram seu
+            caminho até a guilda.
+          </p>
+          <div class="actions">
+            <button class="btn primary" id="random-meme">
+              ⚄ Comprar meme aleatório
+            </button>
+          </div>
+        </div>
+        <div class="gallery" id="meme-grid"></div>
+        <div class="section">
+          <div class="section-title">
+            <div>
+              <span class="eyebrow">ARQUIVO DE CITAÇÕES</span>
+              <h2>Frases lendárias</h2>
+            </div>
+            <button class="btn secondary" id="random-quote">
+              Sortear frase
+            </button>
+          </div>
+          <blockquote id="quote" class="quote">“Ou será que não?”</blockquote>
+          <div id="quotes"></div>
+        </div>
+      </section>
+      <section class="page" id="taverna" hidden>
+        <div class="pagehead pagehead-taverna">
+          <h1>A <em>taverna.</em></h1>
+          <p>Role os dados da próxima sessão ou monte uma mesa de Commander.</p>
+        </div>
+        <div class="tools-grid">
+          <article class="panel">
+            <span class="eyebrow">RPG / ROLADOR</span>
+            <h2>Role os dados</h2>
+            <div class="dice" id="dice-result" aria-live="polite">—</div>
+            <div class="dice-choices" id="dice-choices"></div>
+            <div class="tool-row">
+              <label
+                >Quantidade<input
+                  id="dice-qty"
+                  type="number"
+                  min="1"
+                  max="20"
+                  value="1" /></label
+              ><label
+                >Modificador<input
+                  id="dice-mod"
+                  type="number"
+                  min="-100"
+                  max="100"
+                  value="0"
+              /></label>
+            </div>
+            <button class="btn primary" id="roll">Rolar d20</button>
+            <p id="dice-detail" role="status" class="muted">
+              Escolha um dado e comece.
+            </p>
+            <ol id="roll-history" class="history-list"></ol>
+          </article>
+          <article class="panel">
+            <span class="eyebrow">MAGIC / COMMANDER</span>
+            <h2>Contador de vida</h2>
+            <p class="muted">
+              Ajuste a vida, o veneno e o dano de combate recebido de cada
+              comandante.
+            </p>
+            <label class="player-count"
+              >Jogadores<select id="player-count">
+                <option>2</option>
+                <option>3</option>
+                <option selected>4</option>
+                <option>5</option>
+                <option>6</option>
+              </select></label
+            >
+            <div id="life-grid" class="life-grid"></div>
+            <button class="btn secondary" id="reset-life">
+              Reiniciar partida</button
+            ><span id="life-status" class="muted" role="status"></span>
+          </article>
+        </div>
+        <div class="section">
+          <div class="section-title">
+            <div>
+              <span class="eyebrow">CONQUISTAS DO SITE</span>
+              <h2>Medalhas de exploração</h2>
+            </div>
+          </div>
+          <div id="achievements" class="achievement-grid"></div>
+        </div>
+        <div class="section">
+          <div class="section-title">
+            <div>
+              <span class="eyebrow">HALL DA FAMA</span>
+              <h2>Campeões da guilda</h2>
+            </div>
+          </div>
+          <div id="champions"></div>
+        </div>
+        <div class="section">
+          <div class="section-title">
+            <div>
+              <span class="eyebrow">ICEBERG / LORE</span>
+              <h2>Até onde vai a resenha?</h2>
+            </div>
+          </div>
+          <div class="iceberg">
+            <div>
+              <strong>Superfície</strong>
+              <p>RPG, Magic, Munchkin e partidas online.</p>
+            </div>
+            <div>
+              <strong>Abaixo da superfície</strong>
+              <p>
+                Os clipes de Fight of Characters, os registros antigos e a
+                coleção de memes.
+              </p>
+            </div>
+            <div>
+              <strong>Profundezas</strong>
+              <p>
+                Espaço reservado às histórias internas que a galera ainda vai
+                registrar.
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="section panel settings">
+          <h2>Oficina da guilda</h2>
+          <p>
+            Personalize as cartas, registre novas histórias e exporte suas
+            alterações. Tudo fica neste navegador até você exportar o conteúdo.
+          </p>
+          <div class="actions">
+            <button class="btn secondary" id="open-editor">Editar cartas</button
+            ><button class="btn secondary" id="add-entry">
+              Adicionar registro de texto</button
+            ><button class="btn secondary" id="export-data">Backup JSON</button
+            ><button class="btn primary" id="export-publish">
+              Exportar data.js para publicar</button
+            ><label class="btn secondary file-label"
+              >Importar JSON<input
+                type="file"
+                id="import-data"
+                accept=".json,application/json"
+            /></label>
+          </div>
+          <p class="muted" id="editor-status" role="status"></p>
+        </div>
+      </section>
+    </main>
+    <footer class="footer">
+      <div class="shell footer-row">
+        <a class="brand" href="#inicio"
+          ><img src="assets/edicao/brasao.webp" alt="" /><span
+            >SONIC CURUPIRA<span class="brand-sub">BEER</span></span
+          ></a
+        >
+        <p>
+          Um arquivo feito para a galera. Projeto de fãs, sem vínculo oficial
+          com os jogos.
+        </p>
+        <a class="text-link" href="#taverna">Ferramentas ↗</a>
+      </div>
+    </footer>
+    <dialog id="viewer" aria-label="Visualizador">
+      <div class="dialog-bar">
+        <span id="viewer-label">Acervo</span
+        ><button class="icon-btn" id="close-viewer" aria-label="Fechar">
+          ×
+        </button>
+      </div>
+      <div id="viewer-body"></div>
+      <div class="viewer-nav" id="viewer-nav">
+        <button class="btn secondary" id="prev-media">← Anterior</button
+        ><span id="viewer-index"></span
+        ><button class="btn secondary" id="next-media">Próximo →</button>
+      </div>
+    </dialog>
+    <dialog id="editor" aria-labelledby="editor-title">
+      <div class="dialog-bar">
+        <h2 id="editor-title">Editar coleção</h2>
+        <button class="icon-btn" id="close-editor" aria-label="Fechar">
+          ×
+        </button>
+      </div>
+      <div id="editor-body"></div>
+    </dialog>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <script src="data.js"></script>
+    <script src="commander.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
