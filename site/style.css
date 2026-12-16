@@ -2004,3 +2004,41 @@ nav a[aria-current="page"] {
 .rule-mana.G {
   background: #9bc8a5;
 }
+.skip:not(:focus) {
+  clip-path: inset(50%);
+}
+.page {
+  scroll-margin-top: 96px;
+}
+.card-hit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  background: transparent;
+  border: 0;
+  border-radius: 7px;
+}
+.card-hit:focus-visible {
+  outline-offset: 7px;
+}
+.mtg-footer .pt {
+  color: #201b12;
+}
+.life-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.life-player {
+  min-width: 0;
+}
+.counter-line {
+  text-align: left;
+}
+.counter-line span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 560px) {
+  .life-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

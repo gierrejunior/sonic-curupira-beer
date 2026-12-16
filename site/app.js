@@ -126,6 +126,16 @@ async function startGuild() {
       open ? "Fechar navegação" : "Abrir navegação",
     );
   };
+  document.addEventListener("keydown", (event) => {
+    if (
+      event.key === "Escape" &&
+      $("#nav").classList.contains("open") &&
+      !document.querySelector("dialog[open]")
+    ) {
+      $("#menu").click();
+      $("#menu").focus();
+    }
+  });
   function theme(v) {
     document.documentElement.dataset.theme = v;
     $("#theme").textContent = v === "light" ? "☾" : "☀";
@@ -147,6 +157,7 @@ async function startGuild() {
     `<option value="${esc(value)}">${esc(label)}</option>`;
   const uniq = (a) => [...new Set(a)];
   const archive = data.galeria;
+  let localCardsAvailable = false;
   if (localEdition) {
     $("#edition-note").textContent =
       "Protótipos com retratos da foto coletiva. Títulos e habilidades são ficcionais.";
@@ -155,7 +166,10 @@ async function startGuild() {
     $("#export-publish").hidden = true;
     fetch("assets/local/SCB-Cartas-Card-Conjurer.zip", { method: "HEAD" })
       .then((result) => {
-        if (result.ok) $("#local-card-download").hidden = false;
+        if (result.ok) {
+          localCardsAvailable = true;
+          $("#local-card-download").hidden = false;
+        }
       })
       .catch(() => {});
   } else {
@@ -181,7 +195,9 @@ async function startGuild() {
         archive.find((x) => x.cat === "Pokémon"),
         archive.find((x) => x.cat === "Magic" && x.ano === "2025"),
       ].filter(Boolean)
-    : archive.slice(0, 3);
+    : ["reliquia-brasao", "reliquia-dados", "reliquia-cronista"]
+        .map((id) => archive.find((item) => item.id === id))
+        .filter(Boolean);
   function drawHome() {
     $("#home-gallery").innerHTML = homeList.map((g) => tile(g)).join("");
   }
@@ -299,8 +315,10 @@ async function startGuild() {
     );
   }
   function card(m, i, detail = false, spell = false) {
-    const tag = detail ? "article" : "button";
-    return `<${tag} class="mtg" style="--ca:${esc(m.cores[0])};--cb:${esc(m.cores[1])}" ${detail ? "" : `data-${spell ? "spell" : "card"}="${i}" aria-label="Inspecionar ${esc(m.nome)}"`}><div class="mtg-title"><span>${esc(m.nome)}</span><span class="mana">${m.mana.map((c) => `<i class="${esc(c)}" title="${esc(manaNames[c] || c)}">${esc(symbols[c] || c)}</i>`).join("")}</span></div><div class="mtg-art"><img loading="${detail ? "eager" : "lazy"}" src="${esc(assetUrl(m.foto))}" alt=""></div><div class="mtg-type"><span>${spell ? esc(m.tipo) : "Criatura Lendária — " + esc(m.tipo)}</span><img class="set-mark" src="assets/edicao/simbolo.png" alt=""></div><div class="mtg-rules">${rulesText(m.habilidade)}<em>“${esc(m.frase)}”</em></div><div class="mtg-footer"><span>${String(m.numero).padStart(3, "0")} · ${esc(m.raridade)} · SCB</span>${m.poder ? `<span class="pt">${esc(m.poder)}</span>` : "<span>✦</span>"}</div></${tag}>`;
+    const action = detail
+      ? ""
+      : `<button class="card-hit" data-${spell ? "spell" : "card"}="${i}" aria-label="Inspecionar ${esc(m.nome)}"></button>`;
+    return `<article class="mtg" style="--ca:${esc(m.cores[0])};--cb:${esc(m.cores[1])}"><div class="mtg-title"><span>${esc(m.nome)}</span><span class="mana">${m.mana.map((c) => `<i class="${esc(c)}" title="${esc(manaNames[c] || c)}">${esc(symbols[c] || c)}</i>`).join("")}</span></div><div class="mtg-art"><img loading="${detail ? "eager" : "lazy"}" src="${esc(assetUrl(m.foto))}" alt=""></div><div class="mtg-type"><span>${spell ? esc(m.tipo) : "Criatura Lendária — " + esc(m.tipo)}</span><img class="set-mark" src="assets/edicao/simbolo.png" alt=""></div><div class="mtg-rules">${rulesText(m.habilidade)}<em>“${esc(m.frase)}”</em></div><div class="mtg-footer"><span>${String(m.numero).padStart(3, "0")} · ${esc(m.raridade)} · SCB</span>${m.poder ? `<span class="pt">${esc(m.poder)}</span>` : "<span>✦</span>"}</div>${action}</article>`;
   }
   const collection = [
     ...data.membros.map((item, index) => ({ item, index, spell: false })),
@@ -440,9 +458,13 @@ async function startGuild() {
     mediaList = [];
     $("#viewer-nav").hidden = true;
     $("#viewer-label").textContent = "Coleção de fãs";
+    const localPrint =
+      localCardsAvailable && !spell
+        ? `<a class="btn secondary" href="assets/local/cartas/SCB-${String(m.numero).padStart(3, "0")}.png" download>PNG do Card Conjurer</a>`
+        : "";
     $("#viewer-body").innerHTML =
       card(m, i, true, spell) +
-      `<p class="card-actions">${spell ? "" : `<button class="btn secondary" data-edit-one="${i}">Editar esta carta</button>`}<button class="btn primary" data-download-card="${i}" data-spell-kind="${spell}">Salvar PNG</button></p>`;
+      `<p class="card-actions">${spell ? "" : `<button class="btn secondary" data-edit-one="${i}">Editar esta carta</button>`}<button class="btn primary" data-download-card="${i}" data-spell-kind="${spell}">Salvar PNG</button>${localPrint}</p>`;
     openViewer();
     unlock("card");
   }
@@ -454,7 +476,7 @@ async function startGuild() {
   });
   viewer.addEventListener("close", () => {
     $("#viewer-body").innerHTML = "";
-    if (lastFocus?.isConnected) lastFocus.focus();
+    if (!editor.open && lastFocus?.isConnected) lastFocus.focus();
   });
   viewer.addEventListener("keydown", (e) => {
     if (!mediaList.length || e.target.tagName === "VIDEO") return;
@@ -608,6 +630,7 @@ async function startGuild() {
   $("#close-editor").onclick = () => editor.close();
   editor.addEventListener("close", () => {
     if (editorFocus?.isConnected) editorFocus.focus();
+    else if (route === "membros") $("#edit-cards").focus();
   });
   function cardEditor(i = 0) {
     const m = data.membros[i];
@@ -799,6 +822,7 @@ async function startGuild() {
       if (!was) unlock("fav");
       if (route === "memorias" && $("#format").value === "favoritos") {
         drawGallery();
+        ($("#gallery button") || $("#format")).focus();
       } else
         $$("[data-fav]")
           .filter((x) => x.dataset.fav === d.fav)
@@ -829,6 +853,7 @@ async function startGuild() {
     } else if (d.editOne !== undefined) {
       viewer.close();
       cardEditor(Number(d.editOne));
+      editorFocus = lastFocus;
     } else if (d.dice) {
       sides = Number(d.dice);
       drawDice();
