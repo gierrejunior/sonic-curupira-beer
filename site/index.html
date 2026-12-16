@@ -11,7 +11,7 @@
     <title>Sonic Curupira Beer — A guilda</title>
     <meta
       property="og:image"
-      content="https://gierrejunior.github.io/sonic-curupira-beer/assets/edicao/taverna.webp"
+      content="https://gierrejunior.github.io/sonic-curupira-beer/assets/edicao/brasao-capa.webp"
     />
     <meta property="og:title" content="Sonic Curupira Beer" />
     <meta
@@ -61,138 +61,143 @@
     >
     <main id="main" class="shell" tabindex="-1">
       <section class="page" id="inicio">
-        <div class="hero">
-          <img
-            class="hero-art"
-            src="assets/edicao/taverna.webp"
-            srcset="
-              assets/edicao/taverna-768.webp  768w,
-              assets/edicao/taverna.webp     1536w
-            "
-            sizes="(max-width: 700px) 100vw, 74vw"
-            width="1536"
-            height="1024"
-            alt=""
-            fetchpriority="high"
-          />
-          <div class="hero-copy">
-            <p class="eyebrow hero-mark">A TAVERNA DA GUILDA</p>
-            <h1>A resenha<br />é <em>lendária.</em></h1>
-            <p>
-              Uma mesa de RPG virou muitos mundos. Entre dados, decks e partidas
-              que iam ser só mais uma, nasceu o Sonic Curupira Beer.
+        <div class="guild-cover">
+          <div class="guild-cover-copy">
+            <p class="guild-cover-name">Sonic Curupira Beer</p>
+            <h1>A resenha <em>é lendária.</em></h1>
+            <p class="guild-cover-summary">
+              Das miniaturas de papel ao Commander no Tabletop Simulator. No
+              meio do caminho, uma arena de anime no Warcraft III.
             </p>
             <div class="actions">
               <a class="btn primary" href="#historia"
                 >Conheça a guilda <span aria-hidden="true">↗</span></a
               >
-              <a class="btn secondary" href="#membros">Ver as cartas</a>
+              <a class="btn secondary" href="#membros/planeswalkers"
+                >Planeswalkers da guilda</a
+              >
             </div>
           </div>
-          <p class="hero-caption">
-            <span aria-hidden="true">✦</span> A taverna do Curupira
-          </p>
+          <div class="guild-cover-art">
+            <img
+              class="guild-cover-forest"
+              src="assets/edicao/taverna-768.webp"
+              width="768"
+              height="512"
+              alt=""
+            />
+            <img
+              class="guild-cover-logo"
+              src="assets/edicao/brasao-capa.webp"
+              width="720"
+              height="716"
+              alt="Brasão da guilda, com o Curupira em chamas, cartas, uma árvore e um dado de vinte faces"
+              fetchpriority="high"
+            />
+          </div>
         </div>
-        <div class="home-paths">
-          <a href="#historia"
-            ><span class="path-icon" aria-hidden="true">✧</span
-            ><span
-              ><strong>Desde 2015</strong
-              ><small>Os primeiros registros</small></span
-            ><span aria-hidden="true">↗</span></a
-          >
-          <a href="#jogos"
-            ><span class="path-icon" aria-hidden="true">◈</span
-            ><span
-              ><strong><span id="stat-games">13</span> mundos</strong
-              ><small>Jogos e plataformas</small></span
-            ><span aria-hidden="true">↗</span></a
-          >
-          <a href="#memorias"
-            ><span class="path-icon" aria-hidden="true">▤</span
-            ><span
-              ><strong>Acervo da guilda</strong
-              ><small
-                ><span id="stat-archive">5</span> registros nesta edição</small
-              ></span
-            ><span aria-hidden="true">↗</span></a
-          >
-          <a href="#taverna"
-            ><span class="path-icon" aria-hidden="true">⚄</span
-            ><span
-              ><strong>Ferramentas</strong
-              ><small>Dados e mesa de Commander</small></span
-            ><span aria-hidden="true">↗</span></a
-          >
-        </div>
-        <section class="section guild-rooms" aria-labelledby="rooms-title">
+
+        <section
+          class="section guild-games"
+          aria-labelledby="guild-games-title"
+        >
           <div class="section-title">
-            <div>
-              <h2 id="rooms-title">A mesa está posta.</h2>
-              <p>Do primeiro dado à próxima partida.</p>
-            </div>
+            <h2 id="guild-games-title">Da mesa ao <em>lobby.</em></h2>
             <a class="text-link" href="#jogos"
-              >Todos os jogos <span aria-hidden="true">↗</span></a
+              >Ver todos os jogos <span aria-hidden="true">↗</span></a
             >
           </div>
-          <div class="room-grid">
-            <a class="room room-story" href="#historia">
-              <img
-                src="assets/edicao/cronicas.webp"
-                width="508"
-                height="1020"
-                alt=""
-                loading="lazy"
-              />
-              <div class="room-copy">
-                <span class="eyebrow">CRÔNICAS DA GUILDA</span>
-                <h3>Do d20 ao<br />Commander.</h3>
-                <p>
-                  Miniaturas de papel, Fight of Characters e noites de Magic.
-                </p>
-              </div>
-              <span class="room-arrow" aria-hidden="true">↗</span>
-            </a>
-            <a class="room room-cards" href="#membros">
-              <img
-                src="assets/edicao/grimorio.webp"
-                width="508"
-                height="1020"
-                alt=""
-                loading="lazy"
-              />
-              <div class="room-copy">
-                <span class="eyebrow">CRÔNICAS DA RESENHA</span>
-                <h3>Os lendários.</h3>
-                <p>Cartas de fãs para colecionar.</p>
-              </div>
-              <span class="room-arrow" aria-hidden="true">↗</span>
-            </a>
-            <a class="room room-tools" href="#taverna">
-              <img
-                src="assets/edicao/ferramentas.webp"
-                width="508"
-                height="1020"
-                alt=""
-                loading="lazy"
-              />
-              <div class="room-copy">
-                <span class="eyebrow">A TAVERNA</span>
-                <h3>O turno é seu.</h3>
-                <p>Role os dados ou abra uma mesa.</p>
-              </div>
-              <span class="room-arrow" aria-hidden="true">↗</span>
-            </a>
+          <div class="games guild-games-grid" id="home-games"></div>
+          <nav class="guild-other-games" aria-label="Outros jogos da guilda">
+            <a href="#jogos/munchkin">Munchkin</a>
+            <a href="#jogos/league-of-legends">League of Legends</a>
+            <a href="#jogos/ragnarok-online">Ragnarok Online</a>
+            <a href="#jogos/terraforming-mars">Terraforming Mars</a>
+            <a href="#jogos/rpg-de-mesa">Tormenta RPG</a>
+            <a href="#jogos/pokemon-tcg-pocket">Pokémon TCG Pocket</a>
+            <a href="#jogos/sea-of-thieves">Sea of Thieves</a>
+          </nav>
+          <p class="game-disclaimer">
+            Trechos de gameplay dos fãs. Partes do material de Fortnite são
+            marcas ou obras protegidas da Epic Games, Inc. Todos os direitos
+            reservados à Epic. Material independente e sem endosso da Epic.
+          </p>
+        </section>
+
+        <section
+          class="section guild-reactions"
+          aria-labelledby="guild-reactions-title"
+        >
+          <div class="guild-reactions-copy">
+            <h2 id="guild-reactions-title">Grimório do caos</h2>
+            <div
+              class="guild-reaction-text"
+              aria-live="polite"
+              aria-atomic="true"
+            >
+              <p id="home-joke-context">
+                Quando alguém diz que o plano é infalível.
+              </p>
+              <blockquote id="home-joke-quote">“Ou será que não?”</blockquote>
+            </div>
+            <div
+              class="guild-reaction-picker"
+              role="group"
+              aria-label="Escolher uma piada da guilda"
+            >
+              <button type="button" data-home-joke="meme-1" aria-pressed="true">
+                Ou será?
+              </button>
+              <button
+                type="button"
+                data-home-joke="meme-2"
+                aria-pressed="false"
+              >
+                Não tô suportando
+              </button>
+              <button
+                type="button"
+                data-home-joke="meme-3"
+                aria-pressed="false"
+              >
+                Meu garoto
+              </button>
+            </div>
+            <a class="text-link" href="#memes"
+              >Abrir o grimório <span aria-hidden="true">↗</span></a
+            >
+          </div>
+          <div class="guild-reactions-art">
+            <img
+              id="home-joke-art"
+              src="assets/edicao/arquiteta.webp"
+              width="508"
+              height="508"
+              alt=""
+              loading="lazy"
+            />
           </div>
         </section>
-        <div class="section">
-          <div class="section-title">
-            <h2>Relíquias do acervo</h2>
-            <a class="text-link" href="#memorias"
-              >Ver o acervo <span aria-hidden="true">↗</span></a
+
+        <div class="section guild-shortcuts">
+          <a href="#memorias" class="guild-shortcut">
+            <span class="guild-shortcut-icon" aria-hidden="true">▤</span>
+            <span
+              ><strong>Acervo da guilda</strong
+              ><small
+                >O brasão, as relíquias e as crônicas da resenha.</small
+              ></span
             >
-          </div>
-          <div id="home-gallery" class="gallery home-gallery"></div>
+            <span aria-hidden="true">↗</span>
+          </a>
+          <a href="#taverna" class="guild-shortcut">
+            <span class="guild-shortcut-icon" aria-hidden="true">⚄</span>
+            <span
+              ><strong>O turno é seu</strong
+              ><small>Role um dado ou abra uma mesa de Commander.</small></span
+            >
+            <span aria-hidden="true">↗</span>
+          </a>
         </div>
       </section>
       <section class="page" id="historia" hidden>
@@ -239,6 +244,11 @@
           ><span id="game-count" class="muted" aria-live="polite"></span>
         </div>
         <div class="games" id="games"></div>
+        <p class="game-disclaimer">
+          Trechos de gameplay dos fãs. Partes do material de Fortnite são marcas
+          ou obras protegidas da Epic Games, Inc. Todos os direitos reservados à
+          Epic. Material independente e sem endosso da Epic.
+        </p>
       </section>
       <section class="page" id="membros" hidden>
         <div class="pagehead pagehead-cartas">
@@ -289,6 +299,36 @@
           <p id="card-count" role="status"></p>
         </div>
         <div id="cards" class="cards"></div>
+        <section
+          class="section planeswalker-collection"
+          aria-labelledby="planeswalker-title"
+        >
+          <div class="section-title">
+            <div>
+              <h2 id="planeswalker-title" tabindex="-1">
+                Planeswalkers da guilda
+              </h2>
+              <p>
+                Nove cartas com lealdade, apelidos e poderes inspirados na
+                resenha.
+              </p>
+            </div>
+          </div>
+          <div class="actions" id="local-walker-actions" hidden>
+            <a
+              class="btn secondary"
+              id="local-walker-download"
+              href="assets/local/SCB-Planeswalkers-Card-Conjurer.zip"
+              download
+              hidden
+              >Baixar PNGs e editáveis</a
+            >
+            <a class="btn secondary" href="assets/local/cartas/quem-e-quem.jpg"
+              >Foto coletiva numerada</a
+            >
+          </div>
+          <div id="walker-cards" class="cards"></div>
+        </section>
         <section class="section panel booster" aria-labelledby="booster-title">
           <div class="section-title">
             <div>

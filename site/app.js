@@ -52,7 +52,24 @@ async function startGuild() {
       }
     },
   };
-  let data = clone(original);
+  const data = clone(original);
+  if (localEdition) {
+    for (const game of data.jogos) {
+      const publicGame = window.GUILDA.jogos.find(
+        (entry) => entry.nome === game.nome,
+      );
+      if (publicGame) Object.assign(game, publicGame);
+    }
+    const localCards = new Set(data.magicas.map(({ id }) => id));
+    for (const walker of window.GUILDA.magicas.filter(
+      (card) => card.lealdade && !localCards.has(card.id),
+    )) {
+      data.magicas.push({
+        ...walker,
+        foto: data.retratosPlaneswalkers?.[walker.id] || walker.foto,
+      });
+    }
+  }
   const editable = [
     "membros",
     "historias",
@@ -97,7 +114,7 @@ async function startGuild() {
   const pages = $$(".page").map((p) => p.id);
   let route = "inicio";
   function navigate(event) {
-    const target = location.hash.slice(1);
+    const [target, detail] = location.hash.slice(1).split("/");
     if (target === "main" && event) return;
     route = pages.includes(target) ? target : "inicio";
     $$(".page").forEach((p) => (p.hidden = p.id !== route));
@@ -116,6 +133,21 @@ async function startGuild() {
     if (event) $("#main").focus({ preventScroll: true });
     if (route === "taverna") drawAchievements();
     if (route === "memorias") drawGallery();
+    $$(".page[hidden] video[data-replay]").forEach((video) => video.pause());
+    if (route === "jogos" && detail) {
+      const game = data.jogos.find((entry) => entry.id === detail);
+      if (game) {
+        $("#game-type").value = "Todos";
+        drawGames();
+        goToTitle(document.getElementById("game-" + game.id));
+      }
+    }
+    if (route === "membros" && detail === "planeswalkers")
+      goToTitle($("#planeswalker-title"));
+  }
+  function goToTitle(heading) {
+    heading.focus({ preventScroll: true });
+    heading.scrollIntoView({ block: "start", behavior: "instant" });
   }
   window.addEventListener("hashchange", navigate);
   $("#menu").onclick = () => {
@@ -164,6 +196,14 @@ async function startGuild() {
     $("#archive-intro").textContent =
       "Fotos, capturas, vídeos e relíquias da guilda. Procure por jogo, ano ou palavra-chave.";
     $("#export-publish").hidden = true;
+    $("#local-walker-actions").hidden = false;
+    fetch("assets/local/SCB-Planeswalkers-Card-Conjurer.zip", {
+      method: "HEAD",
+    })
+      .then((result) => {
+        if (result.ok) $("#local-walker-download").hidden = false;
+      })
+      .catch(() => {});
     fetch("assets/local/SCB-Cartas-Card-Conjurer.zip", { method: "HEAD" })
       .then((result) => {
         if (result.ok) {
@@ -184,24 +224,6 @@ async function startGuild() {
   function tile(g, mem = false) {
     return `<article class="tile"><button class="media tile-media" data-media="${esc(g.id)}" aria-label="${g.video ? "Reproduzir" : "Ampliar"} ${esc(g.titulo)}"><img loading="lazy" class="${g.contain ? "contain" : ""}" src="${esc(assetUrl(g.foto))}" alt="${esc(g.alt || g.titulo)}"><span class="tile-icon" aria-hidden="true">${g.video ? "▶" : "↗"}</span></button><div class="tile-copy"><div><h3>${esc(g.titulo)}</h3><small>${esc(mem ? "Meme" : `${g.cat}${g.ano ? " · " + g.ano : ""}`)}</small></div>${mem ? "" : `<button class="icon-btn fav" data-fav="${esc(g.id)}" aria-pressed="${favs.has(g.id)}" aria-label="${favs.has(g.id) ? "Remover dos" : "Adicionar aos"} favoritos: ${esc(g.titulo)}">${favs.has(g.id) ? "★" : "☆"}</button>`}</div></article>`;
   }
-  $("#stat-games").textContent = data.jogos.length;
-  $("#stat-archive").textContent = archive.length;
-  const homeList = localEdition
-    ? [
-        archive.find((x) => x.ano === "2015"),
-        archive.find((x) => x.cat === "RPG" && x.titulo === "A galera na mesa"),
-        archive.find((x) => x.video && x.cat === "Fight of Characters"),
-        archive.find((x) => x.cat === "Ragnarok"),
-        archive.find((x) => x.cat === "Pokémon"),
-        archive.find((x) => x.cat === "Magic" && x.ano === "2025"),
-      ].filter(Boolean)
-    : ["reliquia-brasao", "reliquia-dados", "reliquia-cronista"]
-        .map((id) => archive.find((item) => item.id === id))
-        .filter(Boolean);
-  function drawHome() {
-    $("#home-gallery").innerHTML = homeList.map((g) => tile(g)).join("");
-  }
-  drawHome();
   $("#cat").innerHTML =
     opt("Todos", "Todas") +
     uniq(archive.map((g) => g.cat))
@@ -284,20 +306,78 @@ async function startGuild() {
     .sort()
     .map((group) => opt(group))
     .join("");
+  function gameCard(game, home = false) {
+    const source = game.fonte
+      ? `<a href="${esc(game.fonte)}" class="game-credit">${esc(game.credito)} <span aria-hidden="true">↗</span></a>`
+      : `<span class="game-credit">${esc(game.credito || "Acervo da guilda")}</span>`;
+    const heading = home
+      ? `<a href="#jogos/${esc(game.id)}">${esc(game.nome)}</a>`
+      : esc(game.nome);
+    const replayId = `replay-${home ? "home" : "jogos"}-${game.id}`;
+    const media = game.replay
+      ? `<video data-replay id="${esc(replayId)}" aria-label="${esc(game.alt)}" poster="${esc(assetUrl(game.capa))}" src="${esc(assetUrl(game.replay))}" preload="none" muted loop playsinline></video>
+         <button type="button" class="replay-button" data-replay-target="${esc(replayId)}" data-replay-name="${esc(game.nome)}" aria-controls="${esc(replayId)}" aria-label="Reproduzir replay de ${esc(game.nome)}"><span aria-hidden="true">▶</span> Reproduzir</button>`
+      : game.capa
+        ? `<img class="${game.enquadramento === "contain" ? "contain" : ""}" loading="lazy" src="${esc(assetUrl(game.capa))}" alt="${esc(game.alt)}">`
+        : "";
+    return `<article class="game"><div class="game-art">${media}</div><div class="game-copy">
+      <span class="eyebrow">${esc(game.grupo)}</span>
+      <h3${home ? "" : ` tabindex="-1" id="game-${esc(game.id)}"`}>${heading}</h3>
+      <p>${esc(game.desc)}</p>
+      <div class="game-links">${source}
+      ${!home && game.cat ? `<button class="text-link" data-game="${esc(game.cat)}">Ver registros ↗</button>` : ""}</div>
+    </div></article>`;
+  }
+  function setupReplay(container) {
+    for (const button of container.querySelectorAll("[data-replay-target]")) {
+      const video = document.getElementById(button.dataset.replayTarget);
+      const name = button.dataset.replayName;
+      function renderButton() {
+        const action = video.paused ? "Reproduzir" : "Pausar";
+        button.innerHTML = `<span aria-hidden="true">${video.paused ? "▶" : "Ⅱ"}</span> ${action}`;
+        button.setAttribute("aria-label", `${action} replay de ${name}`);
+      }
+      video.addEventListener("play", renderButton);
+      video.addEventListener("pause", renderButton);
+      const fail = () => {
+        button.textContent = "Replay indisponível";
+        button.setAttribute("aria-label", `Replay indisponível de ${name}`);
+        button.disabled = true;
+      };
+      video.addEventListener("error", fail);
+      button.onclick = () => {
+        if (video.paused) {
+          $$("video[data-replay]")
+            .filter((other) => other !== video)
+            .forEach((other) => other.pause());
+          video.play().catch((error) => {
+            if (error.name !== "AbortError") fail();
+          });
+        } else video.pause();
+      };
+    }
+  }
   function drawGames() {
     const group = $("#game-type").value;
     const list = data.jogos.filter(
       (g) => group === "Todos" || g.grupo === group,
     );
     $("#game-count").textContent = `${list.length} mundos`;
-    $("#games").innerHTML = list
-      .map(
-        (g) =>
-          `<article class="game"><div class="game-art">${g.foto ? `<img loading="lazy" src="${esc(assetUrl(g.foto))}" alt="">` : `<span aria-hidden="true">${esc(g.icone)}</span>`}</div><div class="game-copy"><span class="eyebrow">${esc(g.grupo)}</span><h3>${esc(g.nome)}</h3><p>${esc(g.desc)}</p>${g.cat ? `<button class="text-link" data-game="${esc(g.cat)}">Ver registros ↗</button>` : ""}</div></article>`,
-      )
-      .join("");
+    $("#games").innerHTML = list.map((g) => gameCard(g)).join("");
+    setupReplay($("#games"));
   }
-  $("#game-type").onchange = drawGames;
+  const homeGames = ["fight-of-characters", "magic-the-gathering", "fortnite"]
+    .map((id) => data.jogos.find((game) => game.id === id))
+    .filter(Boolean);
+  $("#home-games").innerHTML = homeGames
+    .map((game) => gameCard(game, true))
+    .join("");
+  setupReplay($("#home-games"));
+  $("#game-type").onchange = () => {
+    if (location.hash.startsWith("#jogos/"))
+      history.replaceState(null, "", "#jogos");
+    drawGames();
+  };
   drawGames();
   const symbols = { W: "☀", U: "≈", B: "☠", R: "♨", G: "♣" };
   const manaNames = {
@@ -318,7 +398,21 @@ async function startGuild() {
     const action = detail
       ? ""
       : `<button class="card-hit" data-${spell ? "spell" : "card"}="${i}" aria-label="Inspecionar ${esc(m.nome)}"></button>`;
-    return `<article class="mtg" style="--ca:${esc(m.cores[0])};--cb:${esc(m.cores[1])}"><div class="mtg-title"><span>${esc(m.nome)}</span><span class="mana">${m.mana.map((c) => `<i class="${esc(c)}" title="${esc(manaNames[c] || c)}">${esc(symbols[c] || c)}</i>`).join("")}</span></div><div class="mtg-art"><img loading="${detail ? "eager" : "lazy"}" src="${esc(assetUrl(m.foto))}" alt=""></div><div class="mtg-type"><span>${spell ? esc(m.tipo) : "Criatura Lendária — " + esc(m.tipo)}</span><img class="set-mark" src="assets/edicao/simbolo.png" alt=""></div><div class="mtg-rules">${rulesText(m.habilidade)}<em>“${esc(m.frase)}”</em></div><div class="mtg-footer"><span>${String(m.numero).padStart(3, "0")} · ${esc(m.raridade)} · SCB</span>${m.poder ? `<span class="pt">${esc(m.poder)}</span>` : "<span>✦</span>"}</div>${action}</article>`;
+    const rules = m.lealdade
+      ? m.habilidade
+          .split("\n")
+          .map((line) => {
+            const [cost, ability] = line.split(" — ");
+            return `<div class="loyalty-ability"><b>${esc(cost)}</b><span>${rulesText(ability)}</span></div>`;
+          })
+          .join("")
+      : `${rulesText(m.habilidade)}<em>“${esc(m.frase)}”</em>`;
+    const stat = m.lealdade
+      ? `<span class="loyalty-stat" aria-label="Lealdade inicial ${m.lealdade}">${m.lealdade}</span>`
+      : m.poder
+        ? `<span class="pt">${esc(m.poder)}</span>`
+        : "<span>✦</span>";
+    return `<article class="mtg ${m.lealdade ? "mtg-walker" : ""}" style="--ca:${esc(m.cores[0])};--cb:${esc(m.cores[1])}"><div class="mtg-title"><span>${esc(m.nome)}</span><span class="mana">${m.mana.map((c) => `<i class="${esc(c)}" title="${esc(manaNames[c] || c)}">${esc(symbols[c] || c)}</i>`).join("")}</span></div><div class="mtg-art"><img loading="${detail ? "eager" : "lazy"}" src="${esc(assetUrl(m.foto))}" alt=""></div><div class="mtg-type"><span>${spell ? esc(m.tipo) : "Criatura Lendária — " + esc(m.tipo)}</span><img class="set-mark" src="assets/edicao/simbolo.png" alt=""></div><div class="mtg-rules">${rules}</div><div class="mtg-footer"><span>${String(m.numero).padStart(3, "0")} · ${esc(m.raridade)} · SCB</span>${stat}</div>${action}</article>`;
   }
   const collection = [
     ...data.membros.map((item, index) => ({ item, index, spell: false })),
@@ -350,7 +444,7 @@ async function startGuild() {
     const remaining = collection.filter(({ item }) => !album.has(item.id));
     packIds.length = 0;
     for (const matches of [
-      collection.filter(({ spell }) => !spell),
+      collection.filter(({ spell, item }) => !spell || item.lealdade),
       collection.filter(({ item }) => item.raridade === "Incomum"),
       collection.filter(({ item }) => item.raridade === "Comum"),
     ]) {
@@ -384,14 +478,16 @@ async function startGuild() {
     });
     $("#card-count").textContent =
       `${visible.length} de ${collection.length} cartas`;
-    for (const [selector, spell] of [
-      ["#cards", false],
-      ["#spell-cards", true],
-    ]) {
+    const sections = [
+      ["#cards", ({ spell }) => !spell],
+      ["#walker-cards", ({ item }) => Boolean(item.lealdade)],
+      ["#spell-cards", ({ spell, item }) => spell && !item.lealdade],
+    ];
+    for (const [selector, matches] of sections) {
       $(selector).innerHTML =
         visible
-          .filter((entry) => entry.spell === spell)
-          .map(({ item, index }) => card(item, index, false, spell))
+          .filter(matches)
+          .map(({ item, index, spell }) => card(item, index, false, spell))
           .join("") ||
         '<p class="empty">Nenhuma carta desta seção corresponde à busca.</p>';
     }
@@ -462,9 +558,12 @@ async function startGuild() {
       localCardsAvailable && !spell
         ? `<a class="btn secondary" href="assets/local/cartas/SCB-${String(m.numero).padStart(3, "0")}.png" download>PNG do Card Conjurer</a>`
         : "";
+    const sourceArt = m.arteOriginal
+      ? `<a class="btn secondary" href="${esc(assetUrl(m.arteOriginal))}">Ver arte original</a>`
+      : "";
     $("#viewer-body").innerHTML =
       card(m, i, true, spell) +
-      `<p class="card-actions">${spell ? "" : `<button class="btn secondary" data-edit-one="${i}">Editar esta carta</button>`}<button class="btn primary" data-download-card="${i}" data-spell-kind="${spell}">Salvar PNG</button>${localPrint}</p>`;
+      `<p class="card-actions">${spell ? "" : `<button class="btn secondary" data-edit-one="${i}">Editar esta carta</button>`}<button class="btn primary" data-download-card="${i}" data-spell-kind="${spell}">Salvar PNG</button>${localPrint}${sourceArt}</p>`;
     openViewer();
     unlock("card");
   }
@@ -491,6 +590,25 @@ async function startGuild() {
   });
   let lastCard = -1,
     lastMeme = -1;
+  const jokeContexts = {
+    "meme-1": "Quando alguém diz que o plano é infalível.",
+    "meme-2": "Quando a terceira remoção da mesa também é no seu bicho.",
+    "meme-3": "Quando seu comandante volta direto pra zona de comando.",
+  };
+  const homeJokeButtons = $$("[data-home-joke]");
+  for (const button of homeJokeButtons) {
+    button.onclick = () => {
+      const id = button.dataset.homeJoke;
+      const joke = window.GUILDA.memes.find((entry) => entry.id === id);
+      $("#home-joke-context").textContent = jokeContexts[id];
+      $("#home-joke-quote").textContent = `“${joke.titulo}”`;
+      $("#home-joke-art").src = assetUrl(joke.foto);
+      homeJokeButtons.forEach((choice) =>
+        choice.setAttribute("aria-pressed", String(choice === button)),
+      );
+      unlock("meme");
+    };
+  }
   function randomIndex(n, last) {
     if (n < 2) return 0;
     let i = Math.floor(Math.random() * (n - 1));
@@ -810,7 +928,7 @@ async function startGuild() {
             ? filtered
             : route === "memes"
               ? data.memes
-              : homeList;
+              : [g];
         showMedia(g, list.includes(g) ? list : [g]);
       }
     } else if (d.photo) {
@@ -977,7 +1095,9 @@ async function startGuild() {
           620,
           `${fs}px Georgia`,
         );
-        quote = wrap("“" + m.frase + "”", 620, `italic ${fs - 2}px Georgia`);
+        quote = m.frase
+          ? wrap("“" + m.frase + "”", 620, `italic ${fs - 2}px Georgia`)
+          : [];
         if ((lines.length + quote.length) * (fs + 6) + 24 < 275 || fs <= 15)
           break;
         fs--;
@@ -1005,10 +1125,10 @@ async function startGuild() {
         await emblem.decode();
         c.drawImage(emblem, 650, 578, 43, 43);
       }
-      if (m.poder) {
+      if (m.poder || m.lealdade) {
         rect(584, 949, 118, 58, "#f4ead1", "#413828");
         c.textAlign = "center";
-        txt(m.poder, 643, 988, "bold 32px Georgia");
+        txt(m.poder || String(m.lealdade), 643, 988, "bold 32px Georgia");
         c.textAlign = "left";
       }
       canvas.toBlob((blob) => {

@@ -204,94 +204,164 @@ window.GUILDA = {
   "jogos": [
     {
       "nome": "RPG de mesa",
-      "desc": "Dados, miniaturas, mapas e campanhas. Onde tudo começou.",
+      "desc": "Tormenta nos livros, mapas de combate e miniaturas de papel na mesa. Os registros de 2017 e 2018 mostram as fichas, os dados e o cenário montado à mão.",
       "tipo": "A ORIGEM",
       "icone": "⬡",
-      "grupo": "RPG"
+      "grupo": "RPG",
+      "id": "rpg-de-mesa",
+      "capa": "assets/edicao/tormenta-livro.webp",
+      "alt": "Capa de Tormenta RPG, edição Guilda do Macaco",
+      "credito": "Jambô Editora",
+      "fonte": "https://jamboeditora.com.br/produto/tormenta-rpg-modulo-basico-edicao-guilda-do-macaco-digital/",
+      "enquadramento": "contain"
     },
     {
       "nome": "Magic: The Gathering",
-      "desc": "Commander, decks e as eternas discussões da mesa.",
+      "desc": "No Commander, cada deck gira em torno de um comandante. A galera jogava nas mesas físicas e no Tabletop Simulator. A captura mostra quatro zonas de jogo e seus contadores de vida.",
       "tipo": "CARTAS",
       "icone": "♣",
-      "grupo": "Cartas"
+      "grupo": "Cartas",
+      "id": "magic-the-gathering",
+      "capa": "assets/edicao/commander-tts.webp",
+      "alt": "Campo de batalha de Commander no Tabletop Simulator",
+      "credito": "Captura da guilda",
+      "fonte": null
     },
     {
       "nome": "Tabletop Simulator",
-      "desc": "Magic online, mesmo quando a galera está longe.",
+      "desc": "Uma mesa virtual onde dá para mover cartas, jogar dados e colocar peças no próprio tabuleiro. Foi um dos jeitos de a galera jogar Magic a distância.",
       "tipo": "MESA VIRTUAL",
       "icone": "▦",
-      "grupo": "Plataforma"
+      "grupo": "Plataforma",
+      "id": "tabletop-simulator",
+      "capa": "assets/edicao/simulator-partida.webp",
+      "alt": "Mesa virtual com dominós e dados",
+      "credito": "Berserk Games",
+      "fonte": "https://store.steampowered.com/app/286160/Tabletop_Simulator/"
     },
     {
       "nome": "Fight of Characters",
-      "desc": "O mapa de Warcraft III que reunia personagens de anime.",
+      "desc": "O mapa de Warcraft III colocava personagens de anime para duelar. Nos nossos clipes, a indicação FOCS.KR aparece sobre a arena de gelo.",
       "tipo": "WARCRAFT III",
       "icone": "⚔",
-      "grupo": "Ação online"
+      "grupo": "Ação online",
+      "id": "fight-of-characters",
+      "capa": "assets/edicao/replay-foc.webp",
+      "alt": "Personagem de anime em uma arena de gelo no Warcraft III",
+      "credito": "Gameplay da guilda · 2019",
+      "fonte": null,
+      "replay": "assets/edicao/replay-foc.mp4"
     },
     {
       "nome": "Munchkin",
-      "desc": "Cartas, monstros e negociações de moral duvidosa.",
+      "desc": "Do RPG saiu a vontade de zoar com RPG. Em Munchkin, você abre portas, enfrenta monstros e negocia ajuda por tesouros. Há cartas da galera fotografadas em 2019.",
       "tipo": "CARTAS",
       "icone": "✧",
-      "grupo": "Cartas"
+      "grupo": "Cartas",
+      "id": "munchkin",
+      "capa": "assets/edicao/munchkin-caixa.webp",
+      "alt": "Caixa do Munchkin ilustrada por John Kovalic",
+      "credito": "Steve Jackson Games · John Kovalic",
+      "fonte": "https://munchkin.game/products/games/munchkin/",
+      "enquadramento": "contain"
     },
     {
       "nome": "League of Legends",
-      "desc": "A era das partidas no Rift.",
+      "desc": "As partidas no Summoner’s Rift passam por rotas, selva e a disputa para derrubar o Nexus. O acervo tem registros de 2021 e 2023. O vídeo da Riot mostra o mapa em 2014.",
       "tipo": "MOBA",
       "icone": "⚔",
-      "grupo": "MOBA"
+      "grupo": "MOBA",
+      "id": "league-of-legends",
+      "capa": "assets/edicao/rift-2014.webp",
+      "alt": "Campeões em combate no Summoner’s Rift",
+      "credito": "Riot Games · vídeo de 2014",
+      "fonte": "https://www.youtube.com/watch?v=WHTCprqzexo"
     },
     {
       "nome": "Ragnarok Online",
-      "desc": "Uma das aventuras da guilda pelos MMORPGs.",
+      "desc": "Personagens em sprites, evolução por classes e mapas para explorar em grupo. Os registros de 2024 mostram o jogo em campo e as janelas de diálogos.",
       "tipo": "MMORPG",
       "icone": "✦",
-      "grupo": "MMORPG"
+      "grupo": "MMORPG",
+      "id": "ragnarok-online",
+      "capa": "assets/edicao/ragnarok-captura.webp",
+      "alt": "Dois personagens de Ragnarok Online em uma área gramada",
+      "credito": "Captura da guilda · 2024",
+      "fonte": null
     },
     {
       "nome": "Star Wars: The Old Republic",
-      "desc": "O MMORPG de Star Wars lembrado pela galera. Título a confirmar.",
+      "desc": "A galera lembra de um MMORPG de Star Wars. The Old Republic é a referência visual aqui. O título jogado ainda está a confirmar.",
       "tipo": "A CONFIRMAR",
       "icone": "✧",
-      "grupo": "MMORPG"
+      "grupo": "MMORPG",
+      "id": "star-wars-the-old-republic",
+      "capa": "assets/edicao/republic-referencia.webp",
+      "alt": "Personagem Twi’lek em The Old Republic",
+      "credito": "Electronic Arts · imagem de referência",
+      "fonte": "https://store.steampowered.com/app/1286830/STAR_WARS_The_Old_Republic/"
     },
     {
       "nome": "Board Game Arena",
-      "desc": "Jogos de tabuleiro pelo navegador.",
+      "desc": "Plataforma para abrir mesas de jogos de tabuleiro direto no navegador. É a referência para a plataforma de jogos online de que o grupo se lembra.",
       "tipo": "TABULEIRO ONLINE",
       "icone": "▦",
-      "grupo": "Plataforma"
+      "grupo": "Plataforma",
+      "id": "board-game-arena",
+      "capa": "assets/edicao/bga-plataforma.webp",
+      "alt": "Imagem da página oficial do Board Game Arena",
+      "credito": "Board Game Arena",
+      "fonte": "https://en.boardgamearena.com/"
     },
     {
       "nome": "Terraforming Mars",
-      "desc": "Projetos, recursos e a missão de transformar Marte.",
+      "desc": "Um dos tabuleiros mais lembrados pela galera. Cada corporação usa cartas de projeto para disputar pontos enquanto sobe a temperatura e o oxigênio de Marte.",
       "tipo": "ESTRATÉGIA",
       "icone": "◉",
-      "grupo": "Estratégia"
+      "grupo": "Estratégia",
+      "id": "terraforming-mars",
+      "capa": "assets/edicao/terraforming-mars.webp",
+      "alt": "Tabuleiro digital de Marte com áreas de oceano e vegetação",
+      "credito": "Twin Sails Interactive · versão digital",
+      "fonte": "https://store.steampowered.com/app/800270/Terraforming_Mars/"
     },
     {
       "nome": "Fortnite",
-      "desc": "Das partidas online aos registros de lobby.",
+      "desc": "Entre a tempestade, os itens encontrados pelo mapa e a próxima partida. O trecho de 2023 mostra a perspectiva de quem jogava e o círculo da tempestade se fechando.",
       "tipo": "BATTLE ROYALE",
       "icone": "✦",
-      "grupo": "Ação online"
+      "grupo": "Ação online",
+      "id": "fortnite",
+      "capa": "assets/edicao/replay-fortnite.webp",
+      "alt": "Personagem em terceira pessoa entre árvores e flores no Fortnite",
+      "credito": "Gameplay da guilda · 2023",
+      "fonte": null,
+      "replay": "assets/edicao/replay-fortnite.mp4"
     },
     {
       "nome": "Pokémon TCG Pocket",
-      "desc": "A fase dos pacotinhos e coleções no celular.",
+      "desc": "Os pacotinhos e a coleção no celular. O acervo de 2024 guarda cartas abertas e uma batalha com Bulbasaur no tabuleiro.",
       "tipo": "CARTAS DIGITAIS",
       "icone": "◉",
-      "grupo": "Cartas"
+      "grupo": "Cartas",
+      "id": "pokemon-tcg-pocket",
+      "capa": "assets/edicao/pocket-batalha.webp",
+      "alt": "Tabuleiro do Pokémon TCG Pocket com um Bulbasaur",
+      "credito": "Captura da guilda · 2024",
+      "fonte": null,
+      "enquadramento": "contain"
     },
     {
       "nome": "Sea of Thieves",
-      "desc": "A fase pirata da guilda, ainda sem registros identificados.",
+      "desc": "O jogo da tripulação pirata. Dá para dividir o leme, as velas e os canhões enquanto se caça tesouro ou se foge de outro navio. A imagem vem da galeria oficial.",
       "tipo": "AVENTURA",
       "icone": "⚓",
-      "grupo": "Ação online"
+      "grupo": "Ação online",
+      "id": "sea-of-thieves",
+      "capa": "assets/edicao/sea-of-thieves.webp",
+      "alt": "Navios piratas navegando lado a lado",
+      "credito": "Rare / Xbox Game Studios",
+      "fonte": "https://store.steampowered.com/app/1172620/Sea_of_Thieves/"
     }
   ],
   "eras": [
@@ -452,6 +522,196 @@ window.GUILDA = {
       "poder": "",
       "numero": 12,
       "raridade": "Comum"
+    },
+    {
+      "id": "scb-bruno",
+      "nome": "Bruno, Professor das Jogadas Safadas",
+      "tipo": "Planeswalker Lendário — Bruno",
+      "mana": [
+        "2",
+        "W",
+        "U"
+      ],
+      "cores": [
+        "#b59e68",
+        "#5488a6"
+      ],
+      "foto": "assets/edicao/cronista.webp",
+      "habilidade": "+1 — Até uma criatura alvo que você controla ganha vigilância até o final do turno. Investigue.\n−2 — Exile até uma criatura alvo que você controla. Devolva-a ao campo de batalha no início da próxima etapa final.\n−7 — Você recebe um emblema com “A primeira mágica que cada oponente conjurar a cada turno custa {1} a mais para ser conjurada”.",
+      "frase": "",
+      "poder": "",
+      "lealdade": 4,
+      "numero": 13,
+      "raridade": "Mítica"
+    },
+    {
+      "id": "scb-glink",
+      "nome": "GLink, Desenvolvedor da Guilda",
+      "tipo": "Planeswalker Lendário — GLink",
+      "mana": [
+        "2",
+        "U",
+        "R"
+      ],
+      "cores": [
+        "#43698c",
+        "#a85938"
+      ],
+      "foto": "assets/edicao/glink-avatar.webp",
+      "habilidade": "+1 — Investigue. Depois, descarte um card.\n−2 — Crie uma ficha de criatura artefato Constructo incolor 2/2 chamada Avatar do Código.\n−7 — Você recebe um emblema com “Toda vez que você sacrificar um artefato, compre um card”.",
+      "frase": "",
+      "poder": "",
+      "lealdade": 4,
+      "numero": 14,
+      "raridade": "Mítica",
+      "arteOriginal": "assets/edicao/glink.webp"
+    },
+    {
+      "id": "scb-gabs",
+      "nome": "Gabs, dos Rolês Aleatórios",
+      "tipo": "Planeswalker Lendário — Gabs",
+      "mana": [
+        "2",
+        "R",
+        "G"
+      ],
+      "cores": [
+        "#a9623b",
+        "#597b51"
+      ],
+      "foto": "assets/edicao/mestre.webp",
+      "habilidade": "+1 — Role um d20. 1–9: crie uma ficha de Mapa. 10–20: crie uma ficha de Tesouro.\n−2 — Exile o card do topo do seu grimório. Você pode jogá-lo até o final do seu próximo turno.\n−7 — Você recebe um emblema com “Toda vez que você sacrificar um artefato, a criatura alvo que você controla recebe +2/+2 e ganha atropelar até o final do turno”.",
+      "frase": "",
+      "poder": "",
+      "lealdade": 4,
+      "numero": 15,
+      "raridade": "Mítica"
+    },
+    {
+      "id": "scb-robin",
+      "nome": "Robin, Tritão Aquático",
+      "tipo": "Planeswalker Lendário — Robin",
+      "mana": [
+        "2",
+        "U",
+        "U"
+      ],
+      "cores": [
+        "#3e8394",
+        "#315780"
+      ],
+      "foto": "assets/edicao/robin-tritao.webp",
+      "habilidade": "+1 — Olhe os dois cards do topo do seu grimório. Coloque qualquer quantidade deles no fundo e o restante no topo, em qualquer ordem.\n−2 — Vire até duas criaturas alvo. Cada uma recebe um marcador de atordoamento.\n−7 — Crie duas fichas de criatura Tritão azuis 3/3 com resistência à magia que não podem ser bloqueadas.",
+      "frase": "",
+      "poder": "",
+      "lealdade": 4,
+      "numero": 16,
+      "raridade": "Mítica"
+    },
+    {
+      "id": "scb-sey",
+      "nome": "Sey, Guardião do Fôlego",
+      "tipo": "Planeswalker Lendário — Sey",
+      "mana": [
+        "2",
+        "G",
+        "W"
+      ],
+      "cores": [
+        "#698147",
+        "#c9bd86"
+      ],
+      "foto": "assets/edicao/guardiao.webp",
+      "habilidade": "+1 — Você ganha 2 pontos de vida. Desvire até uma criatura alvo que você controla.\n−2 — Coloque um marcador +1/+1 em cada uma de até duas criaturas alvo que você controla.\n−7 — Você recebe um emblema com “No início da sua etapa final, se você ganhou vida neste turno, compre um card”.",
+      "frase": "",
+      "poder": "",
+      "lealdade": 4,
+      "numero": 17,
+      "raridade": "Mítica"
+    },
+    {
+      "id": "scb-leo",
+      "nome": "Leo, Engenheiro Simic",
+      "tipo": "Planeswalker Lendário — Leo",
+      "mana": [
+        "2",
+        "G",
+        "U"
+      ],
+      "cores": [
+        "#56864d",
+        "#467caa"
+      ],
+      "foto": "assets/edicao/guardiao.webp",
+      "habilidade": "+1 — Coloque um marcador +1/+1 em até uma criatura alvo que você controla.\n−2 — Compre um card para cada criatura que você controla com um marcador +1/+1, até dois cards.\n−7 — Você recebe um emblema com “No início da sua etapa final, prolifere”.",
+      "frase": "",
+      "poder": "",
+      "lealdade": 4,
+      "numero": 18,
+      "raridade": "Mítica"
+    },
+    {
+      "id": "scb-bombom",
+      "nome": "Bombom, Viajante dos Primórdios",
+      "tipo": "Planeswalker Lendário — Bombom",
+      "mana": [
+        "2",
+        "G",
+        "W"
+      ],
+      "cores": [
+        "#688257",
+        "#c8ae75"
+      ],
+      "foto": "assets/edicao/cronicas.webp",
+      "habilidade": "+1 — Revele o card do topo do seu grimório. Se for um terreno, coloque-o na sua mão. Caso contrário, coloque-o no fundo.\n−2 — Crie uma ficha de criatura Humano Batedor verde 2/2.\n−7 — Você recebe um emblema com “Toda vez que um terreno entrar sob seu controle, crie uma ficha de criatura Humano Batedor verde 2/2”.",
+      "frase": "",
+      "poder": "",
+      "lealdade": 4,
+      "numero": 19,
+      "raridade": "Mítica"
+    },
+    {
+      "id": "scb-renam",
+      "nome": "Renam, Primeiro Fogo",
+      "tipo": "Planeswalker Lendário — Renam",
+      "mana": [
+        "2",
+        "R",
+        "W"
+      ],
+      "cores": [
+        "#ac5434",
+        "#cfac79"
+      ],
+      "foto": "assets/edicao/ferramentas.webp",
+      "habilidade": "+1 — A criatura alvo que você controla ganha iniciativa e ímpeto até o final do turno.\n−2 — Crie duas fichas de criatura Soldado brancas 1/1.\n−5 — Criaturas que você controla recebem +2/+0 e ganham iniciativa até o final do turno.",
+      "frase": "",
+      "poder": "",
+      "lealdade": 3,
+      "numero": 20,
+      "raridade": "Mítica"
+    },
+    {
+      "id": "scb-moyses",
+      "nome": "Moyses Yatogi, Estagiário dos Portais",
+      "tipo": "Planeswalker Lendário — Moyses",
+      "mana": [
+        "2",
+        "W",
+        "U"
+      ],
+      "cores": [
+        "#c6a668",
+        "#527aa0"
+      ],
+      "foto": "assets/edicao/grimorio.webp",
+      "habilidade": "+1 — Investigue. Se você tiver conjurado uma mágica neste turno, você ganha 1 ponto de vida.\n−2 — Exile até uma criatura alvo que você controla, depois devolva-a ao campo de batalha sob o controle de seu dono.\n−7 — Você recebe um emblema com “Quando uma criatura entrar sob seu controle, compre um card. Esta habilidade é desencadeada apenas uma vez a cada turno”.",
+      "frase": "",
+      "poder": "",
+      "lealdade": 4,
+      "numero": 21,
+      "raridade": "Mítica"
     }
   ],
   "artesExportacao": {}
