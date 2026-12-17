@@ -28,6 +28,7 @@ function initKingdoms({storage, commander}) {
   function card(r,withRules=true){const v=roles[r];return `<article class="kingdom-role-card role-${r}"><img src="${art(r)}" loading="lazy" alt="" width="506" height="506"><div class="role-card-copy"><span class="role-chip">${v.simbolo} ${v.nome}</span><strong>${v.titulo}</strong>${withRules?`<p>${v.objetivo}</p>`:""}</div></article>`;}
   $("#kingdom-role-gallery").innerHTML=Object.keys(roles).map(r=>card(r)).join("");
   function drawLinks(){
+    const drawer=document.querySelector(".kingdom-local-drawer");if(drawer&&round)drawer.open=true;
     $("#kingdom-invites").hidden=!round;links.replaceChildren();if(!round)return;
     $("#kingdom-round").textContent="Rodada "+round.id;
     round.players.forEach((p,i)=>{const u=inviteURL(p),li=document.createElement("li");li.className="kingdom-link-item";

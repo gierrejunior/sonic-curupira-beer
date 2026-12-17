@@ -73,3 +73,9 @@ Os testes de Scryfall, convites e salas online usam mocks ou servidor local; nad
 - No painel do jogador, a lista de dano virou um atalho para esse mesmo painel.
 - **Sorteios.** "Se o número for ímpar" agora é uma gaveta fechada; o padrão é "deixar um sem dupla".
 - Os retratos dos membros agora são as ilustrações "Os aventureiros" da galeria pública.
+
+## 1.1 — Mesa online no ar
+
+- O Worker está publicado em `https://scb-kingdoms.scb-kingdoms-worker.workers.dev` (conta Cloudflare do projeto) e ligado em `public/online-config.js`. Teste real em 17/12/2026: 7 aparelhos receberam 7 papéis diferentes, o mesmo aparelho manteve o papel ao reabrir e o 8º recebeu "mesa completa".
+- O compartilhamento virou um ícone único: no celular abre o menu do sistema com mensagem e link. A prévia do link usa `assets/edicao/compartilhar.jpg` (1200×630, `og:image`).
+- "Sortear neste aparelho" (sem internet) fica numa gaveta, que abre sozinha quando há rodada em andamento. Os botões de criar e sortear estão alinhados com o seletor de jogadores.
