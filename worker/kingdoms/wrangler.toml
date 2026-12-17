@@ -1,0 +1,16 @@
+name = "scb-kingdoms"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+
+# Sites que podem chamar a API (além de localhost para testes).
+[vars]
+ALLOWED_ORIGINS = "https://gierrejunior.github.io"
+
+[[durable_objects.bindings]]
+name = "TABLES"
+class_name = "KingdomsTable"
+
+# Durable Object com armazenamento SQLite: disponível no plano gratuito.
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["KingdomsTable"]

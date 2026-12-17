@@ -33,16 +33,18 @@ function initCommander({ storage, escape, unlock }) {
   select.value = String(saved?.count || 4);
   const guildMembers = [{"id": "bruno", "name": "Bruno"}, {"id": "glink", "name": "GLink"}, {"id": "gabs", "name": "Gabs"}, {"id": "robin", "name": "Robin"}, {"id": "leo", "name": "Leo"}, {"id": "sey", "name": "Sey"}, {"id": "bombom", "name": "Bombom"}, {"id": "moyses", "name": "Moysés"}, {"id": "renam", "name": "Renam"}];
   const memberFor = id => guildMembers.find(m=>m.id===id);
-  const memberArt = id => memberFor(id) && window.SCB_LOCAL_GUILD?.[id] === `assets/local/guilda/${id}.webp` ? window.SCB_LOCAL_GUILD[id] : "";
+  // Retrato do membro: o local (edição privada) quando existir; senão o retrato público da galeria da guilda.
+  const publicPortraits = {bruno:"assets/galeria/m049.webp",glink:"assets/galeria/m050.webp",gabs:"assets/galeria/m051.webp",robin:"assets/galeria/m052.webp",leo:"assets/galeria/m053.webp",sey:"assets/galeria/m054.webp",bombom:"assets/galeria/m055.webp",moyses:"assets/galeria/m056.webp",renam:"assets/galeria/m057.webp"}; // ilustrações "Os aventureiros"
+  const memberArt = id => !memberFor(id) ? "" : window.SCB_LOCAL_GUILD?.[id] === `assets/local/guilda/${id}.webp` ? window.SCB_LOCAL_GUILD[id] : (publicPortraits[id] || "");
   const memberBadge = p => {const m=memberFor(p.membro);return m?`<img class="seat-member-badge" src="${escape(memberArt(m.id)||"assets/edicao/brasao.webp")}" alt="" title="${escape(m.name)}" loading="lazy">`:"";};
   const palette = ["#a77a36","#326aab","#347b54","#b34e48","#7956a4","#268487","#777b80","#b06432","#bf527e","#30363e"];
   const color = (p,seat) => /^#[0-9a-f]{6}$/i.test(p.cor||"") ? p.cor : palette[seat];
   const safeArt = url => {try {const u=new URL(url); return u.protocol==='https:' && (u.hostname==='cards.scryfall.io'||u.hostname==='c1.scryfall.com') && /(?:^|\/)art_crop\//.test(u.pathname) ? u.href : '';}catch{return '';}};
   const cardAt = (source) => players[source%SECOND]?.comandantes?.[source>=SECOND?1:0];
-  const labelFor = source => {const card=cardAt(source);return displayName(null,source%SECOND)+' · '+(card?.name|| (source>=SECOND?'2º comandante':'Comandante'));};
+  const labelFor = source => {const card=cardAt(source),split=players[source%SECOND]?.dividido||cardAt(source%SECOND+SECOND);return displayName(null,source%SECOND)+' · '+(card?.name|| (source>=SECOND?'2º comandante':split?'1º comandante':'Comandante'));};
   const artThumb = c => safeArt(c?.art) ? `<img class="commander-thumb" src="${escape(safeArt(c.art))}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '';
   // A full card scan is never a fallback for artwork, including old saved profiles.
-  function seatArt(p){const cards=(p.comandantes||[]).filter(Boolean);const portrait=memberArt(p.membro);if(!cards.length&&portrait)return `<div class="seat-art" aria-hidden="true"><img src="${escape(portrait)}" alt="" decoding="async"></div>`;return `<div class="seat-art ${cards.length>1?'seat-art-pair':''}" aria-hidden="true">${cards.map(c=>safeArt(c.art)?`<img src="${escape(safeArt(c.art))}" alt="" referrerpolicy="no-referrer" decoding="async">`:'<span class="seat-art-empty"></span>').join('')}</div>`;}
+  function seatArt(p){const cards=(p.comandantes||[]).filter(Boolean);const portrait=memberArt(p.membro);if(!cards.length&&portrait)return `<div class="seat-art seat-art-member" aria-hidden="true"><img src="${escape(portrait)}" alt="" decoding="async"></div>`;return `<div class="seat-art ${cards.length>1?'seat-art-pair':''}" aria-hidden="true">${cards.map(c=>safeArt(c.art)?`<img src="${escape(safeArt(c.art))}" alt="" referrerpolicy="no-referrer" decoding="async">`:'<span class="seat-art-empty"></span>').join('')}</div>`;}
   const profile = (p,seat) => ({membro:memberFor(p?.membro)?.id||"",cor:color(p||{},seat),comandantes:JSON.parse(JSON.stringify(p?.comandantes||[null,null]))});
   const profiles = () => players.map((p,i)=>({...profile(p,i),nome:p.nome}));
   let profileCache=new Map(), lastLookup=0, lookupBusy=false;
@@ -73,26 +75,50 @@ function initCommander({ storage, escape, unlock }) {
   function editProfile(seat){
     const p=players[seat], d=modal('Personalizar jogador'), body=d.querySelector('.commander-dialog-body');
     let draft=profile(p,seat).comandantes; const recent=recentCards();let pendingNames=[draft[0]?.name||"",draft[1]?.name||""]; let selectedMember=memberFor(p.membro)?.id||"";
-    body.innerHTML=`<fieldset class="guild-member-field"><legend>Membro da guilda (opcional)</legend><div class="guild-member-picker">${guildMembers.map(m=>`<button type="button" class="guild-member-choice" data-member="${m.id}" aria-pressed="${m.id===selectedMember}"><img src="${escape(memberArt(m.id)||"assets/edicao/brasao.webp")}" alt="" loading="lazy"><span>${escape(m.name)}</span></button>`).join("")}</div><div class="actions"><button type="button" class="btn secondary" data-member-clear>Sem membro</button></div><p class="muted">O retrato identifica o jogador; a arte do comandante continua em destaque. Fora de uma rodada de Kingdoms, escolher um membro também preenche seu nome.</p></fieldset><p class="muted">${escape(displayName(null,seat))} · escolha até dois comandantes. A busca usa o Scryfall; você também pode inserir um nome sem internet.</p><label>Cor do assento <input type="color" value="${color(p,seat)}" data-color></label><div class="color-swatches">${palette.map(c=>`<button type="button" style="--swatch:${c}" data-color-value="${c}" aria-label="Cor ${c}"></button>`).join('')}</div><div data-slots></div><p class="muted" role="status" data-msg></p><button type="button" class="btn primary" data-save>Salvar jogador</button>`;
+    body.innerHTML=`<div data-slots></div><fieldset class="guild-member-field"><legend>Membro da guilda (opcional)</legend><div class="guild-member-picker">${guildMembers.map(m=>`<button type="button" class="guild-member-choice" data-member="${m.id}" aria-pressed="${m.id===selectedMember}"><img src="${escape(memberArt(m.id)||"assets/edicao/brasao.webp")}" alt="" loading="lazy"><span>${escape(m.name)}</span></button>`).join("")}</div><div class="actions"><button type="button" class="btn secondary" data-member-clear>Sem membro</button></div><p class="muted">O retrato identifica o jogador; a arte do comandante continua em destaque. Fora de uma rodada de Kingdoms, escolher um membro também preenche seu nome.</p></fieldset><label>Cor do assento <input type="color" value="${color(p,seat)}" data-color></label><div class="color-swatches">${palette.map(c=>`<button type="button" style="--swatch:${c}" data-color-value="${c}" aria-label="Cor ${c}"></button>`).join('')}</div><p class="muted" role="status" data-msg></p><button type="button" class="btn primary" data-save>Salvar jogador</button>`;
     const slots=body.querySelector('[data-slots]'), msg=body.querySelector('[data-msg]');
-    function drawSlots(){slots.innerHTML=[0,1].map(i=>{const c=draft[i];return `<section class="commander-slot" data-slot="${i}"><label>${i===0?'Comandante principal':'Segundo comandante (opcional)'}<input maxlength="180" data-card-name list="card-suggest-${i}" autocomplete="off" value="${escape(pendingNames[i])}" placeholder="Comece a digitar: Atraxa, Edgar, Kenrith…"><datalist id="card-suggest-${i}"></datalist></label>${recent.length?`<label class="recent-card-select">Comandantes recentes<select data-recent><option value="">Escolher um comandante</option>${recent.map((r,j)=>`<option value="${j}">${escape(r.name)}</option>`).join('')}</select></label>`:''}<div class="actions"><button type="button" class="btn secondary" data-search>Buscar no Scryfall</button><button type="button" class="btn secondary" data-manual>Usar nome</button><button type="button" class="btn secondary" data-remove>Remover</button></div><div class="commander-preview">${artThumb(c)}<span>${escape(c?.name||'Nenhuma carta selecionada')}${c?.colors?.length?`<small>Identidade de cor: ${escape(c.colors.join(' · '))}</small>`:''}${c?.artist?`<small>Arte: ${escape(c.artist)} · Scryfall</small>`:''}</span>${c?.url?`<a class="text-link" href="${escape(c.url)}" target="_blank" rel="noopener noreferrer">Ver carta ↗</a>`:''}</div></section>`}).join('');}
+    function slotHTML(i){const c=draft[i];
+      if(c)return `<section class="commander-slot picked" data-slot="${i}"><span class="slot-label">${i===0?'Comandante':'Segundo comandante'}</span><div class="picked-card">${c.art?`<img src="${escape(c.art)}" alt="">`:`<span class="picked-blank" aria-hidden="true">✦</span>`}<span><strong>${escape(c.name)}</strong>${c.colors?.length?`<small>${escape(c.colors.join(' · '))}</small>`:c.art?'':'<small>sem imagem</small>'}${c.artist?`<small>Arte: ${escape(c.artist)} · Scryfall</small>`:''}</span><button type="button" class="btn secondary" data-change>Trocar</button></div></section>`;
+      return `<section class="commander-slot" data-slot="${i}"><label class="slot-label" for="card-q-${i}">${i===0?'Comandante':'Segundo comandante'}</label><div class="card-search"><input id="card-q-${i}" maxlength="180" data-card-name autocomplete="off" spellcheck="false" enterkeyhint="search" value="${escape(pendingNames[i])}" placeholder="Digite: Atraxa, Edgar, Frodo…" role="combobox" aria-expanded="false" aria-controls="card-res-${i}" aria-autocomplete="list"><ul class="card-results" id="card-res-${i}" role="listbox" hidden></ul></div>${recent.length?`<div class="recent-cards" aria-label="Comandantes recentes">${recent.slice(0,6).map((r,k)=>`<button type="button" class="recent-chip" data-recent-pick="${k}">${r.art?`<img src="${escape(r.art)}" alt="">`:''}<span>${escape(r.name)}</span></button>`).join('')}</div>`:''}</section>`;}
+    let partner=!!draft[1];
+    function drawSlots(){partner=partner||!!draft[1];slots.innerHTML=slotHTML(0)+`<label class="switch-row"><input type="checkbox" data-partner ${partner?'checked':''}><span class="switch" aria-hidden="true"></span><span>Segundo comandante <small>parceiro, background, amigos para sempre…</small></span></label>`+(partner?slotHTML(1):'');}
     drawSlots();
-    // Sugestões do Scryfall enquanto digita; escolher uma sugestão já busca a carta.
-    let suggestTimer=0;const suggestions=new Map();
+    // Busca ao vivo no Scryfall (estilo PreCommander): resultados com arte enquanto digita; tocar escolhe.
+    let searchTimer=0,searchCtl=null;const found=new Map();
+    const toCard=d=>{const im=d.image_uris||d.card_faces?.[0]?.image_uris||{};return {name:String(d.name||'').slice(0,180),art:safeArt(im.art_crop),id:String(d.id||''),colors:Array.isArray(d.color_identity)?d.color_identity.filter(x=>['W','U','B','R','G'].includes(x)):[],artist:String(d.artist||d.card_faces?.[0]?.artist||'').slice(0,180),url:typeof d.scryfall_uri==='string'&&d.scryfall_uri.startsWith('https://scryfall.com/card/')?d.scryfall_uri:'',type:String(d.type_line||'').slice(0,120)};};
+    function showResults(slot,html){const list=slot.querySelector('.card-results'),input=slot.querySelector('[data-card-name]');if(!list)return;list.innerHTML=html;list.hidden=!html;input.setAttribute('aria-expanded',String(!!html));}
+    async function search(slot,q){const i=Number(slot.dataset.slot);searchCtl?.abort();searchCtl=new AbortController();const ctl=searchCtl;
+      const manual=`<li role="option"><button type="button" class="card-result manual" data-use-name><span class="picked-blank" aria-hidden="true">✎</span><span><strong>Usar “${escape(q)}”</strong><small>sem imagem</small></span></button></li>`;
+      showResults(slot,`<li class="card-searching" aria-live="polite">Procurando…</li>`);
+      try{const u=new URL('https://api.scryfall.com/cards/search');u.searchParams.set('q',`${q} ${i===0?'is:commander':'(is:commander or t:background)'}`);u.searchParams.set('unique','cards');u.searchParams.set('order','edhrec');
+        const timer=setTimeout(()=>ctl.abort(),8000);let r;try{r=await fetch(u,{headers:{Accept:'application/json'},signal:ctl.signal,credentials:'omit',referrerPolicy:'no-referrer'});}finally{clearTimeout(timer);}
+        if(ctl!==searchCtl||!d.open)return;
+        if(r.status===404){showResults(slot,`<li class="card-searching">Nenhum comandante com esse nome.</li>`+manual);return;}
+        if(!r.ok)throw Error(r.status===429?'Muitas buscas seguidas; espere um instante.':'Scryfall fora do ar agora.');
+        const data=(await r.json()).data;const cards=(Array.isArray(data)?data:[]).slice(0,8).map(toCard).filter(c=>c.name);found.set(i,cards);
+        showResults(slot,cards.map((c,k)=>`<li role="option"><button type="button" class="card-result" data-pick="${k}">${c.art?`<img src="${escape(c.art)}" alt="" loading="lazy">`:`<span class="picked-blank" aria-hidden="true">✦</span>`}<span><strong>${escape(c.name)}</strong><small>${escape(c.type)}</small></span></button></li>`).join('')+manual);
+      }catch(e){if(e.name==='AbortError'&&ctl!==searchCtl)return;if(ctl!==searchCtl)return;showResults(slot,`<li class="card-searching">${escape(e.name==='AbortError'?'Scryfall demorou demais.':e.message||'Sem conexão com o Scryfall.')} Dá para usar só o nome.</li>`+manual);}
+    }
     body.addEventListener('input',e=>{if(!e.target.matches('[data-card-name]'))return;const input=e.target,slot=input.closest('[data-slot]'),i=Number(slot.dataset.slot),q=input.value.trim();pendingNames[i]=input.value;
-      if((suggestions.get(i)||[]).some(n=>n.toLowerCase()===q.toLowerCase())){slot.querySelector('[data-search]')?.click();return;}
-      clearTimeout(suggestTimer);if(q.length<2)return;
-      suggestTimer=setTimeout(async()=>{try{const u=new URL('https://api.scryfall.com/cards/autocomplete');u.searchParams.set('q',q);const r=await fetch(u,{headers:{Accept:'application/json'},credentials:'omit',referrerPolicy:'no-referrer'});if(!r.ok)return;const d=await r.json();const names=(Array.isArray(d.data)?d.data:[]).filter(n=>typeof n==='string').slice(0,12);suggestions.set(i,names);const list=slot.querySelector('datalist');if(list){list.replaceChildren(...names.map(n=>{const o=document.createElement('option');o.value=n;return o;}));}}catch{}},280);});
-    body.addEventListener('change',e=>{if(!e.target.matches('[data-recent]')||e.target.value==='')return;const i=Number(e.target.closest('[data-slot]').dataset.slot),c=recent[Number(e.target.value)];if(!c)return;draft[i]=JSON.parse(JSON.stringify(c));pendingNames[i]=c.name;drawSlots();msg.textContent='Comandante recente selecionado. Salve o jogador.';});
-    body.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[data-card-name]')){e.preventDefault();e.target.closest('[data-slot]').querySelector('[data-search]').click();}});
+      clearTimeout(searchTimer);if(q.length<2){searchCtl?.abort();showResults(slot,'');return;}
+      searchTimer=setTimeout(()=>search(slot,q),260);});
+    body.addEventListener('change',e=>{if(e.target.matches('[data-partner]')){partner=e.target.checked;if(!partner)draft[1]=null,pendingNames[1]='';drawSlots();if(e.target.checked)body.querySelector('[data-slot="1"] input')?.focus();}});
+    body.addEventListener('keydown',e=>{if(!e.target.matches('[data-card-name]'))return;const slot=e.target.closest('[data-slot]');
+      if(e.key==='Enter'){e.preventDefault();slot.querySelector('.card-result')?.click();}
+      if(e.key==='ArrowDown'){e.preventDefault();slot.querySelector('.card-result')?.focus();}
+      if(e.key==='Escape'&&!slot.querySelector('.card-results').hidden){e.preventDefault();e.stopPropagation();showResults(slot,'');}});
+    body.addEventListener('keydown',e=>{if(!e.target.matches('.card-result'))return;const items=[...e.target.closest('.card-results').querySelectorAll('.card-result')],k=items.indexOf(e.target);
+      if(e.key==='ArrowDown'){e.preventDefault();items[k+1]?.focus();}if(e.key==='ArrowUp'){e.preventDefault();(items[k-1]||e.target.closest('[data-slot]').querySelector('input')).focus();}});
+    const choose=(i,c,note)=>{draft[i]=c;pendingNames[i]=c.name;drawSlots();msg.textContent=note;body.querySelector(`[data-slot="${i}"] [data-change]`)?.focus();};
     body.onclick=async e=>{const btn=e.target.closest('button');if(!btn)return;
       if(btn.hasAttribute('data-member')||btn.hasAttribute('data-member-clear')){selectedMember=memberFor(btn.dataset.member)?.id||"";for(const b of body.querySelectorAll('[data-member]'))b.setAttribute('aria-pressed',String(b.dataset.member===selectedMember));return;}
       if(btn.dataset.colorValue){body.querySelector('[data-color]').value=btn.dataset.colorValue;return;}
-      if(btn.hasAttribute('data-save')){if(pendingNames.some((n,i)=>n.trim()!==(draft[i]?.name||''))){msg.textContent='Confirme o nome digitado em Buscar no Scryfall ou Usar nome antes de salvar.';return;}for(let i=0;i<2;i++){const old=p.comandantes?.[i]?.name;if(old&&old!==draft[i]?.name&&players.some(target=>(target.dano?.[seat+i*6]||0)>0)){msg.textContent='Esse comandante já causou dano registrado. Reinicie a partida antes de trocar a carta para preservar os totais.';return;}}if(selectedMember&&visible().some((other,i)=>i!==seat&&other.membro===selectedMember)){msg.textContent='Este membro já está em outro assento.';return;}const memberChanged=p.membro!==selectedMember;const kingdomActive=storage.get('kingdoms-progress-v2',null)?.active===true;if(memberChanged&&selectedMember&&!kingdomActive){p.nome=memberFor(selectedMember).name;}p.membro=selectedMember;p.cor=body.querySelector('[data-color]').value;p.comandantes=draft;rememberCards(draft);d.close();draw();save();announceRoster();grid.querySelector(`[data-seat="${seat}"] [data-profile]`)?.focus({preventScroll:true});return;}
-      const slot=btn.closest('[data-slot]');if(!slot)return;const i=Number(slot.dataset.slot), name=slot.querySelector('[data-card-name]').value.trim();
-      if(btn.hasAttribute('data-remove')){draft[i]=null;pendingNames[i]="";drawSlots();return;}
-      if(btn.hasAttribute('data-manual')){if(!name){msg.textContent='Digite o nome da carta.';return;}draft[i]={name,art:'',colors:[]};pendingNames[i]=name;drawSlots();msg.textContent='Nome manual selecionado.';return;}
-      if(btn.hasAttribute('data-search')){btn.disabled=true;msg.textContent='Consultando Scryfall…';try{const c=await lookupCard(name);if(!d.open)return;draft[i]=c;pendingNames[i]=c.name;drawSlots();msg.textContent=c.art?'Confira a carta encontrada e salve o jogador.':'Carta encontrada sem arte isolada; o assento usará a cor escolhida.';}catch(e){msg.textContent=e.name==='AbortError'?'Busca demorou demais. Use o nome manualmente.':e.message;}finally{btn.disabled=false;}}
+      if(btn.hasAttribute('data-save')){if(!body.querySelector('[data-partner]').checked)draft[1]=null;for(let i=0;i<2;i++){const typed=(pendingNames[i]||'').trim();if(!draft[i]&&typed&&(i===0||body.querySelector('[data-partner]').checked))draft[i]={name:typed.slice(0,180),art:'',colors:[]};}for(let i=0;i<2;i++){const old=p.comandantes?.[i]?.name;if(old&&old!==draft[i]?.name&&players.some(target=>(target.dano?.[seat+i*SECOND]||0)>0)){msg.textContent='Esse comandante já causou dano registrado. Reinicie a partida antes de trocar a carta para preservar os totais.';return;}}if(selectedMember&&visible().some((other,i)=>i!==seat&&other.membro===selectedMember)){msg.textContent='Este membro já está em outro assento.';return;}const memberChanged=p.membro!==selectedMember;const kingdomActive=storage.get('kingdoms-progress-v2',null)?.active===true;if(memberChanged&&selectedMember&&!kingdomActive){p.nome=memberFor(selectedMember).name;}p.membro=selectedMember;p.cor=body.querySelector('[data-color]').value;p.comandantes=draft;rememberCards(draft);d.close();draw();save();announceRoster();grid.querySelector(`[data-seat="${seat}"] [data-profile]`)?.focus({preventScroll:true});return;}
+      const slot=btn.closest('[data-slot]');if(!slot)return;const i=Number(slot.dataset.slot), name=(slot.querySelector('[data-card-name]')?.value||'').trim();
+      if(btn.hasAttribute('data-change')){draft[i]=null;drawSlots();const input=body.querySelector(`[data-slot="${i}"] input`);input?.focus();input?.select();return;}
+      if(btn.dataset.pick!==undefined){const c=found.get(i)?.[Number(btn.dataset.pick)];if(c)choose(i,c,'Pronto. Salve o jogador.');return;}
+      if(btn.hasAttribute('data-use-name')){if(name)choose(i,{name,art:'',colors:[]},'Nome sem imagem. Salve o jogador.');return;}
+      if(btn.dataset.recentPick!==undefined){const c=recent[Number(btn.dataset.recentPick)];if(c)choose(i,JSON.parse(JSON.stringify(c)),'Comandante recente escolhido. Salve o jogador.');return;}
     };d.showModal();
   }
   function combat(seat){
@@ -199,7 +225,7 @@ function initCommander({ storage, escape, unlock }) {
     grid.innerHTML = visible()
       .map(
         (p, seat) => `
-      <div class="life-player" style="--seat-color:${color(p,seat)}" data-seat="${seat}" ${[0,180].includes(angles[seat])?`data-angle="${angles[seat]}"`:""}>
+      <div class="life-player" style="--seat-color:${color(p,seat)}" data-seat="${seat}" ${p.dividido||p.comandantes?.[1]?'data-split="true"':""} ${[0,180].includes(angles[seat])?`data-angle="${angles[seat]}"`:""}>
         ${seatArt(p)}
         <div class="seat-content">
         <button type="button" class="btn secondary life-rotate" data-rotate aria-label="Girar assento ${seat + 1} em 180 graus" title="Girar assento">↻ <span>Girar</span></button>
@@ -224,19 +250,15 @@ function initCommander({ storage, escape, unlock }) {
               ),
             )
             .join("")}
-          <details data-track="secondary-${seat}" ${opened.has("secondary-" + seat) ? "open" : ""}>
-            <summary>Segundos comandantes</summary>
-            ${visible()
-              .map((_, source) =>
-                counters(
-                  "dano-" + (source + SECOND),
-                  p.dano[source + SECOND] || 0,
-                  seat,
-                  labelFor(source + SECOND),
-                ),
-              )
-              .join("")}
-          </details>
+          ${(() => {
+            // Só aparece o segundo comandante de quem tem um (ou já causou dano com ele).
+            const rows = visible()
+              .map((other, source) => (other.comandantes?.[1] || other.dividido || (p.dano[source + SECOND] || 0) > 0)
+                ? counters("dano-" + (source + SECOND), p.dano[source + SECOND] || 0, seat, labelFor(source + SECOND))
+                : "")
+              .join("");
+            return rows ? `<div class="second-commander-rows"><p class="eyebrow">Segundos comandantes</p>${rows}</div>` : "";
+          })()}
         </details>
         <p class="life-status" role="status"></p>
         ${(p.comandantes||[]).filter(c=>safeArt(c?.art)).length?`<div class="seat-credit">${(p.comandantes||[]).filter(c=>safeArt(c?.art)).map(c=>escape(c.artist||"Artista não informado")).join(" · ")} · © Wizards of the Coast / Scryfall</div>`:""}
@@ -377,6 +399,9 @@ function initCommander({ storage, escape, unlock }) {
   }
   undo.onclick=undoAction;if(undoVictory)undoVictory.onclick=()=>{if(confirm('Desfazer o último ajuste? Papéis já revelados não podem voltar a ser segredo.'))undoAction();};
   document.addEventListener('commander-clear-history',()=>{clearHistory();save();});
+  // Dividir o dano de um jogador em dois comandantes sem precisar cadastrar as cartas (parceiros na hora).
+  document.addEventListener('commander-split',e=>{const seat=Number(e.detail?.seat),p=players[seat];if(!p)return;const on=Boolean(e.detail?.on);
+    if(!on&&(p.comandantes?.[1]||players.some(t=>(t.dano?.[seat+SECOND]||0)>0)))return;p.dividido=on;draw();save();});
   refreshHistory();draw();
   return {
     count: () => Number(select.value),

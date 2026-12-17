@@ -7,7 +7,7 @@ function initKingdoms({storage, commander}) {
     bobo: {nome:"Bobo da Corte (Tolo)", simbolo:"✦", titulo:"O caos é meu aliado", objetivo:"Você vence se for o primeiro a morrer ou o último jogador vivo."},
     usurpador: {nome:"Usurpador", simbolo:"♜", titulo:"A coroa por um golpe", objetivo:"Se você fizer o Rei perder, revele seu papel e assuma o trono com 50 de vida. O antigo Rei torna-se Usurpador com 5 de vida."}
   };
-  const pool={4:["rei","cavaleiro","bandido","bobo"],5:["rei","cavaleiro","bandido","bandido","bobo"],6:["rei","cavaleiro","bandido","bandido","bobo","usurpador"]};
+  const pool={4:["rei","cavaleiro","bandido","bobo"],5:["rei","cavaleiro","bandido","bandido","bobo"],6:["rei","cavaleiro","bandido","bandido","bobo","usurpador"],7:["rei","cavaleiro","bandido","bandido","bobo","bobo","usurpador"]};
   const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const select=$("#kingdom-count"), links=$("#kingdom-links"), status=$("#kingdom-status"), dialog=$("#kingdom-victory");
   const art=r=>`assets/edicao/kingdoms/${r}.webp`;
@@ -18,8 +18,8 @@ function initKingdoms({storage, commander}) {
   let progress=round&&saved?.roundId===round.id?{...fresh(),...saved}:fresh();
   let suppress=false;
   function save(){if(round)storage.set("kingdoms",round);storage.set("kingdoms-progress-v2",{...progress,roundId:round?.id});}
-  select.value=String(round?.players.length||Math.min(6,Math.max(4,commander.count())));
-  function roster(){ $("#kingdom-roster").textContent="Mesa para o próximo sorteio: "+commander.names().slice(0,Number(select.value)).join(", ")+"."; }
+  select.value=String(round?.players.length||Math.min(7,Math.max(4,commander.count())));
+  function roster(){ $("#kingdom-roster").textContent="Mesa para o próximo sorteio: "+commander.names().slice(0,Number(select.value)).join(", ")+"."+(commander.count()>7?" Kingdoms vai até 7 pessoas: com mais, não é recomendado.":""); }
   select.onchange=roster;document.addEventListener("commander-roster",roster);roster();
   function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const n=i+1,limit=2**32-(2**32%n),v=new Uint32Array(1);do crypto.getRandomValues(v);while(v[0]>=limit);const j=v[0]%n;[a[i],a[j]]=[a[j],a[i]];}return a;}
   function encode(p){return btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify([1,round.id,p.name,p.role])))).replaceAll("+","-").replaceAll("/","_").replace(/=+$/,"");}
@@ -42,9 +42,9 @@ function initKingdoms({storage, commander}) {
   const seat=r=>round.players.findIndex(p=>p.role===r);
   const verdict=(key,title,winners,text)=>({key,title,winners,text});
   function evaluate(state){
-    const alive=state.players.filter(p=>!p.eliminado).map(p=>p.seat), k=seat("rei"),c=seat("cavaleiro"),b=seat("bobo"),u=seat("usurpador");
-    if(progress.deadOrder[0]===b)return verdict("bobo-primeiro","O Bobo venceu!",[b],"Foi o primeiro a cair. O caos triunfou.");
-    if(alive.length===1&&alive[0]===b)return verdict("bobo-ultimo","O Bobo venceu!",[b],"Foi o último sobrevivente da mesa.");
+    const alive=state.players.filter(p=>!p.eliminado).map(p=>p.seat), k=seat("rei"),c=seat("cavaleiro"),u=seat("usurpador"),bobos=round.players.map((x,i)=>x.role==="bobo"?i:-1).filter(i=>i>=0);
+    if(bobos.includes(progress.deadOrder[0]))return verdict("bobo-primeiro","O Bobo venceu!",[progress.deadOrder[0]],"Foi o primeiro a cair. O caos triunfou.");
+    if(alive.length===1&&bobos.includes(alive[0]))return verdict("bobo-ultimo","O Bobo venceu!",[alive[0]],"Foi o último sobrevivente da mesa.");
     if(!alive.length)return verdict("empate","A mesa caiu",[],"Todos os jogadores foram eliminados.");
     if(alive.includes(k)&&alive.every(i=>i===k||i===c))return verdict("rei",alive.includes(c)?"Vitória do Rei e do Cavaleiro":"Vitória do Rei",alive,"O reino resistiu.");
     if(!alive.includes(k)){
@@ -122,6 +122,9 @@ function initKingdoms({storage, commander}) {
   document.addEventListener("commander-reset",()=>{progress=fresh();save();render(commander.state());status.textContent="Contador reiniciado. Aplique as vidas iniciais para começar a rodada.";});
   drawLinks();render(commander.state());
   function showInvite(token){
+    const joinBox=$("#kingdom-room-join");if(joinBox)joinBox.hidden=true;
+    if(window.SCB_KINGDOMS_ROOM?.isCode(token)){window.SCB_KINGDOMS_ROOM.open(token);return;}
+    $("#kingdom-ticket-title").textContent="Seu papel na mesa";
     // Um aparelho, um papel por rodada: depois de revelar um convite, abrir outro convite da mesma rodada aqui mostra o papel já revelado.
     let p=decode(token),note="";
     if(p){const claim=storage.get("kingdom-claim-"+p.id,null),mine=claim&&decode(claim);if(mine&&claim!==token){p=mine;token=claim;note=`Este aparelho já revelou o papel de ${mine.name} nesta rodada. Cada aparelho fica com um único papel.`;}}
@@ -130,5 +133,13 @@ function initKingdoms({storage, commander}) {
     const r=roles[p.role];$("#kingdom-ticket-intro").textContent=note||`Convite de ${p.name} · rodada ${p.id}`;$("#kingdom-role-symbol").textContent=r.simbolo;$("#kingdom-role-name").textContent=r.nome;$("#kingdom-role-rule").textContent=r.objetivo;$("#kingdom-role-life").textContent=`Vida inicial: ${p.role==="rei"?50:40}.`;$("#kingdom-role-art").src=art(p.role);front.className="role-"+p.role;
     btn.onclick=()=>{const open=front.hidden;if(open)storage.set("kingdom-claim-"+p.id,token);front.hidden=!open;back.hidden=open;btn.setAttribute("aria-expanded",String(open));btn.textContent=open?"Ocultar meu papel":"Revelar meu papel";if(open){front.classList.remove("reveal-pop");void front.offsetWidth;front.classList.add("reveal-pop");}};
   }
+  // Papel vindo da mesa online: mesmo cartão secreto, revelado só no toque.
+  window.SCB_KINGDOMS_REVEAL=(p)=>{
+    const r=roles[p.role];if(!r)return;const btn=$("#kingdom-reveal"),front=$("#kingdom-role"),back=$("#kingdom-card-back");
+    $("#kingdom-ticket-title").textContent="Seu papel na mesa";$("#kingdom-ticket-intro").textContent=p.note||"";
+    front.hidden=true;back.hidden=false;btn.hidden=false;btn.textContent="Revelar meu papel";btn.setAttribute("aria-expanded","false");
+    $("#kingdom-role-symbol").textContent=r.simbolo;$("#kingdom-role-name").textContent=r.nome;$("#kingdom-role-rule").textContent=r.objetivo;$("#kingdom-role-life").textContent=`Vida inicial: ${p.role==="rei"?50:40}.`+(p.role==="rei"?" Revele que você é o Rei e jogue primeiro.":" Guarde segredo.");$("#kingdom-role-art").src=art(p.role);front.className="role-"+p.role;
+    btn.onclick=()=>{const open=front.hidden;front.hidden=!open;back.hidden=open;btn.setAttribute("aria-expanded",String(open));btn.textContent=open?"Ocultar meu papel":"Revelar meu papel";if(open){front.classList.remove("reveal-pop");void front.offsetWidth;front.classList.add("reveal-pop");}};
+  };
   return {showInvite, firstSeat:()=>round&&progress.active&&commander.count()===round.players.length?seat("rei"):null};
 }

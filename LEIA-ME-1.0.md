@@ -46,3 +46,30 @@ Os testes de Scryfall, convites e salas online usam mocks ou servidor local; nad
 - **Interface.** Selects curtos viraram botões segmentados, os campos têm largura máxima, há estado vazio no oráculo de sorteios, revelação ao rolar a página e rodapé enxuto.
 - **Visualizador do acervo** agora ocupa a tela toda, com setas grandes, contador e deslizar para trocar. O ícone dos cards virou "ampliar" (⤢) em vez de seta de link externo. No celular, o botão de ambiente saiu do menu e fica só no rodapé.
 - Validação: 25 testes automatizados passando (Chromium isolado + Node), além de verificação visual em 390 px e 1280 px.
+
+## 1.1 — Mesa online de Kingdoms (Cloudflare Worker)
+
+- **Como funciona.** Em Taverna → Kingdoms → "Criar mesa", você escolhe 4 a 7 jogadores e manda **um link** no grupo. Cada aparelho que entra recebe o próximo papel do sorteio. O sorteio e a entrega acontecem no servidor de mesas, então nem quem cria vê os papéis dos outros. O mesmo aparelho sempre recebe o mesmo papel (por um identificador salvo no aparelho, não pelo IP, porque na mesma rede Wi-Fi todos têm o mesmo IP). Com todos os papéis entregues, o link para de distribuir. O Rei aparece para todos. O nome é opcional. A mesa expira em 2 dias. Uma janela anônima conta como outro aparelho.
+- **Papéis.** É a regra oficial com o Bobo da Corte no lugar do Assassino. 5 = Rei, Cavaleiro, 2 Bandidos, Bobo. 6 = + Usurpador. 7 = Rei, Cavaleiro, 2 Bandidos, 2 Bobos, Usurpador. Com 4 jogadores vale a variante da casa (Rei, Cavaleiro, Bandido, Bobo). Kingdoms não é recomendado com mais de 7 pessoas.
+- **Servidor.** O código fica em `worker/kingdoms/`: um Durable Object por mesa, que atende um pedido por vez (sem papel repetido mesmo com todos entrando ao mesmo tempo). Roda no plano gratuito da Cloudflare, sem máquina para manter. Publicação:
+  - `cd worker/kingdoms && npx wrangler login` (uma vez, abre o navegador);
+  - `npm run deploy`;
+  - copiar a URL `https://scb-kingdoms.<conta>.workers.dev` para `SCB_ROOMS_API` em `public/online-config.js`.
+- **Sem o servidor** (`SCB_ROOMS_API` vazio), a mesa online fica escondida e continua valendo "Sortear neste aparelho": passar o celular ou links individuais. Esse modo também prepara o contador e detecta a vitória.
+- O link único com escolha de nome, testado durante o desenvolvimento, foi descartado antes de publicar, porque qualquer um podia tocar no nome de outro jogador.
+
+## 1.1 — Escolha de comandante
+
+- A busca de comandante mostra os resultados com arte e tipo enquanto você digita (Scryfall, só cartas que podem ser comandante, ordenadas por popularidade no EDHREC). Tocar escolhe na hora. Se o Scryfall estiver fora do ar, aparece "Usar 'nome' sem imagem". Nome digitado e não escolhido é salvo sem imagem, em vez de bloquear.
+- O segundo comandante fica atrás de uma chave ("parceiro, background…"). No painel de dano, as linhas de segundo comandante só aparecem para quem tem um (ou já causou dano com ele).
+- Os comandantes recentes viram atalhos com miniatura. No diálogo, o comandante vem primeiro, depois membro e cor.
+- Os membros da guilda usam o retrato público da galeria quando não há retrato local. O retrato aparece no seletor e no assento sem comandante.
+- Corrigido: a checagem de troca de comandante com dano registrado ainda usava 6 lugares para o segundo comandante.
+
+## 1.1 — Dano de comandante na tela cheia (estilo Lifetap)
+
+- Tocar no mini-mapa de um jogador (ou no ⚔ em lugares pequenos) abre o painel de dano de comandante na tela toda, virado para esse jogador. A mesa aparece em miniatura: cada oponente na posição em que está sentado, com cor, arte e nome. Tocar no oponente soma 1 de dano de comandante, o que também tira 1 de vida. O "−" de cada bloco corrige. Ao chegar em 15 o bloco fica em alerta; em 21, letal.
+- **Dois comandantes sem cadastro.** O botão ⇆ no bloco de um oponente divide esse bloco em "1º" e "2º" comandante, para parceiros decididos na hora. Com as cartas cadastradas, a divisão já vem pronta e mostra o nome de cada uma. Depois que o 2º comandante causou dano, o bloco não pode mais ser juntado, para não perder o total.
+- No painel do jogador, a lista de dano virou um atalho para esse mesmo painel.
+- **Sorteios.** "Se o número for ímpar" agora é uma gaveta fechada; o padrão é "deixar um sem dupla".
+- Os retratos dos membros agora são as ilustrações "Os aventureiros" da galeria pública.

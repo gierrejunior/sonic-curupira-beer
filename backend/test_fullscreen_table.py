@@ -31,7 +31,7 @@ with tempfile.TemporaryDirectory() as tmp:
    assert page.locator('#life-grid [data-seat="0"] [data-value=vida]').inner_text()=='42'
    page.locator('.fs-bar>[data-fs="undo"]').click();page.wait_for_timeout(300)
    assert page.locator('.fs-seat[data-i="1"] .fs-life').inner_text()=='40'
-   page.locator('.fs-seat[data-i="0"] .fs-name').click();page.locator('.fs-seat[data-i="0"] [data-sc="dano-1"][data-sd="1"]').click();page.wait_for_timeout(200)
+   page.locator('.fs-seat[data-i="0"] .fs-side').click();page.locator('.fs-dmg-layer [data-dk="1"][data-dd="1"]').click();page.locator('.fs-dmg-layer [data-dmg-close]').click();page.locator('.fs-seat[data-i="0"] .fs-name').click();page.wait_for_timeout(200)
    assert page.locator('#life-grid [data-seat="0"] [data-value="dano-1"]').text_content()=='1' and page.locator('#life-grid [data-seat="0"] [data-value=vida]').inner_text()=='41'
    page.locator('.fs-seat[data-i="0"] [data-sc="veneno"][data-sd="1"]').click();page.locator('.fs-seat[data-i="0"] [data-ex="tax"][data-sd="2"]').click();page.locator('.fs-seat[data-i="0"] [data-toggle="monarch"]').click();page.wait_for_timeout(200)
    assert page.locator('#life-grid [data-seat="0"] [data-value="veneno"]').inner_text()=='1' and '⛁ 2' in page.locator('.fs-seat[data-i="0"] .fs-icons').inner_text() and '♛' in page.locator('.fs-seat[data-i="0"] .fs-badges').inner_text()

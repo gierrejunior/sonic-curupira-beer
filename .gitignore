@@ -53,3 +53,14 @@
 .env
 .env.*
 __pycache__/
+
+# Kingdoms tables server (Cloudflare Worker): code only
+!/worker/
+/worker/*
+!/worker/kingdoms/
+/worker/kingdoms/*
+!/worker/kingdoms/src/
+!/worker/kingdoms/wrangler.toml
+!/worker/kingdoms/package.json
+!/worker/kingdoms/package-lock.json
+!/worker/kingdoms/test_local.py

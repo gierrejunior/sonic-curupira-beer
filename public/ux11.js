@@ -5,7 +5,7 @@
    2) Cartões e painéis entram com uma animação leve ao aparecer na tela; cada rota troca com fade.
    Tudo respeita prefers-reduced-motion. */
 (() => {
-  const SEGMENTED = ["draw-type", "draw-odd", "player-count", "kingdom-count", "online-count", "tournament-format", "tournament-type", "match-mode"];
+  const SEGMENTED = ["draw-type", "draw-odd", "player-count", "kingdom-count", "room-count", "online-count", "tournament-format", "tournament-type", "match-mode"];
   const groups = [];
   function enhance(select) {
     if (!select || select.dataset.segmented) return;

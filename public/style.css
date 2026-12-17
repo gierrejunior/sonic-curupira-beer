@@ -2773,3 +2773,118 @@ body[data-ambient="on"] :is(.btn.primary,.tool-door,.guild-room-door):hover{box-
 .tile-icon{font-size:1.15rem}
 /* Ambiente: no celular o controle fica só no rodapé, fora do menu */
 @media(max-width:840px){#nav .ambient-toggle{display:none!important}}
+/* 1.1 — Kingdoms como sala: link único da mesa e escolha do nome */
+#taverna .kingdom-setup{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 16px}
+#taverna .kingdom-setup .btn{min-height:48px}
+.kingdom-guide .kingdom-house{margin:12px 16px 4px;padding:10px 14px;border-left:3px solid var(--gold);background:#ffffff08;border-radius:0 10px 10px 0}
+.kingdom-table-link{display:grid;gap:10px;margin:12px 0;padding:16px;border:1px solid var(--gold);border-radius:16px;background:linear-gradient(135deg,#2a2412,#14201a);box-shadow:0 0 24px #e5b65a22}
+.kingdom-table-link p{margin:0}
+.kingdom-table-actions{display:flex;flex-wrap:wrap;gap:8px}
+.kingdom-more-links{margin:8px 0}.kingdom-more-links summary{cursor:pointer;color:var(--gold);font-weight:600;padding:8px 0}
+.kingdom-table-pick{display:grid;gap:14px;width:100%;max-width:460px;margin:8px auto}
+.kingdom-table-pick[hidden]{display:none}
+.kingdom-king-public{margin:0;padding:10px 14px;border-radius:12px;background:#e5b65a1f;border:1px solid #e5b65a66;text-align:center}
+.kingdom-king-public span{color:var(--gold);margin-right:4px}
+.kingdom-pick-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.kingdom-pick{min-height:58px;padding:10px;border-radius:14px;border:1px solid var(--border);background:#12201a;color:var(--ink);font:700 1rem var(--sans);cursor:pointer;transition:transform .12s,border-color .12s,background .12s}
+.kingdom-pick:hover,.kingdom-pick:focus-visible{border-color:var(--gold);background:#1c2c22;transform:translateY(-1px)}
+.kingdom-pick:active{transform:scale(.97)}
+/* 1.1 — Mesa online de Kingdoms */
+.kingdom-room{margin:14px 0 22px;padding:18px;border:1px solid var(--gold);border-radius:18px;background:linear-gradient(140deg,#2a2412cc,#10201acc);box-shadow:0 0 30px #e5b65a1c}
+.kingdom-room h3{margin:4px 0 6px}
+.kingdom-room-form{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 16px;margin-top:12px}
+.kingdom-room-form label{display:grid;gap:6px;min-width:0}
+.kingdom-room-form input{width:min(16rem,100%)}
+.kingdom-room-form .btn{min-height:48px}
+.kingdom-room-rule{font-size:.82rem;margin:10px 0 0}
+.kingdom-room-join{display:grid;gap:12px;width:100%;max-width:380px;margin:6px auto;text-align:left}
+.kingdom-room-join[hidden]{display:none}
+.kingdom-room-join label{display:grid;gap:6px}
+.kingdom-room-join .btn{min-height:54px;font-size:1.05rem}
+/* 1.1 — Escolha de comandante estilo PreCommander */
+.commander-dialog .slot-label{display:block;font-weight:700;margin-bottom:6px}
+.commander-slot{border:1px solid var(--border);border-radius:16px;padding:12px;background:#0e1a14;margin-bottom:10px}
+.card-search{position:relative}
+.card-search input{width:100%;min-height:50px;font-size:1.02rem;padding-left:42px;background:#0a120e url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d8b46a' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E") no-repeat 14px 50%/18px}
+.card-results{list-style:none;margin:6px 0 0;padding:4px;display:grid;gap:4px;max-height:min(52vh,420px);overflow:auto;border:1px solid #d8b46a55;border-radius:14px;background:#08110c;box-shadow:0 14px 30px #000a;animation:scbPop .16s ease-out}
+.card-results[hidden]{display:none}
+.card-results li{margin:0}
+.card-result{display:grid;grid-template-columns:86px 1fr;align-items:center;gap:12px;width:100%;padding:6px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--ink);text-align:left;cursor:pointer}
+.card-result:hover,.card-result:focus-visible{background:#1a2a20;border-color:#d8b46a88;outline:none}
+.card-result img,.picked-card img{width:86px;height:63px;object-fit:cover;border-radius:7px;background:#000}
+.card-result strong,.picked-card strong{display:block;font-size:.95rem;line-height:1.25}
+.card-result small,.picked-card small{display:block;color:var(--muted);font-size:.76rem;margin-top:2px}
+.picked-blank{display:grid;place-items:center;width:86px;height:63px;border-radius:7px;background:#14241b;color:var(--gold);font-size:1.4rem}
+.card-searching{padding:10px 12px;color:var(--muted);font-size:.88rem}
+.picked-card{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px}
+.commander-slot.picked{border-color:#d8b46a88;background:linear-gradient(120deg,#1d2714,#0e1a14);animation:scbPop .25s ease-out}
+.picked-card img{width:110px;height:80px}
+.picked-card .btn{min-height:42px}
+.recent-cards{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:2px;scrollbar-width:thin}
+.recent-chip{display:inline-flex;align-items:center;gap:6px;flex:none;max-width:220px;padding:4px 10px 4px 4px;border-radius:999px;border:1px solid var(--border);background:#12201a;color:var(--ink);font-size:.8rem;cursor:pointer}
+.recent-chip img{width:28px;height:28px;border-radius:50%;object-fit:cover}
+.recent-chip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recent-chip:hover{border-color:var(--gold)}
+.switch-row{display:flex!important;align-items:center;gap:12px;margin:4px 0 14px;cursor:pointer;font-weight:600}
+.switch-row small{display:block;font-weight:400;color:var(--muted);font-size:.78rem}
+.switch-row input{position:absolute;opacity:0;width:1px;height:1px}
+.switch{flex:none;width:48px;height:28px;border-radius:999px;background:#2a3a30;border:1px solid var(--border);position:relative;transition:background .2s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#e8dcc0;transition:transform .2s cubic-bezier(.3,1.4,.5,1)}
+.switch-row input:checked+.switch{background:#a8813a}
+.switch-row input:checked+.switch::after{transform:translateX(20px)}
+.switch-row input:focus-visible+.switch{outline:2px solid var(--gold);outline-offset:2px}
+.second-commander-rows{margin-top:8px;padding-top:8px;border-top:1px dashed var(--border)}
+.second-commander-rows .eyebrow{margin:0 0 4px}
+@media(max-width:480px){.card-result{grid-template-columns:64px 1fr}.card-result img,.picked-blank{width:64px;height:47px}.picked-card{grid-template-columns:auto 1fr}.picked-card .btn{grid-column:1/-1}.picked-card img{width:84px;height:61px}}
+/* 1.1 — Tela cheia: dano de comandante na mesa em miniatura (toque em quem causou) */
+.fs-seat .fs-dmg{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:inherit;background:#050a08f2;backdrop-filter:blur(3px);animation:scbPop .18s ease-out;container-type:size}
+.fs-seat .fs-dmg[hidden]{display:none}
+.fs-dmg-head{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#f3ead2;font:700 clamp(.8rem,4.2cqw,1rem)/1.15 var(--sans)}
+.fs-dmg-head small{font-weight:500;color:#c9bfa6;font-size:.8em}
+.fs-dmg-done{flex:none;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--gold);background:var(--gold);color:#1b1408;font-weight:800;cursor:pointer}
+.fs-dmg-hint{margin:0;color:#c9bfa6;font-size:clamp(.62rem,3cqw,.78rem)}
+.fs-dmg-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--cols),1fr);grid-auto-rows:1fr;gap:5px}
+.fs-dmg-cell{position:relative;display:flex;gap:3px;min-height:0;border-radius:12px;overflow:hidden;border:2px solid var(--c,#555);background:color-mix(in srgb,var(--c,#333) 45%,#000)}
+.fs-dmg-cell.wide{grid-column:1/-1}
+.fs-dmg-cell.me{display:grid;place-items:center;border:2px dashed #ffffff33;background:#ffffff08;color:#ffffff66;font-weight:700;text-transform:uppercase;letter-spacing:.12em;font-size:.72rem}
+.fs-dmg-half{position:relative;flex:1;min-width:0;display:flex}
+.fs-dmg-half img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.5}
+.fs-dmg-half::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 20%,#000a);pointer-events:none}
+.fs-dmg-add{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;border:0;background:transparent;color:#fff;cursor:pointer;padding:4px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.fs-dmg-add:active{background:#ffffff1c}
+.fs-dmg-who{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 clamp(.55rem,2.8cqw,.78rem) var(--sans);text-shadow:0 1px 3px #000}
+.fs-dmg-add b{font:800 clamp(1.3rem,9cqh,2.6rem)/1 var(--sans);text-shadow:0 2px 8px #000;font-variant-numeric:tabular-nums}
+.fs-dmg-sub{position:absolute;z-index:2;left:4px;bottom:4px;width:30px;height:30px;border-radius:50%;border:1px solid #ffffff55;background:#000a;color:#fff;font-weight:800;cursor:pointer}
+.fs-dmg-sub:disabled{opacity:0;pointer-events:none}
+.fs-dmg-half.hot b{color:#ffcf6b}
+.fs-dmg-half.dead{outline:3px solid #e2483d;outline-offset:-3px}.fs-dmg-half.dead b{color:#ff6b5e}
+.fs-dmg-half.bump b{animation:fsBump .28s ease-out}.fs-dmg-half.drop b{animation:fsDrop .28s ease-out}
+@keyframes fsBump{40%{transform:scale(1.35)}}@keyframes fsDrop{40%{transform:scale(.8);opacity:.6}}
+.fs-dmg-cell.pair .fs-dmg-half+.fs-dmg-half{border-left:1px solid #ffffff33}
+.fs-sheet-dmg{display:block;width:100%;margin:4px 0 8px;padding:12px;border-radius:12px;border:1px solid var(--gold);background:#2a2412;color:#f3ead2;font-weight:800;text-align:left;cursor:pointer}
+.fs-sheet-dmg small{display:block;font-weight:500;color:#c9bfa6}
+.fs-side{cursor:pointer}
+@media(prefers-reduced-motion:reduce){.fs-seat .fs-dmg,.fs-dmg-half b{animation:none!important}}
+/* Ilustrações dos aventureiros como retrato: rosto em destaque no avatar; corpo inteiro no lugar sem comandante */
+.guild-member-choice img,.seat-member-badge{object-fit:cover;object-position:50% 8%;background:radial-gradient(circle at 50% 35%,#2f4a39,#13201a)}
+.seat-art-member img{object-fit:contain!important;object-position:50% 100%!important;background:radial-gradient(ellipse at 50% 70%,#2f4a3955,transparent 70%)}
+.fs-dmg-add{min-width:0;overflow:hidden}.fs-dmg-half{overflow:hidden}
+.fs-dmg-split{position:absolute;z-index:3;top:4px;right:4px;width:30px;height:30px;border-radius:50%;border:1px solid #ffffff66;background:#000b;color:#f4dc9f;font-size:1rem;font-weight:800;cursor:pointer;display:grid;place-items:center}
+.fs-dmg-split:hover{border-color:var(--gold)}
+.draw-odd-drawer{border:1px solid var(--border);border-radius:12px;padding:0 12px;max-width:min(38rem,100%)}
+.draw-odd-drawer summary{cursor:pointer;padding:10px 0;font-weight:600;color:var(--ink)}
+.draw-odd-drawer summary span{color:var(--gold)}
+.draw-odd-drawer[open]{padding-bottom:12px}
+.draw-odd-drawer[hidden]{display:none}
+/* Painel de dano em tela cheia, girado para o jogador */
+.fs-dmg-layer{position:absolute;inset:0;z-index:40;background:#000c;backdrop-filter:blur(4px)}
+.fs-dmg-layer[hidden]{display:none}
+.fs-dmg-layer .fs-dmg{position:absolute;top:50%;left:50%;width:100vw;height:100dvh;padding:max(14px,env(safe-area-inset-top)) 14px 14px;transform:translate(-50%,-50%) rotate(var(--a,0deg));display:flex;flex-direction:column;gap:10px;border-radius:0;background:radial-gradient(ellipse at 50% 0,#1d3326,#050b08 75%);animation:scbPop .2s ease-out;container-type:size}
+.fs-dmg-layer:is([data-angle="90"],[data-angle="270"]) .fs-dmg{width:100dvh;height:100vw}
+.fs-dmg-layer .fs-dmg-head{font-size:clamp(1rem,3.4cqmin,1.4rem)}
+.fs-dmg-layer .fs-dmg-hint{font-size:clamp(.78rem,2.4cqmin,.95rem)}
+.fs-dmg-layer .fs-dmg-grid{gap:8px}
+.fs-dmg-layer .fs-dmg-who{font-size:clamp(.72rem,2.6cqmin,1rem)}
+.fs-dmg-layer .fs-dmg-add b{font-size:clamp(1.8rem,9cqmin,4rem)}
+.fs-dmg-layer .fs-dmg-sub,.fs-dmg-layer .fs-dmg-split{width:40px;height:40px;font-size:1.15rem}
+.fs-dmg-layer .fs-dmg-done{min-height:46px;padding:0 22px;font-size:1rem}

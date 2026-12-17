@@ -73,7 +73,7 @@
     const odd = n % 2, rows = (odd ? 1 : 0) + Math.floor(n / 2);
     return { cols: 2, rows, odd, bar: Math.max(1, Math.floor(rows / 2)) };
   }
-  const partnered = s => (seatEl(s)?.querySelectorAll(".commander-portrait").length || 0) >= 2;
+  const partnered = s => seatEl(s)?.dataset.split === "true" || (seatEl(s)?.querySelectorAll(".commander-portrait").length || 0) >= 2;
 
   const BAR = `<nav class="fs-bar" aria-label="Controles da mesa">
       <button type="button" data-fs="undo" aria-label="Desfazer último ajuste" title="Desfazer"><span aria-hidden="true">↶</span></button>
@@ -91,7 +91,7 @@
     overlay.setAttribute("role", "dialog");
     overlay.setAttribute("aria-modal", "true");
     overlay.setAttribute("aria-label", "Mesa em tela cheia");
-    overlay.innerHTML = '<div class="fs-seats"></div>';
+    overlay.innerHTML = '<div class="fs-seats"></div><div class="fs-dmg-layer" hidden><div class="fs-dmg" role="dialog" aria-label="Dano de comandante"></div></div>';
     document.body.append(overlay);
     overlay.addEventListener("pointerdown", press);
     overlay.addEventListener("click", click);
@@ -99,7 +99,8 @@
     overlay.addEventListener("input", rename);
     overlay.addEventListener("keydown", e => {
       if (e.key !== "Escape") return;
-      if (overlay.querySelector(".fs-seat.sheet-open")) closeSheets();
+      if (dmgSeat >= 0) closeDmg();
+      else if (overlay.querySelector(".fs-seat.sheet-open")) closeSheets();
       else if (!$(".fs-menu", overlay).hidden) $(".fs-menu", overlay).hidden = true;
       else close();
     });
@@ -116,7 +117,7 @@
         <div class="fs-life" aria-live="polite"></div>
         <button type="button" class="fs-zone fs-plus" data-d="1"><span aria-hidden="true">+</span></button>
         <div class="fs-delta" aria-hidden="true"></div>
-        <button type="button" class="fs-side" data-sheet><span class="fs-map" aria-hidden="true"></span><span class="fs-icons"></span></button>
+        <button type="button" class="fs-side" data-dmg-open><span class="fs-map" aria-hidden="true"></span><span class="fs-icons"></span></button>
         <div class="fs-roll" aria-hidden="true"></div>
         <div class="fs-sheet" hidden></div>
       </div></section>`;
@@ -188,7 +189,7 @@
       $(".fs-name-text", seat).textContent = name;
       $(".fs-badges", seat).textContent = (extras.monarch === i ? "♛" : "") + (extras.initiative === i ? "⚑" : "");
       $(".fs-name", seat).setAttribute("aria-label", `${name}: abrir veneno, dano de comandante e opções`);
-      $(".fs-side", seat).setAttribute("aria-label", `Dano de comandante e marcadores de ${name}`);
+      $(".fs-side", seat).setAttribute("aria-label", `Dano de comandante recebido por ${name}: abrir a mesa e tocar em quem causou`);
       $(".fs-life", seat).textContent = el.querySelector('[data-value="vida"]')?.textContent ?? "";
       $(".fs-minus", seat).setAttribute("aria-label", `Remover 1 de vida de ${name} (segure para 10)`);
       $(".fs-plus", seat).setAttribute("aria-label", `Adicionar 1 de vida de ${name} (segure para 10)`);
@@ -196,8 +197,8 @@
       const small = seat.classList.contains("fs-small");
       const worst = Math.max(0, ...[...el.querySelectorAll('[data-value^="dano-"]')].map(x => Number(x.textContent || 0)));
       $(".fs-map", seat).innerHTML = n > 1 && !small ? mapHTML(i, el, n) : "";
-      $(".fs-icons", seat).innerHTML = (small && worst ? `<span class="${worst >= 15 ? "hot" : ""}">⚔ ${worst}</span>` : "") + iconsHTML(i, el);
-      $(".fs-side", seat).hidden = small && !$(".fs-icons", seat).innerHTML;
+      $(".fs-icons", seat).innerHTML = (small && n > 1 ? `<span class="${worst >= 15 ? "hot" : ""}">⚔${worst ? " " + worst : ""}</span>` : "") + iconsHTML(i, el);
+      $(".fs-side", seat).hidden = n < 2 && !$(".fs-icons", seat).innerHTML;
       const art = el.querySelector(".seat-art img")?.getAttribute("src") || "", img = $(".fs-art", seat);
       if (art && !img) seat.insertAdjacentHTML("afterbegin", `<img class="fs-art" src="${esc(art)}" alt="" decoding="async" referrerpolicy="no-referrer">`);
       else if (img && art && img.getAttribute("src") !== art) img.src = art;
@@ -207,8 +208,50 @@
       if (color) seat.style.setProperty("--seat-color", color);
       seat.dataset.out = el.dataset.eliminated === "true" ? "true" : "false";
       if (!$(".fs-sheet", seat).hidden) fillSheet(i, true);
+      if (dmgSeat === i) fillDmg(i);
     });
   }
+
+  // ---------- Dano de comandante: a mesa em miniatura; tocar no oponente soma 1 (e tira 1 de vida) ----------
+  function opponent(s) {
+    const el = seatEl(s), imgs = [...(el?.querySelectorAll(".seat-art img") || [])].map(x => x.getAttribute("src") || "");
+    const cards = [...(el?.querySelectorAll(".commander-portrait") || [])].map(x => x.textContent.trim());
+    return { name: el?.querySelector("[data-player]")?.value || `Jogador ${s + 1}`, color: el?.style.getPropertyValue("--seat-color") || "#2c3a32", imgs, cards };
+  }
+  function fillDmg(i) {
+    const el = seatEl(i), panel = overlay?.querySelector(".fs-dmg-layer .fs-dmg");
+    if (!el || !panel) return;
+    const n = seats().length, sh = shape(n), me = opponent(i), life = el.querySelector('[data-value="vida"]')?.textContent ?? "";
+    const half = (s, k, label, img) => {
+      const v = num(el, `dano-${k}`), lvl = v >= 21 ? " dead" : v >= 15 ? " hot" : "";
+      return `<div class="fs-dmg-half${lvl}">${img ? `<img src="${esc(img)}" alt="" decoding="async" referrerpolicy="no-referrer">` : ""}
+        <button type="button" class="fs-dmg-add" data-dk="${k}" data-dd="1" aria-label="Mais 1 de dano de ${esc(label)} (agora ${v})"><span class="fs-dmg-who">${esc(label)}</span><b>${v}</b></button>
+        <button type="button" class="fs-dmg-sub" data-dk="${k}" data-dd="-1" aria-label="Menos 1 de dano de ${esc(label)}" ${v ? "" : "disabled"}>−</button></div>`;
+    };
+    const cells = [];
+    for (let s = 0; s < n; s++) {
+      const wide = sh.odd && s === 0 ? " wide" : "";
+      if (s === i) { cells.push(`<div class="fs-dmg-cell me${wide}"><span>você</span></div>`); continue; }
+      const o = opponent(s), two = partnered(s) || num(el, `dano-${s + SECOND}`) > 0;
+      const locked = two && (o.cards.length >= 2 || num(el, `dano-${s + SECOND}`) > 0);
+      cells.push(`<div class="fs-dmg-cell${wide}${two ? " pair" : ""}" style="--c:${esc(o.color)}">${half(s, s, two ? `${o.name} · ${o.cards[0] || "1º"}` : o.name, o.imgs[0])}${two ? half(s, s + SECOND, `${o.name} · ${o.cards[1] || "2º"}`, o.imgs[1]) : ""}${locked ? "" : `<button type="button" class="fs-dmg-split" data-split="${s}" data-on="${two ? 0 : 1}" aria-label="${two ? "Juntar" : "Dividir"} ${esc(o.name)} ${two ? "em um comandante" : "em dois comandantes (parceiros)"}" title="${two ? "Juntar" : "Dois comandantes"}">${two ? "⇥" : "⇆"}</button>`}</div>`);
+    }
+    panel.innerHTML = `<div class="fs-dmg-head"><span><small>Dano de comandante em</small> ${esc(me.name)} <small>· vida ${esc(life)}</small></span><button type="button" class="fs-dmg-done" data-dmg-close>Pronto</button></div>
+      <p class="fs-dmg-hint">Toque em quem causou o dano. 21 de um mesmo comandante elimina.</p>
+      <div class="fs-dmg-grid" style="--cols:${sh.cols}">${cells.join("")}</div>`;
+  }
+  // Abre grande, na tela toda, virado para quem tocou (como no Lifetap): dá para tocar mesmo com 8 jogadores.
+  let dmgSeat = -1;
+  function openDmg(i) {
+    closeSheets();
+    const layer = $(".fs-dmg-layer", overlay), a = angles(seats().length)[i] || 0;
+    dmgSeat = i; layer.dataset.i = String(i); layer.dataset.angle = String(a);
+    layer.style.setProperty("--a", a + "deg");
+    fillDmg(i); layer.hidden = false;
+    overlay.querySelector(`.fs-seat[data-i="${i}"]`)?.classList.add("dmg-open");
+    $(".fs-dmg-done", layer)?.focus({ preventScroll: true });
+  }
+  function closeDmg() { const layer = overlay && $(".fs-dmg-layer", overlay); if (!layer || layer.hidden) return; layer.hidden = true; dmgSeat = -1; overlay.querySelectorAll(".dmg-open").forEach(s => s.classList.remove("dmg-open")); }
 
   // ---------- Painel do jogador ----------
   function row(key, label, value, max, step = 1, kind = "sc") {
@@ -235,7 +278,7 @@
     }
     sheet.innerHTML = `<div class="fs-sheet-head"><input class="fs-sheet-name" maxlength="30" value="${esc(name)}" aria-label="Nome do jogador"><button type="button" class="fs-sheet-close" data-sheet-close aria-label="Fechar painel">✕</button></div>
       <div class="fs-sheet-body">
-        ${rows.length ? `<p class="fs-sheet-sub">Dano de comandante recebido <small>(também tira vida)</small></p>${rows.join("")}` : ""}
+        ${n > 1 ? `<button type="button" class="fs-sheet-dmg" data-dmg-open>⚔ Dano de comandante recebido <small>tocar em quem causou</small></button>` : ""}
         <p class="fs-sheet-sub">Marcadores</p>
         ${row("veneno", "☠ Veneno", num(el, "veneno"), 10)}
         ${row("tax", "⛁ Imposto de comandante", value("tax"), 0, 2, "ex")}
@@ -263,10 +306,26 @@
     field.dispatchEvent(new Event("change", { bubbles: true }));
   }
   function seatClick(e) {
-    const seatNode = e.target.closest(".fs-seat");
+    const seatNode = e.target.closest(".fs-seat, .fs-dmg-layer");
     if (!seatNode) return false;
     const i = Number(seatNode.dataset.i);
-    if (e.target.closest("[data-sheet]")) { openSheet(i); return true; }
+    if (e.target.closest("[data-dmg-open]")) { openDmg(i); return true; }
+    if (e.target.closest("[data-dmg-close]")) { closeDmg(); return true; }
+    const split = e.target.closest("[data-split]");
+    if (split) {
+      document.dispatchEvent(new CustomEvent("commander-split", { detail: { seat: Number(split.dataset.split), on: split.dataset.on === "1" } }));
+      requestAnimationFrame(() => fillDmg(i));
+      return true;
+    }
+    const dk = e.target.closest("[data-dk]");
+    if (dk) {
+      seatEl(i)?.querySelector(`[data-counter="dano-${dk.dataset.dk}"][data-delta="${dk.dataset.dd}"]`)?.click();
+      navigator.vibrate?.(Number(dk.dataset.dd) > 0 ? 12 : 6);
+      const half = dk.closest(".fs-dmg-half");
+      requestAnimationFrame(() => { fillDmg(i); const again = overlay.querySelector(`.fs-dmg-layer [data-dk="${dk.dataset.dk}"][data-dd="${dk.dataset.dd}"]`); again?.closest(".fs-dmg-half")?.classList.add(Number(dk.dataset.dd) > 0 ? "bump" : "drop"); });
+      return true;
+    }
+    if (e.target.closest("[data-sheet]")) { closeDmg(); openSheet(i); return true; }
     if (e.target.closest("[data-sheet-close]")) { closeSheets(); return true; }
     const sc = e.target.closest("[data-sc]");
     if (sc) {
@@ -291,7 +350,7 @@
     }
     const open = e.target.closest("[data-open]");
     if (open) { closeSheets(); seatEl(i)?.querySelector(`[data-${open.dataset.open}]`)?.click(); return true; }
-    return !!e.target.closest(".fs-sheet");
+    return !!e.target.closest(".fs-sheet, .fs-dmg");
   }
 
   // ---------- Vida: toque = 1, segurar = 10 ----------

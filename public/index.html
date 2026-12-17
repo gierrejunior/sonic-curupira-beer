@@ -23,7 +23,7 @@
       content="A resenha é lendária. Explore as crônicas, as cartas e a taverna da guilda."
     />
     <link rel="icon" href="assets/edicao/brasao.webp" />
-    <link rel="stylesheet" href="style.css?v=3485391da5" />
+    <link rel="stylesheet" href="style.css?v=27cc8f9be8" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="apple-touch-icon" href="assets/pwa/icon-180.png" />
   </head>
@@ -360,11 +360,7 @@
               >Regras de referência ↗</a
             >
           </div>
-          <p class="kingdom-house">
-            <strong>Bobo da Corte (Tolo).</strong> Vence se morrer primeiro ou
-            se for o último jogador vivo.
-          </p>
-          <details class="kingdom-guide"><summary>Conheça os cinco papéis</summary><div id="kingdom-role-gallery" class="kingdom-role-gallery"></div></details>
+          <details class="kingdom-guide"><summary>Conheça os cinco papéis</summary><p class="kingdom-house"><strong>Regra da casa · Bobo da Corte (Tolo).</strong> Vence se morrer primeiro ou se for o último jogador vivo. É a única diferença da regra oficial: onde ela usa o Assassino, usamos o Bobo (com 7 jogadores, dois Bobos). Kingdoms vai até 7 pessoas: com mais, não é recomendado.</p><div id="kingdom-role-gallery" class="kingdom-role-gallery"></div></details>
           <section class="online-panel" aria-labelledby="online-title">
             <span class="eyebrow">MULTIPLAYER</span><h3 id="online-title">Sala compartilhada</h3>
             <p>Uma mesa, vários celulares. Cada convite revela apenas o papel do jogador. Requer servidor de salas configurado.</p>
@@ -372,13 +368,20 @@
             <div class="actions"><label class="btn secondary file-label">Recuperar sala de backup<input type="file" id="online-restore" accept=".json,application/json"></label></div><p id="online-status" role="status" class="muted"></p>
             <div id="online-host-room" hidden><h4>Convites individuais</h4><p class="muted">Os links são credenciais privadas. Não compartilhe a lista inteira.</p><ul id="online-invites" class="kingdom-links"></ul><div class="online-state"></div><button type="button" class="btn secondary" id="online-backup">Salvar backup privado da sala</button> <button type="button" class="btn secondary" id="online-forget">Esquecer sala neste navegador</button></div>
           </section>
-          <h3 class="kingdom-mode-title">Sortear papéis</h3><p class="muted">Funciona sem servidor: cada jogador recebe um link que revela só o próprio papel.</p>
+          <section id="kingdom-room" class="kingdom-room" aria-labelledby="kingdom-room-title" hidden><span class="eyebrow">MESA ONLINE</span><h3 id="kingdom-room-title">Criar mesa</h3><p class="muted">Mande <strong>um link só</strong> no grupo. Cada aparelho que entra recebe um papel secreto do sorteio e fica com ele até o fim. Nem quem cria a mesa vê os papéis dos outros.</p>
+            <div class="kingdom-room-form"><label>Jogadores<select id="room-count"><option value="4">4</option><option value="5" selected>5</option><option value="6">6</option><option value="7">7</option></select></label><label>Seu nome (opcional)<input id="room-name" maxlength="30" autocomplete="nickname" placeholder="Ex.: Bruno"></label><button type="button" class="btn primary" id="room-create">Criar mesa</button></div>
+            <p class="muted kingdom-room-rule">4 jogadores é variante da casa; 5 a 7 seguem a regra oficial com o Bobo no lugar do Assassino. Kingdoms não é recomendado com mais de 7 pessoas.</p>
+            <p id="room-status" role="status" class="muted"></p>
+            <div id="room-share" class="kingdom-table-link" hidden><span class="eyebrow">MESA <span data-room-code></span></span><p>Mande no grupo. Cada um abre e toca em <strong>Entrar</strong>. O Rei aparece para todos assim que entrar.</p><div class="kingdom-table-actions"><button type="button" class="btn primary" data-room-share>Compartilhar link</button><a class="btn secondary" data-room-wa target="_blank" rel="noopener">WhatsApp ↗</a><button type="button" class="btn secondary" data-room-copy>Copiar</button><a class="btn secondary" data-room-join>Entrar na mesa</a></div><input readonly hidden aria-label="Link da mesa"></div>
+          </section>
+          <h3 class="kingdom-mode-title">Sortear neste aparelho</h3><p class="muted">Sem internet ou todos juntos: sorteie aqui e passe o celular, ou mande links individuais. Também prepara o contador e detecta a vitória.</p>
           <div class="kingdom-setup">
             <label
               >Jogadores<select id="kingdom-count">
                 <option value="4">4 jogadores</option>
                 <option value="5" selected>5 jogadores</option>
                 <option value="6">6 jogadores</option>
+                <option value="7">7 jogadores</option>
               </select></label
             >
             <button type="button" class="btn primary" id="kingdom-draw">
@@ -393,9 +396,10 @@
               Envie os links em particular. Quem recebe um link pode revelar o
               papel dele.
             </p>
+            
             <div class="kingdom-pass-wrap"><button type="button" class="btn primary" id="kingdom-pass">📱 Revelar passando o celular</button><span class="muted">Todos na mesma mesa: um celular, cada um vê o próprio papel.</span></div>
-            <p class="kingdom-or muted">ou envie um link para cada jogador:</p>
-            <ul id="kingdom-links" class="kingdom-links"></ul>
+            <details class="kingdom-more-links"><summary>Links individuais (um por jogador)</summary>
+            <ul id="kingdom-links" class="kingdom-links"></ul></details>
             <button type="button" class="btn secondary" id="kingdom-apply">
               Aplicar vidas iniciais no contador
             </button>
@@ -426,7 +430,7 @@
           <span class="eyebrow">ORÁCULO DA GUILDA · SORTEIOS</span><h2 id="draw-title" tabindex="-1">A sorte está lançada.</h2>
           <p class="muted">Monte duplas para os torneios, decida quem começa ou organize um amigo invisível.</p>
           <div class="draw-grid"><div class="draw-form"><label>Tipo de sorteio<select id="draw-type"><option value="pairs">Duplas</option><option value="order">Ordem de jogo</option><option value="first">Quem começa?</option><option value="gift">Amigo invisível</option></select></label>
-          <label>Se o número for ímpar<select id="draw-odd"><option value="trio">Formar um trio</option><option value="solo">Deixar um sem dupla</option><option value="reject">Exigir número par</option></select></label>
+          <details class="draw-odd-drawer"><summary>Se sobrar alguém: <span data-odd-summary>deixar um sem dupla</span></summary><label>Se o número for ímpar<select id="draw-odd"><option value="solo" selected>Deixar um sem dupla</option><option value="trio">Formar um trio</option><option value="reject">Exigir número par</option></select></label></details>
           <label hidden>Chave de criação do servidor (se exigida)<input type="password" id="draw-key" autocomplete="off"></label>
           <fieldset id="gift-members" class="guild-member-field gift-members" hidden><legend>Escolha os membros da guilda</legend><div class="gift-picker-actions"><button type="button" id="gift-all" class="btn secondary">Todos</button><button type="button" id="gift-none" class="btn secondary">Limpar</button><span id="gift-count" role="status"></span></div><div id="gift-member-picker" class="guild-member-picker"></div><label for="gift-guests">Convidados (opcional, um por linha)</label><textarea id="gift-guests" rows="3" maxlength="1600" placeholder="Nome de um convidado" spellcheck="false"></textarea><p class="muted">Os retratos dos membros são revelados apenas no convite individual. Convidados recebem o brasão da guilda.</p></fieldset><label>Participantes (um por linha)<textarea id="draw-names" rows="6" maxlength="1600" spellcheck="false"></textarea></label>
           <div class="actions"><button type="button" class="btn secondary" id="draw-roster">Usar jogadores da mesa</button><button type="button" class="btn primary" id="draw-run">Sortear</button></div></div>
@@ -530,6 +534,8 @@
           <p class="eyebrow">Kingdoms · Sonic Curupira Beer</p>
           <h1 id="kingdom-ticket-title">Seu papel na mesa</h1>
           <p id="kingdom-ticket-intro"></p>
+          <div id="kingdom-table-pick" class="kingdom-table-pick" hidden></div>
+          <div id="kingdom-room-join" class="kingdom-room-join" hidden><label>Seu nome (opcional)<input data-join-name maxlength="30" autocomplete="nickname" placeholder="Como a mesa te chama"></label><button type="button" class="btn primary" data-join-go hidden>Entrar e receber meu papel</button><p data-join-msg role="status" class="muted"></p></div>
           <button
             type="button"
             class="btn primary"
@@ -604,14 +610,15 @@
     </dialog>
     <div id="toast" role="status" aria-live="polite"></div>
     <script src="data.js?v=8fd8f4dde1"></script>
-    <script src="commander.js?v=528dac4294"></script>
-    <script src="kingdoms.js?v=8f9871b036"></script>
-    <script src="online-config.js?v=05ff140035"></script>
+    <script src="commander.js?v=acf308a8b4"></script>
+    <script src="kingdoms.js?v=fedd5cd4a5"></script>
+    <script src="online-config.js?v=0eae2b7ed5"></script>
     <script src="kingdoms-online.js?v=8b37225b34"></script>
+    <script src="kingdoms-room.js?v=1ef2c45c34"></script>
     <script src="table-mode.js?v=17a1464f81"></script>
-    <script src="fullscreen-table.js?v=2cd59a9f08"></script>
-    <script src="ux11.js?v=30f10125cc"></script>
-    <script src="draws.js?v=b097a8ace1"></script>
+    <script src="fullscreen-table.js?v=85e3b7addc"></script>
+    <script src="ux11.js?v=8cf643093c"></script>
+    <script src="draws.js?v=da36450191"></script>
     <script src="session-tools.js?v=a45c3315df"></script>
     <script src="tournaments.js?v=65b9fb525c"></script>
     <script src="dice-3d.js?v=722a8ab29f"></script>
