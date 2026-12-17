@@ -36,7 +36,15 @@ function initCommander({ storage, escape, unlock }) {
   // Retrato do membro: o local (edição privada) quando existir; senão o retrato público da galeria da guilda.
   const publicPortraits = {bruno:"assets/galeria/m049.webp",glink:"assets/galeria/m050.webp",gabs:"assets/galeria/m051.webp",robin:"assets/galeria/m052.webp",leo:"assets/galeria/m053.webp",sey:"assets/galeria/m054.webp",bombom:"assets/galeria/m055.webp",moyses:"assets/galeria/m056.webp",renam:"assets/galeria/m057.webp"}; // ilustrações "Os aventureiros"
   const memberArt = id => !memberFor(id) ? "" : window.SCB_LOCAL_GUILD?.[id] === `assets/local/guilda/${id}.webp` ? window.SCB_LOCAL_GUILD[id] : (publicPortraits[id] || "");
-  const memberBadge = p => {const m=memberFor(p.membro);return m?`<img class="seat-member-badge" src="${escape(memberArt(m.id)||"assets/edicao/brasao.webp")}" alt="" title="${escape(m.name)}" loading="lazy">`:"";};
+  // Círculos e miniaturas usam a própria ilustração de "Os aventureiros", ampliada sobre o rosto (sem cópias recortadas).
+  // fx/fy: onde fica o rosto em cada imagem (porcentagem da largura/altura).
+  const FACES = {bruno:[40,15],glink:[42,29],gabs:[45,14],robin:[51,19],leo:[55,26],sey:[52,28],bombom:[44,27],moyses:[47,15],renam:[55,13]};
+  const faceHTML = (id, cls = "") => {
+    const local = window.SCB_LOCAL_GUILD?.[id] === `assets/local/guilda/${id}.webp`, src = local ? window.SCB_LOCAL_GUILD[id] : publicPortraits[id], f = local ? [50, 30] : (FACES[id] || [50, 30]);
+    return src ? `<span class="member-face ${cls}" style="--fx:${f[0]}%;--fy:${f[1]}%"><img src="${escape(src)}" alt="" loading="lazy" decoding="async"></span>` : `<span class="member-face ${cls}"><img src="assets/edicao/brasao.webp" alt="" class="crest"></span>`;
+  };
+  window.SCB_FACE_HTML = faceHTML; window.SCB_FACES = FACES;
+  const memberBadge = p => {const m=memberFor(p.membro);return m?`${faceHTML(m.id,"seat-member-badge").replace("<span ",`<span title="${escape(m.name)}" `)}`:"";};
   const palette = ["#a77a36","#326aab","#347b54","#b34e48","#7956a4","#268487","#777b80","#b06432","#bf527e","#30363e"];
   const color = (p,seat) => /^#[0-9a-f]{6}$/i.test(p.cor||"") ? p.cor : palette[seat];
   const safeArt = url => {try {const u=new URL(url); return u.protocol==='https:' && (u.hostname==='cards.scryfall.io'||u.hostname==='c1.scryfall.com') && /(?:^|\/)art_crop\//.test(u.pathname) ? u.href : '';}catch{return '';}};
@@ -75,7 +83,7 @@ function initCommander({ storage, escape, unlock }) {
   function editProfile(seat){
     const p=players[seat], d=modal('Personalizar jogador'), body=d.querySelector('.commander-dialog-body');
     let draft=profile(p,seat).comandantes; const recent=recentCards();let pendingNames=[draft[0]?.name||"",draft[1]?.name||""]; let selectedMember=memberFor(p.membro)?.id||"";
-    body.innerHTML=`<div data-slots></div><fieldset class="guild-member-field"><legend>Membro da guilda (opcional)</legend><div class="guild-member-picker">${guildMembers.map(m=>`<button type="button" class="guild-member-choice" data-member="${m.id}" aria-pressed="${m.id===selectedMember}"><img src="${escape(memberArt(m.id)||"assets/edicao/brasao.webp")}" alt="" loading="lazy"><span>${escape(m.name)}</span></button>`).join("")}</div><div class="actions"><button type="button" class="btn secondary" data-member-clear>Sem membro</button></div><p class="muted">O retrato identifica o jogador; a arte do comandante continua em destaque. Fora de uma rodada de Kingdoms, escolher um membro também preenche seu nome.</p></fieldset><label>Cor do assento <input type="color" value="${color(p,seat)}" data-color></label><div class="color-swatches">${palette.map(c=>`<button type="button" style="--swatch:${c}" data-color-value="${c}" aria-label="Cor ${c}"></button>`).join('')}</div><p class="muted" role="status" data-msg></p><button type="button" class="btn primary" data-save>Salvar jogador</button>`;
+    body.innerHTML=`<div data-slots></div><fieldset class="guild-member-field"><legend>Membro da guilda (opcional)</legend><div class="guild-member-picker">${guildMembers.map(m=>`<button type="button" class="guild-member-choice" data-member="${m.id}" aria-pressed="${m.id===selectedMember}">${faceHTML(m.id)}<span>${escape(m.name)}</span></button>`).join("")}</div><div class="actions"><button type="button" class="btn secondary" data-member-clear>Sem membro</button></div><p class="muted">O retrato identifica o jogador; a arte do comandante continua em destaque. Fora de uma rodada de Kingdoms, escolher um membro também preenche seu nome.</p></fieldset><label>Cor do assento <input type="color" value="${color(p,seat)}" data-color></label><div class="color-swatches">${palette.map(c=>`<button type="button" style="--swatch:${c}" data-color-value="${c}" aria-label="Cor ${c}"></button>`).join('')}</div><p class="muted" role="status" data-msg></p><button type="button" class="btn primary" data-save>Salvar jogador</button>`;
     const slots=body.querySelector('[data-slots]'), msg=body.querySelector('[data-msg]');
     function slotHTML(i){const c=draft[i];
       if(c)return `<section class="commander-slot picked" data-slot="${i}"><span class="slot-label">${i===0?'Comandante':'Segundo comandante'}</span><div class="picked-card">${c.art?`<img src="${escape(c.art)}" alt="">`:`<span class="picked-blank" aria-hidden="true">✦</span>`}<span><strong>${escape(c.name)}</strong>${c.colors?.length?`<small>${escape(c.colors.join(' · '))}</small>`:c.art?'':'<small>sem imagem</small>'}${c.artist?`<small>Arte: ${escape(c.artist)} · Scryfall</small>`:''}</span><button type="button" class="btn secondary" data-change>Trocar</button></div></section>`;
@@ -402,6 +410,12 @@ function initCommander({ storage, escape, unlock }) {
   // Dividir o dano de um jogador em dois comandantes sem precisar cadastrar as cartas (parceiros na hora).
   document.addEventListener('commander-split',e=>{const seat=Number(e.detail?.seat),p=players[seat];if(!p)return;const on=Boolean(e.detail?.on);
     if(!on&&(p.comandantes?.[1]||players.some(t=>(t.dano?.[seat+SECOND]||0)>0)))return;p.dividido=on;draw();save();});
+  // Trocar de lugar: o card inteiro (nome, vida, veneno, danos, cor, comandantes) vai para outro lugar e quem estava lá vem para cá.
+  // O dano que cada um causou também acompanha a pessoa (as chaves de dano são renumeradas em todos os jogadores).
+  document.addEventListener('commander-swap',e=>{const a=Number(e.detail?.a),b=Number(e.detail?.b);if(!players[a]||!players[b]||a===b)return;
+    [players[a],players[b]]=[players[b],players[a]];
+    for(const t of players){const d=t.dano||(t.dano={});for(const [x,y] of [[a,b],[a+SECOND,b+SECOND]]){const vx=d[x],vy=d[y];if(vy===undefined)delete d[x];else d[x]=vy;if(vx===undefined)delete d[y];else d[y]=vx;}}
+    clearHistory();draw();save();announceRoster();announcement.textContent=`${displayName(null,b)} e ${displayName(null,a)} trocaram de lugar.`;});
   refreshHistory();draw();
   return {
     count: () => Number(select.value),

@@ -23,7 +23,7 @@
       content="A resenha é lendária. Explore as crônicas, as cartas e a taverna da guilda."
     />
     <link rel="icon" href="assets/edicao/brasao.webp" />
-    <link rel="stylesheet" href="style.css?v=881262025b" />
+    <link rel="stylesheet" href="style.css?v=6b3e420f49" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="apple-touch-icon" href="assets/pwa/icon-180.png" />
   </head>
@@ -368,8 +368,8 @@
             <div class="actions"><label class="btn secondary file-label">Recuperar sala de backup<input type="file" id="online-restore" accept=".json,application/json"></label></div><p id="online-status" role="status" class="muted"></p>
             <div id="online-host-room" hidden><h4>Convites individuais</h4><p class="muted">Os links são credenciais privadas. Não compartilhe a lista inteira.</p><ul id="online-invites" class="kingdom-links"></ul><div class="online-state"></div><button type="button" class="btn secondary" id="online-backup">Salvar backup privado da sala</button> <button type="button" class="btn secondary" id="online-forget">Esquecer sala neste navegador</button></div>
           </section>
-          <section id="kingdom-room" class="kingdom-room" aria-labelledby="kingdom-room-title" hidden><span class="eyebrow">MESA ONLINE</span><h3 id="kingdom-room-title">Criar mesa</h3><p class="muted">Mande <strong>um link só</strong> no grupo. Cada aparelho que entra recebe um papel secreto do sorteio e fica com ele até o fim. Nem quem cria a mesa vê os papéis dos outros.</p>
-            <div class="kingdom-room-form"><label>Jogadores<select id="room-count"><option value="4">4</option><option value="5" selected>5</option><option value="6">6</option><option value="7">7</option></select></label><label>Seu nome (opcional)<input id="room-name" maxlength="30" autocomplete="nickname" placeholder="Ex.: Fulano"></label><button type="button" class="btn primary" id="room-create">Criar mesa</button></div>
+          <section id="kingdom-room" class="kingdom-room" aria-labelledby="kingdom-room-title" hidden><span class="eyebrow">MESA ONLINE</span><h3 id="kingdom-room-title">Criar mesa</h3><p class="muted">Dê um nome à mesa, escolha quantos vão jogar e mande <strong>um link só</strong> no grupo. Cada um abre, coloca o próprio nome e vê o papel secreto. Nem quem cria a mesa vê os papéis dos outros: para jogar também, entre pelo link como todo mundo.</p>
+            <div class="kingdom-room-form"><label>Jogadores<select id="room-count"><option value="4">4</option><option value="5" selected>5</option><option value="6">6</option><option value="7">7</option></select></label><label>Nome da mesa (opcional)<input id="room-name" maxlength="40" autocomplete="off" placeholder="Ex.: Sexta na taverna"></label><button type="button" class="btn primary" id="room-create">Criar mesa</button></div>
             <p class="muted kingdom-room-rule">4 jogadores é variante da casa; 5 a 7 seguem a regra oficial com o Bobo no lugar do Assassino. Kingdoms não é recomendado com mais de 7 pessoas.</p>
             <p id="room-status" role="status" class="muted"></p>
             <div id="room-share" class="kingdom-table-link" hidden><span class="eyebrow">MESA <span data-room-code></span></span><p>Mande no grupo. Cada um abre e toca em <strong>Entrar</strong>. O Rei aparece para todos assim que entrar.</p><div class="kingdom-table-actions"><button type="button" class="btn secondary share-icon" data-room-share aria-label="Compartilhar o link da mesa (WhatsApp, Telegram…)" title="Compartilhar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button><button type="button" class="btn secondary" data-room-copy>Copiar</button><a class="btn secondary" data-room-join>Entrar na mesa</a></div><button type="button" class="link-button kingdom-room-new" data-room-new>Criar outra mesa…</button><input readonly hidden aria-label="Link da mesa"></div>
@@ -433,7 +433,7 @@
           <div class="draw-grid"><div class="draw-form"><label>Tipo de sorteio<select id="draw-type"><option value="pairs">Duplas</option><option value="order">Ordem de jogo</option><option value="first">Quem começa?</option><option value="gift">Amigo invisível</option></select></label>
           <details class="draw-odd-drawer"><summary>Se sobrar alguém: <span data-odd-summary>deixar um sem dupla</span></summary><label>Se o número for ímpar<select id="draw-odd"><option value="solo" selected>Deixar um sem dupla</option><option value="trio">Formar um trio</option><option value="reject">Exigir número par</option></select></label></details>
           <label hidden>Chave de criação do servidor (se exigida)<input type="password" id="draw-key" autocomplete="off"></label>
-          <fieldset id="gift-members" class="guild-member-field gift-members" hidden><legend>Escolha os membros da guilda</legend><div class="gift-picker-actions"><button type="button" id="gift-all" class="btn secondary">Todos</button><button type="button" id="gift-none" class="btn secondary">Limpar</button><span id="gift-count" role="status"></span></div><div id="gift-member-picker" class="guild-member-picker"></div><label for="gift-guests">Convidados (opcional, um por linha)</label><textarea id="gift-guests" rows="3" maxlength="1600" placeholder="Nome de um convidado" spellcheck="false"></textarea><p class="muted">Os retratos dos membros são revelados apenas no convite individual. Convidados recebem o brasão da guilda.</p></fieldset><label>Participantes (um por linha)<textarea id="draw-names" rows="6" maxlength="1600" spellcheck="false"></textarea></label>
+          <fieldset id="gift-members" class="guild-member-field gift-members" hidden><legend>Escolha os membros da guilda</legend><div class="gift-picker-actions"><button type="button" id="gift-all" class="btn secondary">Todos</button><button type="button" id="gift-none" class="btn secondary">Limpar</button><span id="gift-count" role="status"></span></div><div id="gift-member-picker" class="guild-member-picker"></div><label for="gift-guests">Convidados (opcional, um por linha)</label><textarea id="gift-guests" rows="3" maxlength="1600" placeholder="Nome de um convidado" spellcheck="false"></textarea><p class="muted">Quem tirar um membro vê a ilustração dele ao abrir o convite. Convidados recebem o brasão da guilda.</p></fieldset><label>Participantes (um por linha)<textarea id="draw-names" rows="6" maxlength="1600" spellcheck="false"></textarea></label>
           <div class="actions"><button type="button" class="btn secondary" id="draw-roster">Usar jogadores da mesa</button><button type="button" class="btn primary" id="draw-run">Sortear</button></div></div>
           <div class="draw-result-panel"><h3>Resultado</h3><div class="draw-empty" aria-hidden="true"><span>✦</span><p>O oráculo aguarda. Escolha o tipo de sorteio e consulte.</p></div><div id="draw-output" aria-live="polite"></div><button type="button" class="btn secondary" id="draw-copy" hidden>Copiar resultado</button><p id="draw-status" class="muted" role="status"></p><p class="muted">Tudo funciona sem servidor. No amigo invisível, cada pessoa recebe um link próprio que só revela quem ela tirou; envie em particular.</p></div></div>
         </section>
@@ -536,7 +536,7 @@
           <h1 id="kingdom-ticket-title">Seu papel na mesa</h1>
           <p id="kingdom-ticket-intro"></p>
           <div id="kingdom-table-pick" class="kingdom-table-pick" hidden></div>
-          <div id="kingdom-room-join" class="kingdom-room-join" hidden><label>Seu nome (opcional)<input data-join-name maxlength="30" autocomplete="nickname" placeholder="Como a mesa te chama"></label><button type="button" class="btn primary" data-join-go hidden>Entrar e receber meu papel</button><p data-join-msg role="status" class="muted"></p></div>
+          <div id="kingdom-room-join" class="kingdom-room-join" hidden><label>Seu nome<input data-join-name maxlength="30" autocomplete="nickname" placeholder="Ex.: Fulano"></label><button type="button" class="btn primary" data-join-go hidden>Entrar e ver meu papel</button><p data-join-msg role="status" class="muted"></p></div>
           <button
             type="button"
             class="btn primary"
@@ -611,16 +611,16 @@
     </dialog>
     <div id="toast" role="status" aria-live="polite"></div>
     <script src="data.js?v=8fd8f4dde1"></script>
-    <script src="commander.js?v=acf308a8b4"></script>
+    <script src="commander.js?v=11a03f5773"></script>
     <script src="kingdoms.js?v=fedd5cd4a5"></script>
     <script src="online-config.js?v=8a3dbe0773"></script>
-    <script src="kingdoms-online.js?v=8b37225b34"></script>
+    <script src="kingdoms-online.js?v=8092c8201b"></script>
     <script src="share-sheet.js?v=47b40e5b01"></script>
-    <script src="kingdoms-room.js?v=da573a4387"></script>
+    <script src="kingdoms-room.js?v=12f1ead1de"></script>
     <script src="table-mode.js?v=17a1464f81"></script>
-    <script src="fullscreen-table.js?v=85e3b7addc"></script>
-    <script src="ux11.js?v=8cf643093c"></script>
-    <script src="draws.js?v=da36450191"></script>
+    <script src="fullscreen-table.js?v=321c9a02f6"></script>
+    <script src="ux11.js?v=5ac2e60270"></script>
+    <script src="draws.js?v=57d3a3200d"></script>
     <script src="session-tools.js?v=a45c3315df"></script>
     <script src="tournaments.js?v=65b9fb525c"></script>
     <script src="dice-3d.js?v=722a8ab29f"></script>

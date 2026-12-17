@@ -2427,7 +2427,7 @@ body.fs-table-open{overflow:hidden}
 .fs-table{position:fixed;inset:0;z-index:2000;background:#050a08;height:100dvh;width:100vw;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
 .fs-seats{display:grid;gap:4px;padding:4px;height:100%;box-sizing:border-box;grid-template-columns:1fr 1fr}
 .fs-seats[data-count="1"],.fs-seats[data-count="2"]{grid-template-columns:1fr}
-.fs-seats[data-count="3"] .fs-seat:first-child,.fs-seats[data-count="5"] .fs-seat:first-child{grid-column:1/-1}
+/* lugar largo (cabeceira): definido por .fs-wide no JS, em cima ou embaixo */
 .fs-seat{position:relative;overflow:hidden;border-radius:14px;background:radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--seat-color) 55%,#101814),#07100c 90%);border:2px solid color-mix(in srgb,var(--seat-color) 70%,transparent);min-height:0;min-width:0}
 .fs-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.38;pointer-events:none}
 .fs-inner{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(calc(var(--a,0)*1deg));container-type:size;display:grid;grid-template-rows:auto 1fr auto;justify-items:center;align-items:center}
@@ -2866,7 +2866,7 @@ body[data-ambient="on"] :is(.btn.primary,.tool-door,.guild-room-door):hover{box-
 .fs-side{cursor:pointer}
 @media(prefers-reduced-motion:reduce){.fs-seat .fs-dmg,.fs-dmg-half b{animation:none!important}}
 /* Ilustrações dos aventureiros como retrato: rosto em destaque no avatar; corpo inteiro no lugar sem comandante */
-.guild-member-choice img,.seat-member-badge{object-fit:cover;object-position:50% 8%;background:radial-gradient(circle at 50% 35%,#2f4a39,#13201a)}
+.guild-member-choice img,.seat-member-badge{object-fit:cover;object-position:50% 50%;background:radial-gradient(circle at 50% 35%,#2f4a39,#13201a)}
 .seat-art-member img{object-fit:contain!important;object-position:50% 100%!important;background:radial-gradient(ellipse at 50% 70%,#2f4a3955,transparent 70%)}
 .fs-dmg-add{min-width:0;overflow:hidden}.fs-dmg-half{overflow:hidden}
 .fs-dmg-split{position:absolute;z-index:3;top:4px;right:4px;width:30px;height:30px;border-radius:50%;border:1px solid #ffffff66;background:#000b;color:#f4dc9f;font-size:1rem;font-weight:800;cursor:pointer;display:grid;place-items:center}
@@ -2921,3 +2921,51 @@ body[data-ambient="on"] :is(.btn.primary,.tool-door,.guild-room-door):hover{box-
 .kingdom-room-form[hidden],.kingdom-room-rule[hidden]{display:none!important}
 .kingdom-room-new{margin-top:12px;background:none;border:0;padding:4px 0;color:var(--muted);font:inherit;font-size:.86rem;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .kingdom-room-new:hover,.kingdom-room-new:focus-visible{color:var(--gold)}
+/* Tela cheia: a arte gira junto com os números do lugar */
+.fs-inner{isolation:isolate}
+.fs-inner>.fs-art{z-index:-1;border-radius:inherit}
+/* Rosto do membro: a própria ilustração ampliada, com o rosto no centro do círculo (--fx/--fy = posição do rosto). */
+.member-face{position:relative;display:inline-block;flex:none;overflow:hidden;border-radius:50%;background:radial-gradient(circle at 50% 35%,#2f4a39,#13201a)}
+.member-face>img{position:absolute;left:50%;top:50%;width:230%;max-width:none;height:auto;border:0!important;border-radius:0!important;transform:translate(calc(-1 * var(--fx,50%)),calc(-1 * var(--fy,30%)))}
+.member-face>img.crest{width:100%;transform:translate(-50%,-50%)}
+.guild-member-choice .member-face{width:45px;height:45px;border:1px solid #a58552}
+.gift-members .guild-member-choice .member-face{width:38px;height:38px}
+.seat-member-badge.member-face{border:1px solid #e9c582}
+/* Tela cheia: selo de dano de comandante com espadas em SVG, centralizado */
+.fs-swords{display:inline-flex;align-items:center;justify-content:center;gap:4px;line-height:1;min-width:30px;min-height:30px}
+.fs-swords-icon{display:block;flex:none}
+.fs-swords b{font-weight:800}
+/* Vida baixa: pisca em vermelho; zerada: vermelho fixo */
+.fs-low .fs-life{color:#ff5a4a;animation:fs-low-blink 1s ease-in-out infinite;text-shadow:0 0 18px #ff3b2f88}
+.fs-low{box-shadow:inset 0 0 0 2px #ff5a4a66}
+.fs-dead .fs-life{color:#ff5a4a;opacity:.8}
+@keyframes fs-low-blink{0%,100%{opacity:1}50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.fs-low .fs-life{animation:none}}
+.draw-results li .share-icon{width:44px;height:44px;min-height:44px}
+/* Rodapé enxuto: uma linha só, sem o brasão repetido em cima */
+.footer{padding:10px 0!important;margin-top:24px}
+.footer .guild-footer-crest{display:none!important}
+.footer .footer-row{min-height:0;padding:0;gap:6px 14px!important}
+.footer .footer-row .brand{display:inline-flex!important;align-items:center;gap:8px;font-size:.78rem}
+.footer .footer-row .brand img{width:28px;height:28px}
+.footer .footer-row .brand .brand-sub{display:none}
+.footer .footer-row p{font-size:.76rem!important;color:var(--muted)}
+.footer .ambient-toggle{min-height:36px;padding:5px 9px;font-size:.78rem}
+@media(max-width:600px){.footer .footer-row p{flex-basis:100%;order:3}}
+/* Botão de dano: quadrado, ícone no centro exato */
+.fs-side .fs-map:empty{display:none}
+.fs-side{gap:0!important;padding:0!important;min-width:46px;min-height:46px;justify-content:center;align-items:center}
+.fs-side .fs-icons{gap:0;justify-content:center;align-items:center}
+.fs-side .fs-swords:has(b){padding:0 8px;gap:5px}
+.fs-side{flex:none;width:auto;min-width:46px!important;max-width:none!important;height:46px;box-sizing:border-box}
+.fs-swords-icon{width:26px;height:26px}
+@media(max-width:600px){.footer .ambient-toggle .ambient-label{display:none}.footer .ambient-toggle{min-width:36px;padding:5px}.footer .footer-row .brand span{font-size:.72rem}}
+/* Trocar de lugar */
+.fs-swapping .fs-seat *{pointer-events:none}
+.fs-swapping .fs-seat{cursor:pointer;outline:2px dashed #f0c27a88;outline-offset:-4px}
+.fs-swapping .fs-seat.fs-swap-from{outline:3px solid var(--gold,#f0c27a);opacity:.75}
+.fs-swap-hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:999px;background:#000d;border:1px solid #f0c27a;color:#fff;font:700 .9rem/1.2 var(--sans);box-shadow:0 10px 30px #000a;white-space:nowrap}
+.fs-swap-hint[hidden]{display:none}
+.fs-swap-hint button{border:0;border-radius:999px;padding:7px 12px;background:#ffffff22;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.fs-menu .fs-head-item[hidden]{display:none}
+.fs-swapping .fs-bar{visibility:hidden}

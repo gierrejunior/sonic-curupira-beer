@@ -26,7 +26,7 @@ function shuffle(list) {
   return a;
 }
 function newCode() { let c = ''; for (let i = 0; i < 6; i++) c += CODE_ALPHABET[randomInt(CODE_ALPHABET.length)]; return c; }
-const cleanName = (v) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 30) : '');
+const cleanName = (v, max = 30) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, max) : '');
 
 function allowedOrigin(request, env) {
   const origin = request.headers.get('Origin') || '';
@@ -59,7 +59,7 @@ export default {
       for (let attempt = 0; attempt < 5; attempt++) {
         const code = newCode();
         const stub = env.TABLES.get(env.TABLES.idFromName(code));
-        const r = await stub.fetch('https://mesa/create', { method: 'POST', body: JSON.stringify({ n, code }) });
+        const r = await stub.fetch('https://mesa/create', { method: 'POST', body: JSON.stringify({ n, code, name: cleanName(body.name, 40) }) });
         if (r.status === 201) return json(await r.json(), 201, origin);
       }
       return json({ error: 'Não foi possível criar a mesa. Tente de novo.' }, 503, origin);
@@ -101,7 +101,9 @@ export class KingdomsTable {
     const kingSeat = t.roles.indexOf('rei');
     const king = t.seats[kingSeat];
     return {
-      code: t.code, players: t.n, joined: t.seats.filter(Boolean).length,
+      code: t.code, name: t.name || '', players: t.n, joined: t.seats.filter(Boolean).length,
+      // Quem já está na mesa (só nomes, na ordem de entrada; nunca papéis).
+      names: t.seats.map((s, i) => (s ? s.name || 'Jogador ' + (i + 1) : null)).filter(Boolean),
       king: king ? (king.name || 'Jogador ' + (kingSeat + 1)) : null,
       you: mine >= 0 ? { seat: mine + 1, role: t.roles[mine], name: t.seats[mine].name } : null,
     };
@@ -119,11 +121,11 @@ export class KingdomsTable {
   async handle(url, body) {
     if (url.pathname === '/create') {
       if (await this.load()) return Response.json({ error: 'em uso' }, { status: 409 });
-      const { n, code } = body;
-      const t = { code, n, roles: shuffle(POOLS[n]), seats: Array(n).fill(null), created: Date.now() };
+      const { n, code, name } = body;
+      const t = { code, n, name: name || '', roles: shuffle(POOLS[n]), seats: Array(n).fill(null), created: Date.now() };
       await this.state.storage.put('table', t);
       await this.state.storage.setAlarm(Date.now() + TTL_MS);
-      return Response.json({ code, players: n }, { status: 201 });
+      return Response.json({ code, players: n, name: t.name }, { status: 201 });
     }
     const t = await this.load();
     if (!t) return Response.json({ error: 'Mesa não encontrada ou expirada. Peça um novo link.' }, { status: 404 });
@@ -136,7 +138,7 @@ export class KingdomsTable {
         if (seat < 0) return Response.json({ error: 'A mesa já está completa: todos os papéis foram entregues.', ...this.view(t, '') }, { status: 409 });
         t.seats[seat] = { device, name: name || '' };
         await this.state.storage.put('table', t);
-      } else if (name && !t.seats[seat].name) {
+      } else if (name && t.seats[seat].name !== name) {
         t.seats[seat].name = name;
         await this.state.storage.put('table', t);
       }

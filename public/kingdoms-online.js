@@ -5,7 +5,7 @@ function initKingdomsOnline({commander}) {
   const results={'bobo-primeiro':'O Bobo venceu! Primeiro a cair.','bobo-ultimo':'O Bobo venceu! Último sobrevivente.','rei':'O reino resistiu!','bandido':'Os Bandidos venceram!','empate':'Todos foram eliminados.','revisao':'Resultado a combinar pela mesa.'};
   const api=(window.SCB_KINGDOMS_API||'').replace(/\/$/,'');
   // Sem servidor de salas (ex.: GitHub Pages), a sala online some e o modo por links vira o caminho principal.
-  {const panel=document.querySelector('.online-panel');if(panel&&!api){panel.hidden=true;fetch('api/health',{cache:'no-store'}).then(r=>{if(r.ok&&r.headers.get('Content-Type')?.includes('json'))panel.hidden=false;}).catch(()=>{});}}
+  {const panel=document.querySelector('.online-panel');if(panel&&(window.SCB_ROOMS_API||'').trim()){panel.hidden=true;}else if(panel&&!api){panel.hidden=true;fetch('api/health',{cache:'no-store'}).then(r=>{if(r.ok&&r.headers.get('Content-Type')?.includes('json'))panel.hidden=false;}).catch(()=>{});}}
   const hostBox=$('#online-host-room'), guestBox=$('#online-guest-room'), message=$('#online-status'), guestMessage=$('#online-guest-status');
   let connected=false;
   let host=null, guest=null, activeGuest=false, revealed=false, interval=null, busy=false, polling=false, routeActive=false;

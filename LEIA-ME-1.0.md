@@ -87,3 +87,24 @@ Os testes de Scryfall, convites e salas online usam mocks ou servidor local; nad
 - **Causa do "Convite inválido" no link da mesa:** o modo offline servia primeiro a cópia salva do site. Quem já tinha aberto o site antes recebia a versão sem mesa online, e o código da mesa parecia um convite quebrado.
 - **Agora:** com internet, página e código (HTML/JS/CSS) vêm sempre da rede, com limite de 4 s; sem rede, usa a cópia salva. As imagens continuam vindo do cache. O worker novo ativa na hora: isso não recarrega a página nem interrompe partidas, e o estado salvo no aparelho é mantido. Isso substitui a regra antiga de esperar o toque em "Atualizar", que deixava links novos abrirem versões antigas.
 - **Controle da mesa:** a mesa criada fica salva no aparelho de quem criou (por 2 dias) e reaparece com "n de m entraram". Para criar outra é preciso tocar em "Criar outra mesa…" e confirmar; o aviso diz quantos já entraram e que todos terão de entrar de novo pelo link novo.
+
+## 1.1 — Mesa com nome, amigo invisível e tela cheia
+
+- **Mesa online de Kingdoms:**
+  - quem cria dá um nome à mesa (opcional) e escolhe quantos jogam;
+  - cada pessoa abre o link, coloca o próprio nome e vê o papel;
+  - a mesa mostra quem já entrou (só nomes, nunca papéis);
+  - o Worker guarda `name` e devolve `names`.
+- **Sala compartilhada antiga** (servidor local, nomes digitados pelo organizador): fica escondida quando `SCB_ROOMS_API` está configurada. Motivo: a mesa online a substitui, e duas opções parecidas confundiam. O código continua lá, e o teste dela desliga a mesa nova para cobri-la.
+- **Amigo invisível:**
+  - cada convite usa a mesma janela "Compartilhar" do Kingdoms;
+  - a revelação mostra a ilustração inteira de "Os aventureiros";
+  - nos círculos aparece a própria ilustração ampliada sobre o rosto (`.member-face`, posição do rosto em `FACES` no `commander.js`), sem cópias recortadas.
+- **Tela cheia:**
+  - a arte gira junto com os números;
+  - a vida em 10 ou menos pisca em vermelho;
+  - o mini-mapa ilegível virou um botão quadrado com espadas em SVG centralizadas;
+  - com 3, 5 ou 7 jogadores a cabeceira (lugar largo) fica em cima ou embaixo, pelo botão da barra ou pelo menu ⋯;
+  - "Trocar de lugar" (no painel do jogador) move o card inteiro para outro lugar e traz o outro para cá, inclusive o dano causado.
+- **Listas:** os botões numerados ao lado das listas (2 3 4 5…) foram retirados a pedido; ficou só a lista.
+- **Rodapé:** uma linha só, sem o brasão repetido.

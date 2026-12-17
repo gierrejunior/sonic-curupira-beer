@@ -14,10 +14,11 @@
   const panel = grid?.closest("article") || document.getElementById("panel");
   if (!grid || !panel) return;
   const $ = (sel, root = document) => root.querySelector(sel);
-  const ROT_KEY = "scb-fullscreen-rotate-v1", EXTRA_KEY = "scb-fullscreen-extra-v1", CLOCK_KEY = "scb-fullscreen-clock-v1";
+  const ROT_KEY = "scb-fullscreen-rotate-v1", EXTRA_KEY = "scb-fullscreen-extra-v1", CLOCK_KEY = "scb-fullscreen-clock-v1", HEAD_KEY = "scb-fullscreen-head-v1";
   const SECOND = 8;
   let overlay = null, lock = null, wanted = false, observer = null, clockTimer = 0;
   let rotate = localStorage.getItem(ROT_KEY) !== "off";
+  let headBottom = localStorage.getItem(HEAD_KEY) === "bottom"; // com 3, 5 ou 7: cabeceira em cima (padrão) ou embaixo
   const deltas = new Map();
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
@@ -63,15 +64,17 @@
     if (!rotate) return Array(n).fill(0);
     if (n === 1) return [0];
     if (n === 2) return [180, 0];
-    const odd = n % 2, out = odd ? [180] : [];
-    while (out.length < n) out.push(90, 270);
+    const odd = n % 2, out = odd && !headBottom ? [180] : [];
+    while (out.length < n - (odd && headBottom ? 1 : 0)) out.push(90, 270);
+    if (odd && headBottom) out.push(0);
     return out.slice(0, n);
   }
   function shape(n) {
     // linhas de lugares (a primeira ocupa a largura toda quando o número é ímpar) e onde fica a barra
     if (n <= 2) return { cols: 1, rows: n, bar: 1 };
     const odd = n % 2, rows = (odd ? 1 : 0) + Math.floor(n / 2);
-    return { cols: 2, rows, odd, bar: Math.max(1, Math.floor(rows / 2)) };
+    // cabeceira (lugar largo) em cima ou embaixo, à escolha da mesa
+    return { cols: 2, rows, odd, wide: odd ? (headBottom ? n - 1 : 0) : -1, bar: Math.max(1, Math.floor(rows / 2)) };
   }
   const partnered = s => seatEl(s)?.dataset.split === "true" || (seatEl(s)?.querySelectorAll(".commander-portrait").length || 0) >= 2;
 
@@ -79,10 +82,11 @@
       <button type="button" data-fs="undo" aria-label="Desfazer último ajuste" title="Desfazer"><span aria-hidden="true">↶</span></button>
       <button type="button" data-fs="roll" aria-label="Sortear quem começa: d20 para cada jogador" title="Quem começa"><span aria-hidden="true">⚄</span></button>
       <button type="button" data-fs="clock" class="fs-clock" aria-label="Cronômetro da partida: tocar pausa ou retoma" title="Cronômetro">0:00</button>
+      <button type="button" data-fs="head" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="3" width="16" height="6" rx="1.5" fill="currentColor" fill-opacity=".35"/><rect x="4" y="11" width="7" height="10" rx="1.5"/><rect x="13" y="11" width="7" height="10" rx="1.5"/></svg></button>
       <button type="button" data-fs="rotate" aria-label="Alternar lugares em volta da mesa ou todos de frente" title="Girar lugares"><span aria-hidden="true">⟳</span></button>
       <button type="button" data-fs="more" aria-expanded="false" aria-label="Mais opções" title="Mais"><span aria-hidden="true">⋯</span></button>
       <button type="button" data-fs="exit" aria-label="Sair da tela cheia" title="Sair"><span aria-hidden="true">✕</span></button>
-      <div class="fs-menu" hidden><p class="fs-wake" role="status"></p><button type="button" data-fs="reset">Nova partida (vida 40)</button><button type="button" data-fs="details">Abrir contador completo</button><button type="button" data-fs="exit">Sair da tela cheia</button></div>
+      <div class="fs-swap-hint" role="status" hidden>Toque no lugar para onde quer ir <button type="button" data-swap-cancel>Cancelar</button></div><div class="fs-menu" hidden><p class="fs-wake" role="status"></p><button type="button" data-fs="head-menu" class="fs-head-item">Cabeceira (lugar largo): <b data-head-label>em cima</b></button><button type="button" data-fs="reset">Nova partida (vida 40)</button><button type="button" data-fs="details">Abrir contador completo</button><button type="button" data-fs="exit">Sair da tela cheia</button></div>
     </nav>`;
 
   function build() {
@@ -99,6 +103,7 @@
     overlay.addEventListener("input", rename);
     overlay.addEventListener("keydown", e => {
       if (e.key !== "Escape") return;
+      if (swapFrom !== null) { endSwap(); return; }
       if (dmgSeat >= 0) closeDmg();
       else if (overlay.querySelector(".fs-seat.sheet-open")) closeSheets();
       else if (!$(".fs-menu", overlay).hidden) $(".fs-menu", overlay).hidden = true;
@@ -132,13 +137,17 @@
     list.forEach((el, i) => {
       if (placedRows === sh.bar && inRow === 0) html += BAR;
       html += seatHTML(el, i, ang[i]);
-      const full = sh.cols === 1 || (sh.odd && i === 0);
+      const full = sh.cols === 1 || i === sh.wide;
       inRow = full ? 0 : (inRow + 1) % 2;
       if (inRow === 0) placedRows++;
     });
     if (placedRows === sh.bar && !html.includes("fs-bar")) html += BAR;
     box.innerHTML = html;
-    if (sh.odd) box.querySelector('.fs-seat[data-i="0"]').classList.add("fs-wide");
+    if (sh.odd) box.querySelector(`.fs-seat[data-i="${sh.wide}"]`).classList.add("fs-wide");
+    const headItem = $('[data-fs="head-menu"]', overlay); headItem.hidden = !sh.odd; $("[data-head-label]", headItem).textContent = headBottom ? "embaixo" : "em cima";
+    const head = $('[data-fs="head"]', overlay); head.hidden = !sh.odd; head.classList.toggle("on", headBottom);
+    head.title = headBottom ? "Cabeceira embaixo: tocar para pôr em cima" : "Cabeceira em cima: tocar para pôr embaixo";
+    head.setAttribute("aria-label", head.title);
     $('[data-fs="rotate"]', overlay).classList.toggle("on", rotate);
     sizeSeats();
     sync();
@@ -162,7 +171,7 @@
     // mini-mapa da mesa: cada célula é um oponente na posição em que está sentado; "eu" é o próprio lugar
     const sh = shape(n), cells = [];
     for (let s = 0; s < n; s++) {
-      const wide = sh.odd && s === 0 ? " wide" : "";
+      const wide = s === sh.wide ? " wide" : "";
       if (s === i) { cells.push(`<span class="me${wide}">eu</span>`); continue; }
       const a = num(el, `dano-${s}`), b = num(el, `dano-${s + SECOND}`), two = partnered(s) || b > 0;
       const hot = Math.max(a, b) >= 21 ? " dead" : Math.max(a, b) >= 15 ? " hot" : "";
@@ -196,12 +205,19 @@
       // Lugar pequeno: sem mini-mapa (cobriria a vida); só um selo com o maior dano de comandante, quando houver.
       const small = seat.classList.contains("fs-small");
       const worst = Math.max(0, ...[...el.querySelectorAll('[data-value^="dano-"]')].map(x => Number(x.textContent || 0)));
-      $(".fs-map", seat).innerHTML = n > 1 && !small ? mapHTML(i, el, n) : "";
-      $(".fs-icons", seat).innerHTML = (small && n > 1 ? `<span class="${worst >= 15 ? "hot" : ""}">⚔${worst ? " " + worst : ""}</span>` : "") + iconsHTML(i, el);
+      // O mini-mapa ficava ilegível no celular (parecia uma tesoura): agora é um ícone de espadas centralizado
+      // com o maior dano recebido; tocar abre a tela de dano com a mesa inteira.
+      $(".fs-map", seat).innerHTML = "";
+      $(".fs-icons", seat).innerHTML = (n > 1 ? `<span class="fs-swords ${worst >= 15 ? "hot" : ""}">${SWORDS}${worst ? "<b>" + worst + "</b>" : ""}</span>` : "") + iconsHTML(i, el);
+      // Vida baixa: o número pisca em vermelho (perto de morrer); zerado, fica vermelho fixo.
+      const life = Number(el.querySelector('[data-value="vida"]')?.textContent);
+      seat.classList.toggle("fs-low", Number.isFinite(life) && life > 0 && life <= LOW_LIFE);
+      seat.classList.toggle("fs-dead", Number.isFinite(life) && life <= 0);
       $(".fs-side", seat).hidden = n < 2 && !$(".fs-icons", seat).innerHTML;
       const art = el.querySelector(".seat-art img")?.getAttribute("src") || "", img = $(".fs-art", seat);
-      if (art && !img) seat.insertAdjacentHTML("afterbegin", `<img class="fs-art" src="${esc(art)}" alt="" decoding="async" referrerpolicy="no-referrer">`);
-      else if (img && art && img.getAttribute("src") !== art) img.src = art;
+      // A arte fica dentro de .fs-inner, que gira com o lugar: a imagem acompanha a posição dos números.
+      if (art && !img) $(".fs-inner", seat).insertAdjacentHTML("afterbegin", `<img class="fs-art" src="${esc(art)}" alt="" decoding="async" referrerpolicy="no-referrer" style="object-position:${focus(art)}">`);
+      else if (img && art && img.getAttribute("src") !== art) { img.src = art; img.style.objectPosition = focus(art); }
       else if (img && !art) img.remove();
       seat.classList.toggle("has-art", Boolean(art));
       const color = el.style.getPropertyValue("--seat-color");
@@ -230,7 +246,7 @@
     };
     const cells = [];
     for (let s = 0; s < n; s++) {
-      const wide = sh.odd && s === 0 ? " wide" : "";
+      const wide = s === sh.wide ? " wide" : "";
       if (s === i) { cells.push(`<div class="fs-dmg-cell me${wide}"><span>você</span></div>`); continue; }
       const o = opponent(s), two = partnered(s) || num(el, `dano-${s + SECOND}`) > 0;
       const locked = two && (o.cards.length >= 2 || num(el, `dano-${s + SECOND}`) > 0);
@@ -286,7 +302,7 @@
         ${row("exp", "✦ Experiência", value("exp"), 0, 1, "ex")}
         <div class="fs-toggles"><button type="button" data-toggle="monarch" aria-pressed="${extras.monarch === i}">♛ Monarca</button><button type="button" data-toggle="initiative" aria-pressed="${extras.initiative === i}">⚑ Iniciativa</button></div>
       </div>
-      <div class="fs-sheet-actions"><button type="button" data-open="combat">⚔ Combate · tóxico · infectar</button><button type="button" data-open="profile">🎨 Cor, membro e comandante</button></div>`;
+      <div class="fs-sheet-actions"><button type="button" data-open="combat">⚔ Combate · tóxico · infectar</button><button type="button" data-open="profile">🎨 Cor, membro e comandante</button><button type="button" data-swap-start>⇄ Trocar de lugar</button></div>`;
   }
   function openSheet(i) {
     closeSheets();
@@ -296,6 +312,9 @@
     seat.classList.add("sheet-open");
     $(".fs-sheet-close", sheet).focus({ preventScroll: true });
   }
+  let swapFrom = null;
+  function startSwap(i) { swapFrom = i; overlay.classList.add("fs-swapping"); overlay.querySelector(`.fs-seat[data-i="${i}"]`)?.classList.add("fs-swap-from"); const h = $(".fs-swap-hint", overlay); h.hidden = false; }
+  function endSwap() { swapFrom = null; overlay?.classList.remove("fs-swapping"); overlay?.querySelectorAll(".fs-swap-from").forEach(x => x.classList.remove("fs-swap-from")); const h = overlay && $(".fs-swap-hint", overlay); if (h) h.hidden = true; }
   function closeSheets() { overlay?.querySelectorAll(".fs-sheet").forEach(s => { s.hidden = true; s.closest(".fs-seat").classList.remove("sheet-open"); }); }
   function rename(e) {
     if (!e.target.matches(".fs-sheet-name")) return;
@@ -309,6 +328,16 @@
     const seatNode = e.target.closest(".fs-seat, .fs-dmg-layer");
     if (!seatNode) return false;
     const i = Number(seatNode.dataset.i);
+    // Trocar de lugar: tocar em "Trocar de lugar" e depois no lugar de destino.
+    if (swapFrom !== null && seatNode.classList.contains("fs-seat")) {
+      if (i !== swapFrom) {
+        document.dispatchEvent(new CustomEvent("commander-swap", { detail: { a: swapFrom, b: i } }));
+        for (const k of ["monarch", "initiative"]) extras[k] = extras[k] === swapFrom ? i : extras[k] === i ? swapFrom : extras[k];
+        saveExtras(); navigator.vibrate?.(25);
+      }
+      endSwap(); requestAnimationFrame(render); return true;
+    }
+    if (e.target.closest("[data-swap-start]")) { closeSheets(); startSwap(i); return true; }
     if (e.target.closest("[data-dmg-open]")) { openDmg(i); return true; }
     if (e.target.closest("[data-dmg-close]")) { closeDmg(); return true; }
     const split = e.target.closest("[data-split]");
@@ -410,6 +439,12 @@
     clearTimeout(rollFirst.t);
     rollFirst.t = setTimeout(() => seatsNow.forEach(s => s.classList.remove("rolled", "winner")), 4200);
   }
+  // Onde está o rosto em cada ilustração de "Os aventureiros" (mesmo mapa do commander.js), para o recorte manter o rosto no centro.
+  const FILES = { m049: "bruno", m050: "glink", m051: "gabs", m052: "robin", m053: "leo", m054: "sey", m055: "bombom", m056: "moyses", m057: "renam" };
+  function focus(src) { const f = window.SCB_FACES?.[FILES[(String(src).match(/(m0\d\d)\.webp/) || [])[1]]]; return f ? `${f[0]}% ${f[1]}%` : "50% 30%"; }
+  const LOW_LIFE = 10;
+  // Espadas cruzadas em SVG: o caractere ⚔ vira "tesoura" em algumas fontes de celular e fica descentralizado.
+  const SWORDS = '<svg class="fs-swords-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l11 11M14 18l4-4M16 16l3.5 3.5M19 5 8 16M6 14l4 4M8 16l-3.5 3.5"/></svg>';
   function fmt(ms) { const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, r = s % 60; return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(r).padStart(2, "0"); }
   function elapsed() { return clock ? (clock.paused ? clock.acc : clock.acc + Date.now() - clock.since) : 0; }
   function startClock() { if (!clock) { clock = { acc: 0, since: Date.now(), paused: false }; saveClock(); } clearInterval(clockTimer); clockTimer = setInterval(tickClock, 1000); tickClock(); }
@@ -417,6 +452,7 @@
   function toggleClock() { if (!clock) return startClock(); if (clock.paused) { clock.since = Date.now(); clock.paused = false; } else { clock.acc = elapsed(); clock.paused = true; } saveClock(); tickClock(); }
 
   function click(e) {
+    if (e.target.closest("[data-swap-cancel]")) { endSwap(); return; }
     if (seatClick(e)) return;
     const m = $(".fs-menu", overlay), act = e.target.closest("[data-fs]")?.dataset.fs;
     if (!act) { if (!m.hidden && !e.target.closest(".fs-menu")) m.hidden = true; closeSheets(); return; }
@@ -425,6 +461,8 @@
     if (act === "undo") document.getElementById("undo-life")?.click();
     if (act === "roll") rollFirst();
     if (act === "clock") toggleClock();
+    if (act === "head-menu") { headBottom = !headBottom; localStorage.setItem(HEAD_KEY, headBottom ? "bottom" : "top"); render(); return; }
+    if (act === "head") { headBottom = !headBottom; localStorage.setItem(HEAD_KEY, headBottom ? "bottom" : "top"); render(); }
     if (act === "rotate") { rotate = !rotate; localStorage.setItem(ROT_KEY, rotate ? "on" : "off"); render(); }
     if (act === "reset") document.getElementById("reset-life")?.click();
     if (act === "details") { close(); grid.scrollIntoView({ block: "start" }); }
