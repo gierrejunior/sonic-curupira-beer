@@ -237,7 +237,7 @@ async function startGuild() {
     );
   }
   function tile(g, allowFavorite = true) {
-    return `<article class="tile"><button class="media tile-media" data-media="${esc(g.id)}" aria-label="${g.video ? "Reproduzir" : "Ampliar"} ${esc(g.titulo)}"><img loading="lazy" class="${g.contain ? "contain" : ""}" src="${esc(assetUrl(g.foto))}" alt="${esc(g.alt || g.titulo)}"><span class="tile-icon" aria-hidden="true">${g.video ? "▶" : "↗"}</span></button><div class="tile-copy"><div><h3>${esc(g.titulo)}</h3><small>${esc(g.cat)}${g.ano ? " · " + esc(g.ano) : ""}</small></div>${allowFavorite ? `<button class="icon-btn fav" data-fav="${esc(g.id)}" aria-pressed="${favs.has(g.id)}" aria-label="${favs.has(g.id) ? "Remover dos" : "Adicionar aos"} favoritos: ${esc(g.titulo)}">${favs.has(g.id) ? "★" : "☆"}</button>` : ""}</div></article>`;
+    return `<article class="tile"><button class="media tile-media" data-media="${esc(g.id)}" aria-label="${g.video ? "Reproduzir" : "Ampliar"} ${esc(g.titulo)}"><img loading="lazy" class="${g.contain ? "contain" : ""}" src="${esc(assetUrl(g.foto))}" alt="${esc(g.alt || g.titulo)}"><span class="tile-icon" aria-hidden="true">${g.video ? "▶" : "⤢"}</span></button><div class="tile-copy"><div><h3>${esc(g.titulo)}</h3><small>${esc(g.cat)}${g.ano ? " · " + esc(g.ano) : ""}</small></div>${allowFavorite ? `<button class="icon-btn fav" data-fav="${esc(g.id)}" aria-pressed="${favs.has(g.id)}" aria-label="${favs.has(g.id) ? "Remover dos" : "Adicionar aos"} favoritos: ${esc(g.titulo)}">${favs.has(g.id) ? "★" : "☆"}</button>` : ""}</div></article>`;
   }
   const galleryGroups = localEdition
     ? archive.filter(
@@ -620,22 +620,35 @@ async function startGuild() {
     rolls = [];
   const diceSides = [4, 6, 8, 10, 12, 20, 100];
   const dice3d=initDice3D($("#dice-canvas"));
+  const diceGlyph={4:"▲",6:"■",8:"◆",10:"⬟",12:"⬢",20:"⬡",100:"%"};
+  function diceLabel(){const q=clamp($("#dice-qty").value,1,20,1),m=clamp($("#dice-mod").value,-100,100,0);return `${q}d${sides}${m?(m>0?" + ":" − ")+Math.abs(m):""}`;}
   function drawDice() {
     $("#dice-choices").innerHTML = diceSides
       .map(
         (n) =>
-          `<button class="btn secondary" data-dice="${n}" aria-pressed="${sides === n}">d${n}</button>`,
+          `<button class="btn secondary die-choice" data-dice="${n}" aria-pressed="${sides === n}"><span aria-hidden="true">${diceGlyph[n]}</span>d${n}</button>`,
       )
       .join("");
-    $("#roll").textContent = "Rolar d" + sides;
+    $("#roll").textContent = "Rolar " + diceLabel();
     dice3d.preview(sides);
   }
-  drawDice();
   function clamp(n, min, max, f) {
     n = Number(n);
     return Number.isFinite(n) ? Math.max(min, Math.min(max, Math.trunc(n))) : f;
   }
+  drawDice();
+  // − e + sem teclado: toque muda 1; segurar acelera (útil para bônus maiores).
+  const stepBy=b=>{const input=$(b.dataset.step);input.value=clamp(Number(input.value)+Number(b.dataset.d),Number(input.min),Number(input.max),0);$("#roll").textContent="Rolar "+diceLabel();};
+  $$("[data-step]").forEach(b=>{let hold=0,rep=0,held=false;const stop=()=>{clearTimeout(hold);clearInterval(rep);};
+    b.addEventListener("pointerdown",e=>{if(b.disabled)return;held=false;stop();hold=setTimeout(()=>{held=true;rep=setInterval(()=>stepBy(b),90);},420);});
+    ["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,stop));
+    b.addEventListener("contextmenu",e=>e.preventDefault());
+    b.addEventListener("click",()=>{if(held){held=false;return;}stepBy(b);});});
+  ["#dice-qty","#dice-mod"].forEach(id=>$(id).addEventListener("input",()=>{$("#roll").textContent="Rolar "+diceLabel();}));
+  $("#dice-stage").addEventListener("click",()=>$("#roll").click());
+  $("#dice-stage").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("#roll").click();}});
   $("#roll").onclick = () => {
+    if($("#roll").disabled)return;
     let q = clamp($("#dice-qty").value, 1, 20, 1),
       m = clamp($("#dice-mod").value, -100, 100, 0);
     $("#dice-qty").value = q;
@@ -646,15 +659,26 @@ async function startGuild() {
       ),
       sum = values.reduce((a, b) => a + b, 0) + m;
     const result = $("#dice-result");
-    const rolledSides=sides, button=$("#roll");
-    button.disabled=true;result.textContent="…";$("#dice-detail").textContent="Rolando…";
-    $$("[data-dice]").forEach(b=>b.disabled=true);
-    dice3d.animate(rolledSides,values,()=>{
-      result.textContent=sum;const desc=`${q}d${rolledSides}${m>=0?"+":""}${m}: [${values.join(", ")}] = ${sum}`;
-      $("#dice-detail").textContent=desc+(q>4||rolledSides===100&&q>2?" · A animação mostra parte dos dados.":"");rolls.unshift(desc);rolls=rolls.slice(0,5);
+    const rolledSides=sides, button=$("#roll"), stage=$("#dice-stage");
+    button.disabled=true;result.textContent="…";$("#dice-detail").textContent="Rolando…";$("#dice-faces").replaceChildren();
+    stage.classList.add("rolling");stage.classList.remove("crit","fumble");
+    $$("[data-dice],[data-step]").forEach(b=>b.disabled=true);
+    let settled=false;const settle=()=>{
+      if(settled)return;settled=true;clearTimeout(safety);
+      stage.classList.remove("rolling");
+      result.textContent=sum;result.classList.remove("pop");void result.offsetWidth;result.classList.add("pop");
+      const crit=rolledSides===20&&q===1&&values[0]===20, fumble=rolledSides===20&&q===1&&values[0]===1;
+      stage.classList.toggle("crit",crit);stage.classList.toggle("fumble",fumble);
+      const hi=Math.max(...values),lo=Math.min(...values);
+      $("#dice-faces").innerHTML=values.map((v,i)=>`<li class="die-face${q>1&&v===hi&&hi!==lo?" high":""}${q>1&&v===lo&&hi!==lo?" low":""}${v===rolledSides?" max":""}${v===1?" one":""}" style="--i:${i}"><small>d${rolledSides}</small>${v}</li>`).join("")+(m?`<li class="die-face mod" style="--i:${q}"><small>bônus</small>${m>0?"+":"−"}${Math.abs(m)}</li>`:"");
+      const desc=`${q}d${rolledSides}${m>=0?"+":""}${m}: [${values.join(", ")}] = ${sum}`;
+      $("#dice-detail").textContent=(crit?"Crítico! ":fumble?"Falha crítica… ":"")+desc+(q>6||rolledSides===100&&q>3?" · A mesa mostra os primeiros dados; a lista mostra todos.":"");rolls.unshift(desc);rolls=rolls.slice(0,10);
       $("#roll-history").innerHTML=rolls.map(r=>`<li>${esc(r)}</li>`).join("");
-      button.disabled=false;$$("[data-dice]").forEach(b=>b.disabled=false);unlock("dice");
-    });
+      button.disabled=false;$$("[data-dice],[data-step]").forEach(b=>b.disabled=false);unlock("dice");
+    };
+    // A rolagem nunca pode travar a tela: se a animação falhar ou demorar, o resultado aparece mesmo assim.
+    const safety=setTimeout(settle,3200);
+    try{dice3d.animate(rolledSides,values,settle);}catch{settle();}
   };
   const commander = initCommander({ storage, escape: esc, unlock });
   const kingdoms = initKingdoms({ storage, commander });

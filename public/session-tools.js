@@ -2,7 +2,7 @@
 function initSessionTools({storage,commander,kingdoms}){
  const $=s=>document.querySelector(s), name=$('#table-preset-name'), preset=$('#table-presets'), status=$('#session-status'), players=$('#match-winners');
  const roster=()=>commander.state().players.map(p=>p.nome);const signature=()=>JSON.stringify(roster());
- let presets=storage.get('table-presets',[]);if(!Array.isArray(presets))presets=[];presets=presets.filter(p=>p&&typeof p.name==='string'&&Array.isArray(p.names)&&p.names.length>=2&&p.names.length<=6&&p.names.every(n=>typeof n==='string'&&n.length<=30)).slice(0,20);
+ let presets=storage.get('table-presets',[]);if(!Array.isArray(presets))presets=[];presets=presets.filter(p=>p&&typeof p.name==='string'&&Array.isArray(p.names)&&p.names.length>=2&&p.names.length<=8&&p.names.every(n=>typeof n==='string'&&n.length<=30)).slice(0,20);
  let matches=storage.get('match-records',[]);if(!Array.isArray(matches))matches=[];matches=matches.filter(m=>m&&typeof m.date==='string'&&Array.isArray(m.names)&&Array.isArray(m.winners)).slice(0,100);
  function save(k,v){if(!storage.set(k,v)){status.textContent='O armazenamento local está indisponível.';return false;}return true;}
  function el(tag,text,parent){const e=document.createElement(tag);e.textContent=text;parent.append(e);return e;}

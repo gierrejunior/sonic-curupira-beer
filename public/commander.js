@@ -2,7 +2,7 @@
 
 // Store the complete prior counter state, including the local Kingdoms checkpoint.
 function commanderHistory(initial = []) {
-  const entries = Array.isArray(initial) ? initial.filter(x=>x && Array.isArray(x.players) && x.players.length===6 && Number.isInteger(x.count) && x.count>=2 && x.count<=6 && x.players.every(p=>p && typeof p.nome==='string' && Number.isFinite(p.vida) && Number.isFinite(p.veneno) && p.dano && typeof p.dano==='object') && typeof x.label==='string').slice(-30) : [];
+  const entries = Array.isArray(initial) ? initial.filter(x=>x && Array.isArray(x.players) && x.players.length===8 && Number.isInteger(x.count) && x.count>=2 && x.count<=8 && x.players.every(p=>p && typeof p.nome==='string' && Number.isFinite(p.vida) && Number.isFinite(p.veneno) && p.dano && typeof p.dano==='object') && typeof x.label==='string').slice(-30) : [];
   return {push(x){entries.push(JSON.parse(JSON.stringify(x)));if(entries.length>30)entries.shift();},pop(){return entries.pop();},clear(){entries.length=0;},list(){return entries.slice();}};
 }
 function initCommander({ storage, escape, unlock }) {
@@ -18,9 +18,15 @@ function initCommander({ storage, escape, unlock }) {
     comandantes: [null, null],
     membro: "",
   });
-  const saved = storage.get("commander", null);
+  const SEATS = 8, SECOND = 8;
+  const saved = (raw => {
+    if (!raw || raw.v >= 2 || !Array.isArray(raw.players)) return raw;
+    const pad = list => list.length >= 8 ? list : [...list, ...Array.from({ length: 8 - list.length }, (_, k) => newPlayer(list.length + k))];
+    const fix = p => p && p.dano ? { ...p, dano: Object.fromEntries(Object.entries(p.dano).map(([k, v]) => [Number(k) >= 6 ? Number(k) + 2 : k, v])) } : p;
+    return { ...raw, v: 2, players: raw.players.map(fix), history: Array.isArray(raw.history) ? raw.history.map(h => h && Array.isArray(h.players) ? { ...h, players: pad(h.players.map(fix)) } : h) : raw.history };
+  })(storage.get("commander", null));
   const legacy = storage.get("players", []);
-  const players = Array.from({ length: 6 }, (_, seat) => ({
+  const players = Array.from({ length: SEATS }, (_, seat) => ({
     ...newPlayer(seat),
     ...(saved?.players[seat] || legacy[seat]),
   }));
@@ -32,8 +38,8 @@ function initCommander({ storage, escape, unlock }) {
   const palette = ["#a77a36","#326aab","#347b54","#b34e48","#7956a4","#268487","#777b80","#b06432","#bf527e","#30363e"];
   const color = (p,seat) => /^#[0-9a-f]{6}$/i.test(p.cor||"") ? p.cor : palette[seat];
   const safeArt = url => {try {const u=new URL(url); return u.protocol==='https:' && (u.hostname==='cards.scryfall.io'||u.hostname==='c1.scryfall.com') && /(?:^|\/)art_crop\//.test(u.pathname) ? u.href : '';}catch{return '';}};
-  const cardAt = (source) => players[source%6]?.comandantes?.[source>=6?1:0];
-  const labelFor = source => {const card=cardAt(source);return displayName(null,source%6)+' · '+(card?.name|| (source>=6?'2º comandante':'Comandante'));};
+  const cardAt = (source) => players[source%SECOND]?.comandantes?.[source>=SECOND?1:0];
+  const labelFor = source => {const card=cardAt(source);return displayName(null,source%SECOND)+' · '+(card?.name|| (source>=SECOND?'2º comandante':'Comandante'));};
   const artThumb = c => safeArt(c?.art) ? `<img class="commander-thumb" src="${escape(safeArt(c.art))}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '';
   // A full card scan is never a fallback for artwork, including old saved profiles.
   function seatArt(p){const cards=(p.comandantes||[]).filter(Boolean);const portrait=memberArt(p.membro);if(!cards.length&&portrait)return `<div class="seat-art" aria-hidden="true"><img src="${escape(portrait)}" alt="" decoding="async"></div>`;return `<div class="seat-art ${cards.length>1?'seat-art-pair':''}" aria-hidden="true">${cards.map(c=>safeArt(c.art)?`<img src="${escape(safeArt(c.art))}" alt="" referrerpolicy="no-referrer" decoding="async">`:'<span class="seat-art-empty"></span>').join('')}</div>`;}
@@ -69,8 +75,14 @@ function initCommander({ storage, escape, unlock }) {
     let draft=profile(p,seat).comandantes; const recent=recentCards();let pendingNames=[draft[0]?.name||"",draft[1]?.name||""]; let selectedMember=memberFor(p.membro)?.id||"";
     body.innerHTML=`<fieldset class="guild-member-field"><legend>Membro da guilda (opcional)</legend><div class="guild-member-picker">${guildMembers.map(m=>`<button type="button" class="guild-member-choice" data-member="${m.id}" aria-pressed="${m.id===selectedMember}"><img src="${escape(memberArt(m.id)||"assets/edicao/brasao.webp")}" alt="" loading="lazy"><span>${escape(m.name)}</span></button>`).join("")}</div><div class="actions"><button type="button" class="btn secondary" data-member-clear>Sem membro</button></div><p class="muted">O retrato identifica o jogador; a arte do comandante continua em destaque. Fora de uma rodada de Kingdoms, escolher um membro também preenche seu nome.</p></fieldset><p class="muted">${escape(displayName(null,seat))} · escolha até dois comandantes. A busca usa o Scryfall; você também pode inserir um nome sem internet.</p><label>Cor do assento <input type="color" value="${color(p,seat)}" data-color></label><div class="color-swatches">${palette.map(c=>`<button type="button" style="--swatch:${c}" data-color-value="${c}" aria-label="Cor ${c}"></button>`).join('')}</div><div data-slots></div><p class="muted" role="status" data-msg></p><button type="button" class="btn primary" data-save>Salvar jogador</button>`;
     const slots=body.querySelector('[data-slots]'), msg=body.querySelector('[data-msg]');
-    function drawSlots(){slots.innerHTML=[0,1].map(i=>{const c=draft[i];return `<section class="commander-slot" data-slot="${i}"><label>${i===0?'Comandante principal':'Segundo comandante (opcional)'}<input maxlength="180" data-card-name value="${escape(pendingNames[i])}" placeholder="Nome da carta em inglês"></label>${recent.length?`<label class="recent-card-select">Comandantes recentes<select data-recent><option value="">Escolher um comandante</option>${recent.map((r,j)=>`<option value="${j}">${escape(r.name)}</option>`).join('')}</select></label>`:''}<div class="actions"><button type="button" class="btn secondary" data-search>Buscar no Scryfall</button><button type="button" class="btn secondary" data-manual>Usar nome</button><button type="button" class="btn secondary" data-remove>Remover</button></div><div class="commander-preview">${artThumb(c)}<span>${escape(c?.name||'Nenhuma carta selecionada')}${c?.colors?.length?`<small>Identidade de cor: ${escape(c.colors.join(' · '))}</small>`:''}${c?.artist?`<small>Arte: ${escape(c.artist)} · Scryfall</small>`:''}</span>${c?.url?`<a class="text-link" href="${escape(c.url)}" target="_blank" rel="noopener noreferrer">Ver carta ↗</a>`:''}</div></section>`}).join('');}
-    drawSlots();body.addEventListener('input',e=>{if(e.target.matches('[data-card-name]'))pendingNames[Number(e.target.closest('[data-slot]').dataset.slot)]=e.target.value;});
+    function drawSlots(){slots.innerHTML=[0,1].map(i=>{const c=draft[i];return `<section class="commander-slot" data-slot="${i}"><label>${i===0?'Comandante principal':'Segundo comandante (opcional)'}<input maxlength="180" data-card-name list="card-suggest-${i}" autocomplete="off" value="${escape(pendingNames[i])}" placeholder="Comece a digitar: Atraxa, Edgar, Kenrith…"><datalist id="card-suggest-${i}"></datalist></label>${recent.length?`<label class="recent-card-select">Comandantes recentes<select data-recent><option value="">Escolher um comandante</option>${recent.map((r,j)=>`<option value="${j}">${escape(r.name)}</option>`).join('')}</select></label>`:''}<div class="actions"><button type="button" class="btn secondary" data-search>Buscar no Scryfall</button><button type="button" class="btn secondary" data-manual>Usar nome</button><button type="button" class="btn secondary" data-remove>Remover</button></div><div class="commander-preview">${artThumb(c)}<span>${escape(c?.name||'Nenhuma carta selecionada')}${c?.colors?.length?`<small>Identidade de cor: ${escape(c.colors.join(' · '))}</small>`:''}${c?.artist?`<small>Arte: ${escape(c.artist)} · Scryfall</small>`:''}</span>${c?.url?`<a class="text-link" href="${escape(c.url)}" target="_blank" rel="noopener noreferrer">Ver carta ↗</a>`:''}</div></section>`}).join('');}
+    drawSlots();
+    // Sugestões do Scryfall enquanto digita; escolher uma sugestão já busca a carta.
+    let suggestTimer=0;const suggestions=new Map();
+    body.addEventListener('input',e=>{if(!e.target.matches('[data-card-name]'))return;const input=e.target,slot=input.closest('[data-slot]'),i=Number(slot.dataset.slot),q=input.value.trim();pendingNames[i]=input.value;
+      if((suggestions.get(i)||[]).some(n=>n.toLowerCase()===q.toLowerCase())){slot.querySelector('[data-search]')?.click();return;}
+      clearTimeout(suggestTimer);if(q.length<2)return;
+      suggestTimer=setTimeout(async()=>{try{const u=new URL('https://api.scryfall.com/cards/autocomplete');u.searchParams.set('q',q);const r=await fetch(u,{headers:{Accept:'application/json'},credentials:'omit',referrerPolicy:'no-referrer'});if(!r.ok)return;const d=await r.json();const names=(Array.isArray(d.data)?d.data:[]).filter(n=>typeof n==='string').slice(0,12);suggestions.set(i,names);const list=slot.querySelector('datalist');if(list){list.replaceChildren(...names.map(n=>{const o=document.createElement('option');o.value=n;return o;}));}}catch{}},280);});
     body.addEventListener('change',e=>{if(!e.target.matches('[data-recent]')||e.target.value==='')return;const i=Number(e.target.closest('[data-slot]').dataset.slot),c=recent[Number(e.target.value)];if(!c)return;draft[i]=JSON.parse(JSON.stringify(c));pendingNames[i]=c.name;drawSlots();msg.textContent='Comandante recente selecionado. Salve o jogador.';});
     body.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[data-card-name]')){e.preventDefault();e.target.closest('[data-slot]').querySelector('[data-search]').click();}});
     body.onclick=async e=>{const btn=e.target.closest('button');if(!btn)return;
@@ -85,7 +97,7 @@ function initCommander({ storage, escape, unlock }) {
   }
   function combat(seat){
     const p=players[seat],d=modal('Registrar dano de combate'),body=d.querySelector('.commander-dialog-body');
-    body.innerHTML=`<p class="muted">Alvo: ${escape(displayName(null,seat))}</p><form class="combat-form"><label>Origem<select name="source"><option value="">Dano comum (não comandante)</option>${visible().map((_,i)=>[i,i+6].map(j=>`<option value="${j}">${escape(labelFor(j))}</option>`).join('')).join('')}</select></label><label>Dano de combate<input name="amount" type="number" required min="0" max="99999" step="1" value="1"></label><div class="combat-presets" aria-label="Atalhos de dano">${[1,3,5,10,21].map(n=>`<button type="button" class="btn secondary" data-amount="${n}">${n}</button>`).join("")}</div><label>Como o dano afeta o jogador<select name="kind"><option value="normal">Normal / Toxic: reduz vida</option><option value="infect">Infect: dá veneno em vez de reduzir vida</option><option value="tracked">Só contabilizar dano de comandante (vida/veneno já ajustados)</option></select></label><label>Veneno adicional (Toxic)<input name="toxic" type="number" required min="0" max="99999" step="1" value="0"></label><p class="combat-preview" role="status" data-combat-preview></p><p class="muted">Informe o dano que realmente atingiu o jogador e os marcadores efetivos. Dano de comandante é acumulado por carta, inclusive com Infect. Não some o dano à vida duas vezes.</p><button type="submit" class="btn primary">Aplicar dano</button></form>`;
+    body.innerHTML=`<p class="muted">Alvo: ${escape(displayName(null,seat))}</p><form class="combat-form"><label>Origem<select name="source"><option value="">Dano comum (não comandante)</option>${visible().map((_,i)=>[i,i+SECOND].map(j=>`<option value="${j}">${escape(labelFor(j))}</option>`).join('')).join('')}</select></label><label>Dano de combate<input name="amount" type="number" required min="0" max="99999" step="1" value="1"></label><div class="combat-presets" aria-label="Atalhos de dano">${[1,3,5,10,21].map(n=>`<button type="button" class="btn secondary" data-amount="${n}">${n}</button>`).join("")}</div><label>Como o dano afeta o jogador<select name="kind"><option value="normal">Normal / Toxic: reduz vida</option><option value="infect">Infect: dá veneno em vez de reduzir vida</option><option value="tracked">Só contabilizar dano de comandante (vida/veneno já ajustados)</option></select></label><label>Veneno adicional (Toxic)<input name="toxic" type="number" required min="0" max="99999" step="1" value="0"></label><p class="combat-preview" role="status" data-combat-preview></p><p class="muted">Informe o dano que realmente atingiu o jogador e os marcadores efetivos. Dano de comandante é acumulado por carta, inclusive com Infect. Não some o dano à vida duas vezes.</p><button type="submit" class="btn primary">Aplicar dano</button></form>`;
     const form=body.querySelector('form'),preview=body.querySelector('[data-combat-preview]');
     function previewDamage(){const f=new FormData(form),n=Math.max(0,Number(f.get('amount'))||0),t=Math.max(0,Number(f.get('toxic'))||0),k=f.get('kind'),src=f.get('source');preview.textContent=`Vida ${k==='normal'?'−'+n:'sem alteração'} · Veneno +${k==='tracked'?0:t+(k==='infect'?n:0)}${src!==''?' · Comandante +'+n:''}`;}
     form.addEventListener('input',previewDamage);form.addEventListener('change',previewDamage);form.addEventListener('click',e=>{const btn=e.target.closest('[data-amount]');if(btn){form.elements.amount.value=btn.dataset.amount;previewDamage();}});previewDamage();
@@ -153,7 +165,7 @@ function initCommander({ storage, escape, unlock }) {
       new CustomEvent("commander-statechange", { detail: currentState() }),
     );
   const save = () => {
-    if (!storage.set("commander", { count: Number(select.value), players, history: history.list() })) {
+    if (!storage.set("commander", { v: 2, count: Number(select.value), players, history: history.list() })) {
       announcement.textContent = "O navegador não conseguiu salvar a partida.";
     }
     refreshHistory();
@@ -217,10 +229,10 @@ function initCommander({ storage, escape, unlock }) {
             ${visible()
               .map((_, source) =>
                 counters(
-                  "dano-" + (source + 6),
-                  p.dano[source + 6] || 0,
+                  "dano-" + (source + SECOND),
+                  p.dano[source + SECOND] || 0,
                   seat,
-                  labelFor(source + 6),
+                  labelFor(source + SECOND),
                 ),
               )
               .join("")}
@@ -322,7 +334,7 @@ function initCommander({ storage, escape, unlock }) {
     document.dispatchEvent(new Event("commander-reset"));
     clearHistory();
     const previous=profiles();
-    for(let i=0;i<6;i++){const nome=names[i]||newPlayer(i).nome;players[i]={...newPlayer(i),nome,...profile(previous.find(p=>p.nome===nome),i)};}
+    for(let i=0;i<SEATS;i++){const nome=names[i]||newPlayer(i).nome;players[i]={...newPlayer(i),nome,...profile(previous.find(p=>p.nome===nome),i)};}
     select.value=String(names.length);draw();save();announceRoster();document.dispatchEvent(new Event("scb-new-match"));
   }
   function setupKingdoms(names, kingSeat) {
@@ -358,7 +370,7 @@ function initCommander({ storage, escape, unlock }) {
   function undoAction(){
     const previous=history.pop();if(!previous)return;
     select.value=String(previous.count);
-    for(let i=0;i<6;i++)players[i]={...previous.players[i],...profile(players[i],i)};
+    for(let i=0;i<SEATS;i++)players[i]={...previous.players[i],...profile(players[i],i)};
     document.dispatchEvent(new CustomEvent('commander-restore',{detail:previous.kingdoms}));
     draw();save();announceRoster();
     announcement.textContent='Ajuste desfeito: '+previous.label+'.';

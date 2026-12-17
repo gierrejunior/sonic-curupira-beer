@@ -4,6 +4,8 @@ function initKingdomsOnline({commander}) {
   const roles={rei:['Rei','Revele seu papel. Vence sozinho ou junto ao Cavaleiro.'],cavaleiro:['Cavaleiro','Proteja o Rei. Vocês vencem juntos se forem os últimos vivos.'],bandido:['Bandido','Sobreviva à queda do Rei, respeitando as condições prioritárias.'],bobo:['Bobo da Corte','Vença sendo o primeiro eliminado ou o último vivo.'],usurpador:['Usurpador','Derrube o Rei para assumir o trono com 50 de vida. O antigo Rei retorna com 5.']};
   const results={'bobo-primeiro':'O Bobo venceu! Primeiro a cair.','bobo-ultimo':'O Bobo venceu! Último sobrevivente.','rei':'O reino resistiu!','bandido':'Os Bandidos venceram!','empate':'Todos foram eliminados.','revisao':'Resultado a combinar pela mesa.'};
   const api=(window.SCB_KINGDOMS_API||'').replace(/\/$/,'');
+  // Sem servidor de salas (ex.: GitHub Pages), a sala online some e o modo por links vira o caminho principal.
+  {const panel=document.querySelector('.online-panel');if(panel&&!api){panel.hidden=true;fetch('api/health',{cache:'no-store'}).then(r=>{if(r.ok&&r.headers.get('Content-Type')?.includes('json'))panel.hidden=false;}).catch(()=>{});}}
   const hostBox=$('#online-host-room'), guestBox=$('#online-guest-room'), message=$('#online-status'), guestMessage=$('#online-guest-status');
   let connected=false;
   let host=null, guest=null, activeGuest=false, revealed=false, interval=null, busy=false, polling=false, routeActive=false;

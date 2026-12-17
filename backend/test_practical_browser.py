@@ -17,7 +17,7 @@ with sync_playwright() as p:
  def combat(source,amount,kind,toxic):
   target.locator('[data-combat]').click();d=page.locator('.commander-dialog');d.locator('[name=source]').select_option(str(source));d.locator('[name=amount]').fill(str(amount));d.locator('[name=kind]').select_option(kind);d.locator('[name=toxic]').fill(str(toxic));d.get_by_role('button',name='Aplicar dano').click()
  combat(0,8,'normal',2);assert target.locator('[data-value=vida]').inner_text()=='32';assert target.locator('[data-value=veneno]').inner_text()=='2';assert target.locator('[data-value=dano-0]').text_content()=='8'
- combat(6,3,'infect',0);assert target.locator('[data-value=vida]').inner_text()=='32';assert target.locator('[data-value=veneno]').inner_text()=='5';assert target.locator('[data-value=dano-6]').text_content()=='3';page.locator('#undo-life').click();assert target.locator('[data-value=veneno]').inner_text()=='2';assert target.locator('[data-value=dano-6]').text_content()=='0'
+ combat(8,3,'infect',0);assert target.locator('[data-value=vida]').inner_text()=='32';assert target.locator('[data-value=veneno]').inner_text()=='5';assert target.locator('[data-value=dano-8]').text_content()=='3';page.locator('#undo-life').click();assert target.locator('[data-value=veneno]').inner_text()=='2';assert target.locator('[data-value=dano-8]').text_content()=='0'
  page.locator('#turn-random').click();assert page.locator('#turn-player').inner_text().startswith('Jogador');assert page.locator('#turn-next').count()==0
  assert page.evaluate("storage.get('commander',{}).players[0].comandantes.length") == 2
  assert seat.evaluate('e=>e.style.getPropertyValue("--seat-color")')=='#b34e48'

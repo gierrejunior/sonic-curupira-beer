@@ -18,21 +18,29 @@ with tempfile.TemporaryDirectory() as tmp:
    page=b.new_page(viewport={'width':390,'height':844},has_touch=True);errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
    page.goto(url+'/#taverna/commander');page.wait_for_selector('#life-grid [data-seat]')
    start=page.locator('.fs-start');assert start.is_visible() and start.bounding_box()['y']<400
-   for n in (2,3,4,5,6):
+   for n in (2,3,4,5,6,7,8):
     page.select_option('#player-count',str(n));start.click();page.wait_for_selector('.fs-table')
     assert page.locator('.fs-seat').count()==n
     box=page.locator('.fs-table').bounding_box();assert box['width']==390 and box['height']==844
     for i in range(n):
-     r=page.locator(f'.fs-seat[data-i="{i}"]').bounding_box();assert r['width']>100 and r['height']>140,(n,i,r)
-    page.locator('.fs-hub-btn').click();page.locator('[data-fs="exit"]').click();assert page.locator('.fs-table').count()==0
+     r=page.locator(f'.fs-seat[data-i="{i}"]').bounding_box();assert r['width']>100 and r['height']>120,(n,i,r)
+    page.locator('.fs-bar>[data-fs="exit"]').click();assert page.locator('.fs-table').count()==0
    page.select_option('#player-count','4');start.click()
    page.locator('.fs-seat[data-i="0"] .fs-plus').click();page.locator('.fs-seat[data-i="0"] .fs-plus').click();page.locator('.fs-seat[data-i="1"] .fs-minus').click();page.wait_for_timeout(300)
    assert page.locator('.fs-seat[data-i="0"] .fs-life').inner_text()=='42' and page.locator('.fs-seat[data-i="1"] .fs-life').inner_text()=='39'
    assert page.locator('#life-grid [data-seat="0"] [data-value=vida]').inner_text()=='42'
-   page.locator('.fs-hub-btn').click();page.locator('[data-fs="undo"]').click();page.wait_for_timeout(300)
+   page.locator('.fs-bar>[data-fs="undo"]').click();page.wait_for_timeout(300)
    assert page.locator('.fs-seat[data-i="1"] .fs-life').inner_text()=='40'
-   page.locator('[data-fs="exit"]').click();page.reload();page.wait_for_selector('#life-grid [data-seat]')
-   assert page.locator('#life-grid [data-seat="0"] [data-value=vida]').inner_text()=='42'
+   page.locator('.fs-seat[data-i="0"] .fs-name').click();page.locator('.fs-seat[data-i="0"] [data-sc="dano-1"][data-sd="1"]').click();page.wait_for_timeout(200)
+   assert page.locator('#life-grid [data-seat="0"] [data-value="dano-1"]').text_content()=='1' and page.locator('#life-grid [data-seat="0"] [data-value=vida]').inner_text()=='41'
+   page.locator('.fs-seat[data-i="0"] [data-sc="veneno"][data-sd="1"]').click();page.locator('.fs-seat[data-i="0"] [data-ex="tax"][data-sd="2"]').click();page.locator('.fs-seat[data-i="0"] [data-toggle="monarch"]').click();page.wait_for_timeout(200)
+   assert page.locator('#life-grid [data-seat="0"] [data-value="veneno"]').inner_text()=='1' and '⛁ 2' in page.locator('.fs-seat[data-i="0"] .fs-icons').inner_text() and '♛' in page.locator('.fs-seat[data-i="0"] .fs-badges').inner_text()
+   page.locator('.fs-seat[data-i="0"] .fs-sheet-close').click()
+   z=page.locator('.fs-seat[data-i="2"] .fs-plus').bounding_box();page.mouse.move(z['x']+z['width']/2,z['y']+z['height']/2);page.mouse.down();page.wait_for_timeout(700);page.mouse.up();page.wait_for_timeout(200)
+   assert page.locator('#life-grid [data-seat="2"] [data-value=vida]').inner_text()=='50',page.locator('#life-grid [data-seat="2"] [data-value=vida]').inner_text()
+   page.locator('.fs-bar>[data-fs="roll"]').click();assert page.locator('.fs-seat.winner').count()==1
+   page.locator('.fs-bar>[data-fs="exit"]').click();page.reload();page.wait_for_selector('#life-grid [data-seat]')
+   assert page.locator('#life-grid [data-seat="0"] [data-value=vida]').inner_text()=='41'
    assert not errors,errors;b.close()
  finally: proc.terminate();proc.wait()
 print('fullscreen table ok')

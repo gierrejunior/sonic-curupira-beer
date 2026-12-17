@@ -29,3 +29,20 @@ Depois coloque a URL HTTPS do servidor em `public/online-config.js` (`window.SCB
 Passaram: `test_server.py`, `test_http.py`, `test_draws.py`, `test_gallery19.py` (76 registros, autenticação, CORS, no-store, isolamento), `test_gift_members18.py`, `test_pwa.cjs`, `test_local_counter.cjs`, `test_table_mode.cjs`, `test_tournaments.cjs` e, em Chromium real com `CHROMIUM=…/ms-playwright/chromium-1234/chrome-linux64/chrome`: `test_ambient21.py` (13 rotas em 390×844, 850×768, 1440×900), `test_immersion20.py` (1024×768 e 1440×900), `test_entrance16.py` (mesa de 4 e 6 sem rolagem em 1024×768), `test_gallery_ui19.py`, `test_gift_ui18.py`, `test_guild15.py`, `test_practical_browser.py`, `test_art_and_dice14.py`, `test_tavern17.py`, `test_tools_browser.py`, `test_tournaments_browser.py`, `test_local_table_browser.py`, `test_browser.py`, `test_integrated_fixture.py`, `test_pwa_browser.py`.
 Manualmente: Salão dos Planeswalkers em 390×844 e desktop (sem rolagem horizontal, navegação 1–9), galeria aberta sem chave (67 registros + 9 personagens, fotos, 4 vídeos, filtros e anterior/próxima), consulta real ao Scryfall (art_crop de cards.scryfall.io), cache offline do service worker (80 arquivos, navegação offline servida pelo cache). Hash da imagem oficial da Taverna igual antes e depois: `9f803712…afc6f`.
 Os testes de Scryfall, convites e salas online usam mocks ou servidor local; nada disso foi testado numa hospedagem real. Desempenho e bateria em aparelhos físicos continuam pendentes.
+
+## 1.1 — Pente fino de UX (17/12/2026)
+
+- **Tela cheia da mesa (v2).** Barra central com desfazer, d20 para decidir quem começa, relógio da partida, girar, menu e sair. Toque no ± muda 1; segurar muda 10 e repete. Tocar no nome ou no ⋯ abre a ficha do jogador: dano de comandante por oponente (com parceiro), veneno, imposto, energia, experiência, monarca e iniciativa, nome, arte do Scryfall ou retrato da guilda. O mini-mapa de dano aparece em lugares grandes; em lugares pequenos vira um selo "⚔ maior dano" para não cobrir a vida.
+- **Até 8 jogadores** no contador. Dados salvos antes da 1.1 (6 lugares) são convertidos, inclusive o histórico.
+- **Busca de comandante** com sugestões do Scryfall enquanto digita. Escolher uma sugestão já busca a arte.
+- **Dados.** Vários dados de uma vez (1–20), valores em plaquinhas sob cada dado, 6 e 9 sublinhados, chips com maior e menor resultado, crítico e falha no d20. Quantidade e bônus usam − e + sem abrir o teclado (segurar acelera). A rolagem tem uma trava de segurança: se a animação falhar, o resultado aparece mesmo assim.
+- **Amigo invisível sem servidor.** Sem `/api` disponível, os convites são cifrados no próprio link (AES-GCM, chave dentro do link, válido por 60 dias). Com servidor, o fluxo antigo continua.
+- **Kingdoms.**
+  - Nova opção "Revelar passando o celular": cada jogador segura o botão para ver o próprio papel e solta para esconder.
+  - Pelos links, cada aparelho fica com um único papel por rodada: depois de revelar, abrir outro convite da mesma rodada mostra o mesmo papel. Uma janela anônima contorna essa trava, porque só um servidor garantiria isso.
+  - A sala online só aparece quando há servidor.
+  - O modo da casa (com Bobo) continua para 4–6 jogadores. As regras oficiais (mtgkingdoms.com) são para 5–7: o 7º jogador recebe um segundo Assassino. Ainda falta decidir a composição para 7 na variante da casa.
+- **Ambiente.** "Ambiente vivo" ligado por padrão (quem tinha desligado volta ligado uma vez), com vaga-lumes, raios de luz, flâmulas ao vento e tochas também no celular. Respeita a preferência de movimento reduzido do aparelho.
+- **Interface.** Selects curtos viraram botões segmentados, os campos têm largura máxima, há estado vazio no oráculo de sorteios, revelação ao rolar a página e rodapé enxuto.
+- **Visualizador do acervo** agora ocupa a tela toda, com setas grandes, contador e deslizar para trocar. O ícone dos cards virou "ampliar" (⤢) em vez de seta de link externo. No celular, o botão de ambiente saiu do menu e fica só no rodapé.
+- Validação: 25 testes automatizados passando (Chromium isolado + Node), além de verificação visual em 390 px e 1280 px.

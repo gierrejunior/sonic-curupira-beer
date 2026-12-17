@@ -16,6 +16,7 @@ function initDice3D(canvas){
  for(const mesh of Object.values(meshes))for(const f of mesh.f){f.center=mul(f.ids.reduce((a,id)=>add(a,mesh.v[id]),[0,0,0]),1/f.ids.length);f.u=unit(sub(mesh.v[f.ids[0]],f.center));f.w=cross(f.normal,f.u);f.radius=Math.min(...f.ids.map((id,i)=>{const a=mesh.v[id],b=mesh.v[f.ids[(i+1)%f.ids.length]];return Math.hypot(...cross(sub(b,a),sub(f.center,a)))/Math.hypot(...sub(b,a));}));}
  const materials=[[32,112,78],[161,61,40],[53,89,139],[118,75,145],[158,117,47],[53,132,126]];
  let frame=0,busy=false, motion=[];
+ const layout=(n,W,H)=>{const cols=n>4?3:n>2?2:n,rows=Math.ceil(n/cols);return {cols,rows,radius:Math.min(W/(cols*2.65),H/(rows*2.5),n===1?148:n>4?82:110)};};
  // A damped, bounded 2D contact simulation drives the visual roll. The winning
  // face is chosen independently, then eased into view; this is not rigid-body 3D physics.
  function simulate(n,W,H,radius,cols,rows){
@@ -35,15 +36,15 @@ function initDice3D(canvas){
    // Fine felt texture is deterministic and does not flicker during the roll.
    ctx.fillStyle='#c7b48b10';for(let x=14;x<W;x+=11)for(let y=12;y<H;y+=11){ctx.fillRect(x+((x*y)%7),y,1,1);}
    const mesh=meshes[sides===100?10:sides]||meshes[20];
-   const nums=sides===100?values.slice(0,2).flatMap(v=>{const n=v===100?0:v;return [Math.floor(n/10)*10,n%10];}):values.slice(0,4);
-   const n=nums.length,cols=n>2?2:n,rows=Math.ceil(n/cols),radius=Math.min(W/(cols*2.65),H/(rows*2.5),n===1?148:110);
+   const nums=sides===100?values.slice(0,3).flatMap(v=>{const n=v===100?0:v;return [Math.floor(n/10)*10,n%10];}):values.slice(0,6);
+   const n=nums.length,{cols,rows,radius}=layout(n,W,H), badges=[];
    const spacingX=Math.min(W/cols,radius*2.75),spacingY=H/rows;
    nums.forEach((num,i)=>{
      const body=!preview&&motion.length?motion[Math.min(motion.length-1,Math.floor(t*(motion.length-1)))][i]:null;
      const x=body?body.x:W/2+(i%cols-(cols-1)/2)*spacingX,baseY=body?body.y:H/2+(Math.floor(i/cols)-(rows-1)/2)*spacingY;
      const percentile=sides===100&&i%2===0, labels=faceValues(mesh,sides,percentile),selected=mesh.f[labels.indexOf(num)]||mesh.f[0];
      const settle=Math.max(0,Math.min(1,(t-.58)/.42)),ease=settle*settle*(3-2*settle),spin=(body?body.spin:0)*(1-ease),bounce=rolling?(body?.z||0)*(1-ease):0;
-     const y=Math.max(radius*.96,Math.min(H-radius*.96,baseY-bounce*.66)), dx=0;
+     const y=Math.max(radius*.96,Math.min(H-radius*.96,baseY-bounce*.66)), dx=0;badges.push({x,y,num,i,max:sides===100?(percentile?90:9):sides});
      // Build a local basis from the actual winning face; its text ends upright.
      const up=selected.w,right=selected.u,normal=selected.normal;
      const orient=p=>{let a=[dot(p,right),-dot(p,up),dot(p,normal)];return rotate(a,.32+spin*.92,-.28+spin*1.31,spin*.73);};
@@ -60,11 +61,13 @@ function initDice3D(canvas){
        // Fine mineral veining is clipped to the face and moves with the mesh.
        ctx.save();path(inner);ctx.clip();for(let vein=0;vein<5;vein++){const offset=(vein-2)*f.radius*.45;const pts=Array.from({length:7},(_,j)=>project(orient(add(c,add(mul(f.u,(j-3)*f.radius*.48),mul(f.w,offset+Math.sin(j*1.7+f.idx*2.1+vein)*f.radius*.12))))));ctx.beginPath();pts.forEach((p,j)=>j?ctx.lineTo(...p):ctx.moveTo(...p));ctx.strokeStyle=vein%2?'#eadbb014':'#050e1525';ctx.lineWidth=1.1;ctx.stroke();}ctx.restore();path(inner);ctx.strokeStyle='#f9d29250';ctx.lineWidth=.8;ctx.stroke();
        // Numerals are transformed on each individual face, not painted across the whole die.
-       if(f.n[2]>.20){ctx.save();path(inner);ctx.clip();const size=f.radius*.88,p0=project(orient(c)),px=project(orient(add(c,mul(f.u,size)))),py=project(orient(add(c,mul(f.w,-size))));ctx.transform(px[0]-p0[0],px[1]-p0[1],py[0]-p0[0],py[1]-p0[1],p0[0],p0[1]);const val=labels[f.idx],text=percentile?String(val).padStart(2,'0'):String(val);ctx.font=`bold ${text.length>1?1.12:1.48}px Georgia,serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=.08;ctx.strokeStyle='#22160c';ctx.strokeText(text,0,.035);ctx.fillStyle='#ffebbc';ctx.fillText(text,0,0);if(val===6||val===9){ctx.fillRect(-.23,.59,.46,.055);}ctx.restore();}
+       if(f.n[2]>.20){ctx.save();path(inner);ctx.clip();const size=f.radius*.88,p0=project(orient(c)),px=project(orient(add(c,mul(f.u,size)))),py=project(orient(add(c,mul(f.w,-size))));ctx.transform(px[0]-p0[0],px[1]-p0[1],py[0]-p0[0],py[1]-p0[1],p0[0],p0[1]);const val=labels[f.idx],text=percentile?String(val).padStart(2,'0'):String(val);ctx.font=`bold ${text.length>1?1.12:1.48}px Georgia,serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=.08;ctx.strokeStyle='#22160c';ctx.strokeText(text,0,.035);ctx.fillStyle='#ffebbc';ctx.fillText(text,0,0);if(val===6||val===9){ctx.fillStyle='#ffebbc';ctx.fillRect(-.3,.6,.6,.1);}ctx.restore();}
      }
    });
+   // Once the dice rest, a clear tag under each one shows the rolled value (no 6/9 or slanted-face guessing).
+   if(!rolling&&!preview)for(const b of badges){const text=sides===100&&b.max===90?String(b.num).padStart(2,'0'):String(b.num),w=Math.max(46,text.length*20+26),h=38,bx=b.x-w/2,by=Math.min(H-h-6,b.y+radius*.98);const crit=sides===20&&b.num===20,fail=sides===20&&b.num===1;ctx.save();ctx.shadowColor=crit?'#ffd98a':fail?'#ff6f5e':'#0009';ctx.shadowBlur=crit||fail?18:8;ctx.beginPath();ctx.roundRect(bx,by,w,h,h/2);ctx.fillStyle=crit?'#f4c46c':fail?'#8f2c22':'#0c1712ee';ctx.fill();ctx.shadowBlur=0;ctx.lineWidth=2;ctx.strokeStyle=crit?'#fff2cf':fail?'#ffb4a8':`rgb(${materials[b.i%materials.length].join(',')})`;ctx.stroke();ctx.font='700 24px "DM Sans",system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=crit?'#2b1a05':'#fff4d8';ctx.fillText(text,b.x,by+h/2+1);ctx.restore();}
  }
  function preview(sides){if(!busy){motion=[];draw(sides,[sides],1,false,true);}}
- function animate(sides,values,done){cancelAnimationFrame(frame);busy=true;const n=sides===100?Math.min(2,values.length)*2:Math.min(4,values.length),cols=n>2?2:n,rows=Math.ceil(n/cols),radius=Math.min(canvas.width/(cols*2.65),canvas.height/(rows*2.5),n===1?148:110);motion=simulate(n,canvas.width,canvas.height,radius,cols,rows);if(matchMedia('(prefers-reduced-motion: reduce)').matches){motion=[];draw(sides,values,1,false);busy=false;done();return;}const start=performance.now();function tick(now){const t=Math.min(1,(now-start)/1650);draw(sides,values,t,t<1);if(t<1)frame=requestAnimationFrame(tick);else{busy=false;done();}}frame=requestAnimationFrame(tick);}
+ function animate(sides,values,done){cancelAnimationFrame(frame);busy=true;const n=sides===100?Math.min(3,values.length)*2:Math.min(6,values.length),{cols,rows,radius}=layout(n,canvas.width,canvas.height);motion=simulate(n,canvas.width,canvas.height,radius,cols,rows);if(matchMedia('(prefers-reduced-motion: reduce)').matches){motion=[];draw(sides,values,1,false);busy=false;done();return;}const start=performance.now();let finished=false;const finish=()=>{if(finished)return;finished=true;cancelAnimationFrame(frame);clearTimeout(guard);busy=false;try{motion=[];draw(sides,values,1,false);}catch{}done();};const guard=setTimeout(finish,2500);function tick(now){try{const t=Math.min(1,(now-start)/1650);draw(sides,values,t,t<1);if(t<1)frame=requestAnimationFrame(tick);else finish();}catch(e){finish();}}frame=requestAnimationFrame(tick);}
  return {preview,animate};
 }

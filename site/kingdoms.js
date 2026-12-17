@@ -85,6 +85,27 @@ function initKingdoms({storage, commander}) {
     const n=Number(select.value),r=shuffle(pool[n]);round={id:(crypto.getRandomValues(new Uint32Array(1))[0]&0xffffff).toString(16).padStart(6,"0").toUpperCase(),players:commander.names().slice(0,n).map((name,i)=>({name,role:r[i]}))};
     progress=fresh();save();document.dispatchEvent(new Event("commander-clear-history"));drawLinks();render(commander.state());status.textContent="Sorteio pronto. Envie um convite a cada jogador e inicie o contador.";
   };
+  // Revelar passando o celular: um aparelho, cada jogador vê o próprio papel segurando o botão (soltou, escondeu).
+  $("#kingdom-pass").onclick=()=>{
+    if(!round)return;let i=0;const n=round.players.length,ov=document.createElement("div");ov.className="pass-reveal";ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");ov.setAttribute("aria-label","Revelar papéis passando o celular");document.body.append(ov);document.body.classList.add("fs-table-open");
+    const end=()=>{ov.remove();document.body.classList.remove("fs-table-open");$("#kingdom-pass").focus();};
+    const step=()=>{
+      if(i>=n){const king=round.players.find(p=>p.role==="rei");ov.innerHTML=`<div class="pass-card"><img class="pass-crest" src="assets/edicao/brasao.webp" alt="" width="72" height="72"><span class="eyebrow">TODOS CONHECEM SEU PAPEL</span><h2>Que comece a rodada!</h2><p>${esc(king?.name||"O Rei")} é o Rei: revela o papel, começa com 50 de vida e joga primeiro.</p><button type="button" class="btn primary" data-done>Fechar</button></div>`;ov.querySelector("[data-done]").focus();return;}
+      const p=round.players[i],r=roles[p.role];
+      ov.innerHTML=`<div class="pass-card"><button type="button" class="pass-cancel" data-done aria-label="Cancelar">✕</button><span class="eyebrow">${i+1} DE ${n}</span><h2>Entregue o celular a<strong>${esc(p.name)}</strong></h2><p class="muted">Só ${esc(p.name)} deve olhar. Segure o botão para ver o papel; solte para esconder.</p>
+        <div class="pass-role"><div class="pass-face pass-back"><img src="${art("verso")}" alt=""></div><div class="pass-face pass-front" hidden><img src="${art(p.role)}" alt=""><span class="role-chip">${r.simbolo} ${esc(r.nome)}</span><p>${esc(r.objetivo)}</p></div></div>
+        <button type="button" class="btn primary pass-hold">Segure para ver seu papel</button><button type="button" class="btn secondary" data-next disabled>${i+1<n?"Já vi · passar para o próximo":"Já vi · terminar"}</button></div>`;
+      const hold=ov.querySelector(".pass-hold"),front=ov.querySelector(".pass-front"),back=ov.querySelector(".pass-back"),next=ov.querySelector("[data-next]");
+      const show=e=>{e.preventDefault();front.hidden=false;back.hidden=true;next.disabled=false;navigator.vibrate?.(15);},hide=()=>{front.hidden=true;back.hidden=false;};
+      hold.addEventListener("pointerdown",show);["pointerup","pointerleave","pointercancel"].forEach(ev=>hold.addEventListener(ev,hide));
+      hold.addEventListener("contextmenu",e=>e.preventDefault());
+      hold.addEventListener("keydown",e=>{if(e.key===" "||e.key==="Enter")show(e);});hold.addEventListener("keyup",hide);hold.addEventListener("blur",hide);
+      next.onclick=()=>{hide();i++;step();};hold.focus();
+    };
+    ov.addEventListener("click",e=>{if(e.target.closest("[data-done]")&&(i>=n||confirm("Cancelar a revelação? O sorteio continua salvo.")))end();});
+    ov.addEventListener("keydown",e=>{if(e.key==="Escape"&&confirm("Cancelar a revelação?"))end();});
+    step();
+  };
   $("#kingdom-apply").onclick=()=>{if(!round||!confirm("Iniciar a rodada? Isso reinicia os contadores da mesa."))return;progress=fresh();suppress=true;commander.setupKingdoms(round.players.map(p=>p.name),seat("rei"));suppress=false;progress.active=true;save();document.dispatchEvent(new Event("scb-kingdom-start"));render(commander.state());status.textContent="Rodada iniciada: Rei com 50 de vida; demais com 40.";$("#life-counter-title").focus({preventScroll:true});$("#life-counter-title").scrollIntoView({block:"start"});};
   $("#kingdom-usurp").onclick=()=>{if(!progress.pending||progress.victory)return;const k=seat("rei"),u=seat("usurpador");if(!confirm("Confirmar que o Usurpador causou a queda do Rei?"))return;[round.players[k].role,round.players[u].role]=["usurpador","rei"];progress.pending=false;progress.rejected=false;progress.usurpCount++;progress.deadOrder=progress.deadOrder.filter(i=>i!==k&&i!==u);suppress=true;commander.applyKingdomUsurp(k,u);suppress=false;save();drawLinks();render(commander.state());status.textContent="O trono mudou. A partida continua; envie os convites atualizados aos dois jogadores.";};
   $("#kingdom-no-usurp").onclick=()=>{if(!progress.pending)return;progress.pending=false;progress.rejected=true;update(commander.state());document.dispatchEvent(new Event("commander-clear-history"));};
@@ -101,10 +122,13 @@ function initKingdoms({storage, commander}) {
   document.addEventListener("commander-reset",()=>{progress=fresh();save();render(commander.state());status.textContent="Contador reiniciado. Aplique as vidas iniciais para começar a rodada.";});
   drawLinks();render(commander.state());
   function showInvite(token){
-    const p=decode(token),btn=$("#kingdom-reveal"),front=$("#kingdom-role"),back=$("#kingdom-card-back");front.hidden=true;back.hidden=!p;btn.hidden=!p;btn.textContent="Revelar meu papel";btn.setAttribute("aria-expanded","false");
+    // Um aparelho, um papel por rodada: depois de revelar um convite, abrir outro convite da mesma rodada aqui mostra o papel já revelado.
+    let p=decode(token),note="";
+    if(p){const claim=storage.get("kingdom-claim-"+p.id,null),mine=claim&&decode(claim);if(mine&&claim!==token){p=mine;token=claim;note=`Este aparelho já revelou o papel de ${mine.name} nesta rodada. Cada aparelho fica com um único papel.`;}}
+    const btn=$("#kingdom-reveal"),front=$("#kingdom-role"),back=$("#kingdom-card-back");front.hidden=true;back.hidden=!p;btn.hidden=!p;btn.textContent="Revelar meu papel";btn.setAttribute("aria-expanded","false");
     if(!p){$("#kingdom-ticket-intro").textContent="Convite inválido. Peça um novo link ao organizador.";btn.onclick=null;return;}
-    const r=roles[p.role];$("#kingdom-ticket-intro").textContent=`Convite de ${p.name} · rodada ${p.id}`;$("#kingdom-role-symbol").textContent=r.simbolo;$("#kingdom-role-name").textContent=r.nome;$("#kingdom-role-rule").textContent=r.objetivo;$("#kingdom-role-life").textContent=`Vida inicial: ${p.role==="rei"?50:40}.`;$("#kingdom-role-art").src=art(p.role);front.className="role-"+p.role;
-    btn.onclick=()=>{const open=front.hidden;front.hidden=!open;back.hidden=open;btn.setAttribute("aria-expanded",String(open));btn.textContent=open?"Ocultar meu papel":"Revelar meu papel";if(open){front.classList.remove("reveal-pop");void front.offsetWidth;front.classList.add("reveal-pop");}};
+    const r=roles[p.role];$("#kingdom-ticket-intro").textContent=note||`Convite de ${p.name} · rodada ${p.id}`;$("#kingdom-role-symbol").textContent=r.simbolo;$("#kingdom-role-name").textContent=r.nome;$("#kingdom-role-rule").textContent=r.objetivo;$("#kingdom-role-life").textContent=`Vida inicial: ${p.role==="rei"?50:40}.`;$("#kingdom-role-art").src=art(p.role);front.className="role-"+p.role;
+    btn.onclick=()=>{const open=front.hidden;if(open)storage.set("kingdom-claim-"+p.id,token);front.hidden=!open;back.hidden=open;btn.setAttribute("aria-expanded",String(open));btn.textContent=open?"Ocultar meu papel":"Revelar meu papel";if(open){front.classList.remove("reveal-pop");void front.offsetWidth;front.classList.add("reveal-pop");}};
   }
   return {showInvite, firstSeat:()=>round&&progress.active&&commander.count()===round.players.length?seat("rei"):null};
 }

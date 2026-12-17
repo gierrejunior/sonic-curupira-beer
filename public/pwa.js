@@ -8,7 +8,7 @@
   const privateMode=new URLSearchParams(location.search).get('acervo')==='local'||Boolean(window.GUILDA_LOCAL);
   function refresh(){
     const connection=navigator.onLine?'':'Sem conexão. ';
-    status.textContent=connection+(privateMode?'A edição privada não é armazenada pelo aplicativo.':prepared?'Ferramentas presenciais disponíveis offline. Salas online exigem conexão.':'Abra com internet para preparar o modo offline.')+(updateWaiting?' Nova versão disponível.':'');
+    status.textContent=connection+(privateMode?'A edição privada não é armazenada pelo aplicativo.':prepared?'Contador, dados e sorteios disponíveis offline.':'Abra com internet para preparar o modo offline.')+(updateWaiting?' Nova versão disponível.':'');
     install.hidden=standalone();
     install.textContent=deferred?'Instalar aplicativo':'Como instalar';
     update.hidden=!updateWaiting;

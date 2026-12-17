@@ -23,7 +23,7 @@
       content="A resenha é lendária. Explore as crônicas, as cartas e a taverna da guilda."
     />
     <link rel="icon" href="assets/edicao/brasao.webp" />
-    <link rel="stylesheet" href="style.css?v=610cbf99ce" />
+    <link rel="stylesheet" href="style.css?v=3485391da5" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="apple-touch-icon" href="assets/pwa/icon-180.png" />
   </head>
@@ -310,6 +310,8 @@
                 <option selected>4</option>
                 <option>5</option>
                 <option>6</option>
+                <option>7</option>
+                <option>8</option>
               </select></label
             >
             <div class="life-layout-options">
@@ -330,30 +332,16 @@
           <article class="panel">
             <span class="eyebrow">MESA DOS DESTINOS · RPG</span>
             <h2 id="dice-title" tabindex="-1">Role os dados</h2>
-            <div class="dice-stage"><div class="dice-tray-label"><span>✦</span> DADOS DA GUILDA <span>✦</span></div><canvas id="dice-canvas" width="800" height="420" aria-hidden="true"></canvas><div class="dice" id="dice-result" aria-live="polite">—</div></div>
-            <div class="dice-choices" id="dice-choices"></div>
-            <div class="tool-row">
-              <label
-                >Quantidade<input
-                  id="dice-qty"
-                  type="number"
-                  min="1"
-                  max="20"
-                  value="1" /></label
-              ><label
-                >Modificador<input
-                  id="dice-mod"
-                  type="number"
-                  min="-100"
-                  max="100"
-                  value="0"
-              /></label>
-            </div>
-            <button class="btn primary" id="roll">Rolar d20</button>
-            <p id="dice-detail" role="status" class="muted">
-              Escolha um dado e comece.
-            </p>
-            <ol id="roll-history" class="history-list"></ol>
+            <div class="dice-stage" id="dice-stage" role="button" tabindex="0" aria-label="Rolar os dados"><div class="dice-tray-label"><span>✦</span> DADOS DA GUILDA <span>✦</span></div><canvas id="dice-canvas" width="800" height="420" aria-hidden="true"></canvas><div class="dice" id="dice-result" aria-live="polite">—</div></div>
+            <div class="dice-choices" id="dice-choices" role="group" aria-label="Tipo de dado"></div>
+<div class="dice-controls">
+<div class="stepper"><span class="stepper-label" id="dice-qty-label">Dados</span><button type="button" class="step-btn" data-step="#dice-qty" data-d="-1" aria-label="Menos um dado">−</button><input id="dice-qty" type="number" inputmode="none" readonly min="1" max="20" value="1" aria-labelledby="dice-qty-label"><button type="button" class="step-btn" data-step="#dice-qty" data-d="1" aria-label="Mais um dado">+</button></div>
+<div class="stepper"><span class="stepper-label" id="dice-mod-label">Bônus</span><button type="button" class="step-btn" data-step="#dice-mod" data-d="-1" aria-label="Diminuir bônus">−</button><input id="dice-mod" type="number" inputmode="none" readonly min="-100" max="100" value="0" aria-labelledby="dice-mod-label"><button type="button" class="step-btn" data-step="#dice-mod" data-d="1" aria-label="Aumentar bônus">+</button></div>
+<button class="btn primary dice-roll" id="roll">Rolar 1d20</button>
+</div>
+<ul id="dice-faces" class="dice-faces" aria-label="Resultado de cada dado"></ul>
+<p id="dice-detail" role="status" class="muted dice-detail">Escolha o dado, a quantidade e role. Toque na mesa para rolar de novo.</p>
+<details class="dice-history"><summary>Últimas rolagens</summary><ol id="roll-history" class="history-list"></ol></details>
           </article>
         </div>
         <section
@@ -384,7 +372,7 @@
             <div class="actions"><label class="btn secondary file-label">Recuperar sala de backup<input type="file" id="online-restore" accept=".json,application/json"></label></div><p id="online-status" role="status" class="muted"></p>
             <div id="online-host-room" hidden><h4>Convites individuais</h4><p class="muted">Os links são credenciais privadas. Não compartilhe a lista inteira.</p><ul id="online-invites" class="kingdom-links"></ul><div class="online-state"></div><button type="button" class="btn secondary" id="online-backup">Salvar backup privado da sala</button> <button type="button" class="btn secondary" id="online-forget">Esquecer sala neste navegador</button></div>
           </section>
-          <h3>Modo presencial / offline</h3><p class="muted">O modo abaixo funciona sem servidor. Seus convites não são autenticados.</p>
+          <h3 class="kingdom-mode-title">Sortear papéis</h3><p class="muted">Funciona sem servidor: cada jogador recebe um link que revela só o próprio papel.</p>
           <div class="kingdom-setup">
             <label
               >Jogadores<select id="kingdom-count">
@@ -405,6 +393,8 @@
               Envie os links em particular. Quem recebe um link pode revelar o
               papel dele.
             </p>
+            <div class="kingdom-pass-wrap"><button type="button" class="btn primary" id="kingdom-pass">📱 Revelar passando o celular</button><span class="muted">Todos na mesma mesa: um celular, cada um vê o próprio papel.</span></div>
+            <p class="kingdom-or muted">ou envie um link para cada jogador:</p>
             <ul id="kingdom-links" class="kingdom-links"></ul>
             <button type="button" class="btn secondary" id="kingdom-apply">
               Aplicar vidas iniciais no contador
@@ -435,12 +425,12 @@
         <section class="section panel guild-tools" aria-labelledby="draw-title">
           <span class="eyebrow">ORÁCULO DA GUILDA · SORTEIOS</span><h2 id="draw-title" tabindex="-1">A sorte está lançada.</h2>
           <p class="muted">Monte duplas para os torneios, decida quem começa ou organize um amigo invisível.</p>
-          <div class="draw-grid"><div class="draw-form"><label>Tipo de sorteio<select id="draw-type"><option value="pairs">Duplas</option><option value="order">Ordem de jogo</option><option value="first">Quem começa?</option><option value="gift">Amigo invisível (online)</option></select></label>
+          <div class="draw-grid"><div class="draw-form"><label>Tipo de sorteio<select id="draw-type"><option value="pairs">Duplas</option><option value="order">Ordem de jogo</option><option value="first">Quem começa?</option><option value="gift">Amigo invisível</option></select></label>
           <label>Se o número for ímpar<select id="draw-odd"><option value="trio">Formar um trio</option><option value="solo">Deixar um sem dupla</option><option value="reject">Exigir número par</option></select></label>
           <label hidden>Chave de criação do servidor (se exigida)<input type="password" id="draw-key" autocomplete="off"></label>
           <fieldset id="gift-members" class="guild-member-field gift-members" hidden><legend>Escolha os membros da guilda</legend><div class="gift-picker-actions"><button type="button" id="gift-all" class="btn secondary">Todos</button><button type="button" id="gift-none" class="btn secondary">Limpar</button><span id="gift-count" role="status"></span></div><div id="gift-member-picker" class="guild-member-picker"></div><label for="gift-guests">Convidados (opcional, um por linha)</label><textarea id="gift-guests" rows="3" maxlength="1600" placeholder="Nome de um convidado" spellcheck="false"></textarea><p class="muted">Os retratos dos membros são revelados apenas no convite individual. Convidados recebem o brasão da guilda.</p></fieldset><label>Participantes (um por linha)<textarea id="draw-names" rows="6" maxlength="1600" spellcheck="false"></textarea></label>
           <div class="actions"><button type="button" class="btn secondary" id="draw-roster">Usar jogadores da mesa</button><button type="button" class="btn primary" id="draw-run">Sortear</button></div></div>
-          <div class="draw-result-panel"><h3>Resultado</h3><div id="draw-output" aria-live="polite"></div><button type="button" class="btn secondary" id="draw-copy" hidden>Copiar resultado</button><p id="draw-status" class="muted" role="status"></p><p class="muted">Duplas e ordem funcionam sem internet. Amigo invisível precisa do servidor; cada convite vale 30 dias e deve ser enviado em particular.</p></div></div>
+          <div class="draw-result-panel"><h3>Resultado</h3><div class="draw-empty" aria-hidden="true"><span>✦</span><p>O oráculo aguarda. Escolha o tipo de sorteio e consulte.</p></div><div id="draw-output" aria-live="polite"></div><button type="button" class="btn secondary" id="draw-copy" hidden>Copiar resultado</button><p id="draw-status" class="muted" role="status"></p><p class="muted">Tudo funciona sem servidor. No amigo invisível, cada pessoa recebe um link próprio que só revela quem ela tirou; envie em particular.</p></div></div>
         </section>
         <details class="tavern-optional section"><summary>Arquivo da guilda · torneios e registros de partidas</summary>
         <section class="section panel guild-tools" aria-labelledby="tournament-title">
@@ -585,9 +575,9 @@
       </div>
       <div id="viewer-body"></div>
       <div class="viewer-nav" id="viewer-nav">
-        <button class="btn secondary" id="prev-media">← Anterior</button
+        <button class="viewer-arrow" id="prev-media" aria-label="Imagem anterior">‹</button
         ><span id="viewer-index"></span
-        ><button class="btn secondary" id="next-media">Próximo →</button>
+        ><button class="viewer-arrow" id="next-media" aria-label="Próxima imagem">›</button>
       </div>
     </dialog>
     <dialog id="editor" aria-labelledby="editor-title">
@@ -614,19 +604,21 @@
     </dialog>
     <div id="toast" role="status" aria-live="polite"></div>
     <script src="data.js?v=8fd8f4dde1"></script>
-    <script src="commander.js?v=f86c41e574"></script>
-    <script src="kingdoms.js?v=8b8a1c63fe"></script>
+    <script src="commander.js?v=528dac4294"></script>
+    <script src="kingdoms.js?v=8f9871b036"></script>
     <script src="online-config.js?v=05ff140035"></script>
-    <script src="kingdoms-online.js?v=aa3de77dc3"></script>
+    <script src="kingdoms-online.js?v=8b37225b34"></script>
     <script src="table-mode.js?v=17a1464f81"></script>
-    <script src="fullscreen-table.js?v=bd2a576802"></script>
-    <script src="draws.js?v=7b35b33f76"></script>
-    <script src="session-tools.js?v=146b461996"></script>
+    <script src="fullscreen-table.js?v=2cd59a9f08"></script>
+    <script src="ux11.js?v=30f10125cc"></script>
+    <script src="draws.js?v=b097a8ace1"></script>
+    <script src="session-tools.js?v=a45c3315df"></script>
     <script src="tournaments.js?v=65b9fb525c"></script>
-    <script src="dice-3d.js?v=84450aa63c"></script>
+    <script src="dice-3d.js?v=722a8ab29f"></script>
     <script src="gallery19.js?v=cc9e66d486"></script>
-    <script src="app.js?v=bcb12a8024"></script>
+    <script src="app.js?v=545e4346d5"></script>
+    <script src="vivo.js?v=abf41f1d95"></script>
     <script src="ambient21.js?v=da1b6fa517"></script>
-    <script src="pwa.js?v=f4ddc83804" defer></script>
+    <script src="pwa.js?v=253544378d" defer></script>
   </body>
 </html>
