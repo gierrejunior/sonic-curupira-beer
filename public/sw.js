@@ -1,6 +1,6 @@
 "use strict";
 // Generated revision and allowlist. Never cache API requests, credentials, personal media or downloads.
-const REVISION = '514533769bc8f000';
+const REVISION = '87ba40ffbc916ddf';
 const FILES = [
   "index.html",
   "style.css",

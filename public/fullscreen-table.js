@@ -86,7 +86,7 @@
       <button type="button" data-fs="rotate" aria-label="Alternar lugares em volta da mesa ou todos de frente" title="Girar lugares"><span aria-hidden="true">⟳</span></button>
       <button type="button" data-fs="more" aria-expanded="false" aria-label="Mais opções" title="Mais"><span aria-hidden="true">⋯</span></button>
       <button type="button" data-fs="exit" aria-label="Sair da tela cheia" title="Sair"><span aria-hidden="true">✕</span></button>
-      <div class="fs-swap-hint" role="status" hidden>Toque no lugar para onde quer ir <button type="button" data-swap-cancel>Cancelar</button></div><div class="fs-menu" hidden><p class="fs-wake" role="status"></p><button type="button" data-fs="head-menu" class="fs-head-item">Cabeceira (lugar largo): <b data-head-label>em cima</b></button><button type="button" data-fs="reset">Nova partida (vida 40)</button><button type="button" data-fs="details">Abrir contador completo</button><button type="button" data-fs="exit">Sair da tela cheia</button></div>
+      <div class="fs-swap-hint" role="status" hidden>Toque no lugar para onde quer ir <button type="button" data-swap-cancel>Cancelar</button></div><div class="fs-menu" hidden><p class="fs-wake" role="status"></p><div class="fs-count" role="group" aria-label="Número de jogadores"><span>Jogadores</span><button type="button" data-fs="count-minus" aria-label="Menos um jogador">−</button><b data-count-label aria-live="polite"></b><button type="button" data-fs="count-plus" aria-label="Mais um jogador">+</button></div><button type="button" data-fs="head-menu" class="fs-head-item">Cabeceira (lugar largo): <b data-head-label>em cima</b></button><button type="button" data-fs="reset">Nova partida (vida 40)</button><button type="button" data-fs="details">Abrir contador completo</button><button type="button" data-fs="exit">Sair da tela cheia</button></div>
     </nav>`;
 
   function build() {
@@ -312,6 +312,13 @@
     seat.classList.add("sheet-open");
     $(".fs-sheet-close", sheet).focus({ preventScroll: true });
   }
+  function countLabel() {
+    const sel = document.getElementById("player-count"), n = Number(sel?.value || 0), opts = [...(sel?.options || [])].map(o => Number(o.value || o.textContent));
+    const box = overlay && $(".fs-count", overlay); if (!box) return;
+    $("[data-count-label]", box).textContent = String(n);
+    $('[data-fs="count-minus"]', box).disabled = n <= Math.min(...opts);
+    $('[data-fs="count-plus"]', box).disabled = n >= Math.max(...opts);
+  }
   let swapFrom = null;
   function startSwap(i) { swapFrom = i; overlay.classList.add("fs-swapping"); overlay.querySelector(`.fs-seat[data-i="${i}"]`)?.classList.add("fs-swap-from"); const h = $(".fs-swap-hint", overlay); h.hidden = false; }
   function endSwap() { swapFrom = null; overlay?.classList.remove("fs-swapping"); overlay?.querySelectorAll(".fs-swap-from").forEach(x => x.classList.remove("fs-swap-from")); const h = overlay && $(".fs-swap-hint", overlay); if (h) h.hidden = true; }
@@ -457,10 +464,19 @@
     const m = $(".fs-menu", overlay), act = e.target.closest("[data-fs]")?.dataset.fs;
     if (!act) { if (!m.hidden && !e.target.closest(".fs-menu")) m.hidden = true; closeSheets(); return; }
     if (act !== "more") m.hidden = true;
-    if (act === "more") { m.hidden = !m.hidden; $('[data-fs="more"]', overlay).setAttribute("aria-expanded", String(!m.hidden)); status(); }
+    if (act === "more") { countLabel(); m.hidden = !m.hidden; $('[data-fs="more"]', overlay).setAttribute("aria-expanded", String(!m.hidden)); status(); }
     if (act === "undo") document.getElementById("undo-life")?.click();
     if (act === "roll") rollFirst();
     if (act === "clock") toggleClock();
+    // Mudar o número de jogadores sem sair da tela cheia (mesmo seletor do contador; quem já está mantém vida e dano).
+    if (act === "count-minus" || act === "count-plus") {
+      const sel = document.getElementById("player-count"), opts = [...sel.options].map(o => Number(o.value || o.textContent));
+      const next = Number(sel.value) + (act === "count-plus" ? 1 : -1);
+      if (next < Math.min(...opts) || next > Math.max(...opts)) return;
+      sel.value = String(next); sel.dispatchEvent(new Event("change", { bubbles: true }));
+      // a barra (com o menu) é recriada ao mudar o número de lugares: reabre o menu para continuar ajustando
+      requestAnimationFrame(() => { sync(); const mm = $(".fs-menu", overlay); mm.hidden = false; $('[data-fs="more"]', overlay).setAttribute("aria-expanded", "true"); countLabel(); status(); }); return;
+    }
     if (act === "head-menu") { headBottom = !headBottom; localStorage.setItem(HEAD_KEY, headBottom ? "bottom" : "top"); render(); return; }
     if (act === "head") { headBottom = !headBottom; localStorage.setItem(HEAD_KEY, headBottom ? "bottom" : "top"); render(); }
     if (act === "rotate") { rotate = !rotate; localStorage.setItem(ROT_KEY, rotate ? "on" : "off"); render(); }

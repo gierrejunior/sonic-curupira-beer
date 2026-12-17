@@ -2969,3 +2969,9 @@ body[data-ambient="on"] :is(.btn.primary,.tool-door,.guild-room-door):hover{box-
 .fs-swap-hint button{border:0;border-radius:999px;padding:7px 12px;background:#ffffff22;color:#fff;font:inherit;font-weight:600;cursor:pointer}
 .fs-menu .fs-head-item[hidden]{display:none}
 .fs-swapping .fs-bar{visibility:hidden}
+/* Tela cheia: número de jogadores no menu ⋯ */
+.fs-count{display:flex;align-items:center;gap:10px;padding:6px 4px 10px;border-bottom:1px solid #ffffff1a;margin-bottom:4px;color:#fff;font:600 .95rem/1 var(--sans)}
+.fs-count span{flex:1}
+.fs-menu .fs-count button{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;font-size:1.4rem;display:grid;place-items:center}
+.fs-menu .fs-count button:disabled{opacity:.35}
+.fs-count b{min-width:1.6em;text-align:center;font-size:1.3rem}

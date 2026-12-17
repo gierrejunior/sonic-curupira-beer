@@ -108,3 +108,4 @@ Os testes de Scryfall, convites e salas online usam mocks ou servidor local; nad
   - "Trocar de lugar" (no painel do jogador) move o card inteiro para outro lugar e traz o outro para cá, inclusive o dano causado.
 - **Listas:** os botões numerados ao lado das listas (2 3 4 5…) foram retirados a pedido; ficou só a lista.
 - **Rodapé:** uma linha só, sem o brasão repetido.
+- **Jogadores na tela cheia:** o menu ⋯ tem "Jogadores − N +" (2 a 8). Ele usa o mesmo seletor do contador, então quem já estava mantém vida e dano, e o menu continua aberto para ajustar de novo.
