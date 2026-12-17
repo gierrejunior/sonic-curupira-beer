@@ -81,3 +81,9 @@ Os testes de Scryfall, convites e salas online usam mocks ou servidor local; nad
 - "Sortear neste aparelho" (sem internet) fica numa gaveta, que abre sozinha quando há rodada em andamento. Os botões de criar e sortear estão alinhados com o seletor de jogadores.
 - Compartilhar abre uma janela própria (`share-sheet.js`, reutilizável por `window.SCB_SHARE({title,text,url})`): prévia da mensagem, ícones de WhatsApp, Telegram, Facebook, X, e-mail e copiar, e o campo do link com "Copiar link". No celular aparece também "Mais", que abre o menu do sistema.
 - "Sortear neste aparelho" usa o mesmo estilo de gaveta de "Conheça os cinco papéis" e fica sempre fechada por padrão.
+
+## 1.1 — Convites sempre na versão nova e controle da mesa
+
+- **Causa do "Convite inválido" no link da mesa:** o modo offline servia primeiro a cópia salva do site. Quem já tinha aberto o site antes recebia a versão sem mesa online, e o código da mesa parecia um convite quebrado.
+- **Agora:** com internet, página e código (HTML/JS/CSS) vêm sempre da rede, com limite de 4 s; sem rede, usa a cópia salva. As imagens continuam vindo do cache. O worker novo ativa na hora: isso não recarrega a página nem interrompe partidas, e o estado salvo no aparelho é mantido. Isso substitui a regra antiga de esperar o toque em "Atualizar", que deixava links novos abrirem versões antigas.
+- **Controle da mesa:** a mesa criada fica salva no aparelho de quem criou (por 2 dias) e reaparece com "n de m entraram". Para criar outra é preciso tocar em "Criar outra mesa…" e confirmar; o aviso diz quantos já entraram e que todos terão de entrar de novo pelo link novo.

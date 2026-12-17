@@ -2917,3 +2917,7 @@ body[data-ambient="on"] :is(.btn.primary,.tool-door,.guild-room-door):hover{box-
 .share-link input{flex:1;min-width:0;background:none;border:0;color:var(--ink);font:inherit;font-size:.9rem;outline:none}
 .share-link .btn{min-height:38px;padding:0 14px;white-space:nowrap}
 .share-note{margin:-6px 0 0;min-height:1em;color:var(--gold);font-size:.82rem;text-align:center}
+/* Mesa online: controle da mesa aberta */
+.kingdom-room-form[hidden],.kingdom-room-rule[hidden]{display:none!important}
+.kingdom-room-new{margin-top:12px;background:none;border:0;padding:4px 0;color:var(--muted);font:inherit;font-size:.86rem;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.kingdom-room-new:hover,.kingdom-room-new:focus-visible{color:var(--gold)}

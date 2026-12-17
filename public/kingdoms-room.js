@@ -40,14 +40,24 @@
 
   // ——— Criar mesa ———
   const count = $('#room-count'), status = $('#room-status'), share = $('#room-share');
-  $('#room-create')?.addEventListener('click', async (e) => {
-    const btn = e.currentTarget; btn.disabled = true; status.textContent = 'Embaralhando os papéis…';
-    const r = await call('/tables', { players: Number(count.value) });
-    btn.disabled = false;
-    if (!r.ok) { status.textContent = r.d.error || 'Não foi possível criar a mesa.'; return; }
-    const code = r.d.code, url = shareURL(code), name = $('#room-name').value.trim();
-    try { sessionStorage.setItem('scb-room-name', name); } catch {}
-    status.textContent = `Mesa ${code} criada para ${r.d.players} jogadores. Mande o link e entre você também.`;
+  // Controle da mesa: a mesa criada fica salva neste aparelho e continua aparecendo (com quantos já entraram).
+  // Criar outra exige confirmação, para ninguém trocar a mesa do grupo sem querer.
+  const HOST = 'scb-room-host-v1', TTL = 2 * 864e5, form = $('.kingdom-room-form', box), rule = $('.kingdom-room-rule', box);
+  const readHost = () => { try { const h = JSON.parse(localStorage.getItem(HOST) || 'null'); return h && CODE.test(h.code) && Date.now() - h.at < TTL ? h : null; } catch { return null; } };
+  const writeHost = (h) => { try { h ? localStorage.setItem(HOST, JSON.stringify(h)) : localStorage.removeItem(HOST); } catch {} };
+  let current = null;
+  function setForm(open) { form.hidden = !open; rule.hidden = !open; $('#kingdom-room-title').textContent = open ? 'Criar mesa' : 'Sua mesa'; }
+  async function refreshCount() {
+    if (!current) return;
+    const r = await call(`/tables/${current.code}?device=${device()}`);
+    if (!current) return;
+    if (r.status === 404) { status.textContent = `A mesa ${current.code} expirou. Crie uma nova.`; writeHost(null); current = null; share.hidden = true; setForm(true); return; }
+    if (r.ok) { current.joined = r.d.joined; status.textContent = `Mesa ${current.code} aberta · ${r.d.joined} de ${r.d.players} entraram${r.d.joined >= r.d.players ? ' (completa)' : ''}.`; }
+  }
+  function showTable(h, fresh) {
+    current = h;
+    const code = h.code, url = shareURL(code);
+    setForm(false);
     share.hidden = false;
     $('[data-room-code]', share).textContent = code;
     $('input', share).value = url;
@@ -58,8 +68,30 @@
       ? window.SCB_SHARE({ title: 'Kingdoms · mesa ' + code, text: message, url })
       : copy(url);
     $('[data-room-copy]', share).onclick = () => copy(url);
-    share.classList.remove('reveal-pop'); void share.offsetWidth; share.classList.add('reveal-pop');
+    status.textContent = fresh ? `Mesa ${code} criada para ${h.players} jogadores. Mande o link e entre você também.` : `Mesa ${code} aberta.`;
+    if (fresh) { share.classList.remove('reveal-pop'); void share.offsetWidth; share.classList.add('reveal-pop'); }
+    else refreshCount();
+  }
+  $('[data-room-new]', share)?.addEventListener('click', async () => {
+    if (current) {
+      await refreshCount();
+      const who = current ? (current.joined ? `${current.joined} pessoa${current.joined > 1 ? 's já entraram' : ' já entrou'}` : 'ninguém entrou ainda') : '';
+      if (current && !confirm(`Criar outra mesa?\n\nA mesa ${current.code} (${who}) continua valendo, mas o link novo é outra mesa: todos vão precisar entrar de novo pelo novo link.`)) return;
+    }
+    share.hidden = true; current = null; setForm(true); status.textContent = 'Escolha os jogadores e crie a nova mesa.';
+    $('#room-create').focus();
   });
+  $('#room-create')?.addEventListener('click', async (e) => {
+    const btn = e.currentTarget; if (btn.disabled) return; btn.disabled = true; status.textContent = 'Embaralhando os papéis…';
+    const r = await call('/tables', { players: Number(count.value) });
+    btn.disabled = false;
+    if (!r.ok) { status.textContent = r.d.error || 'Não foi possível criar a mesa.'; return; }
+    const name = $('#room-name').value.trim();
+    try { sessionStorage.setItem('scb-room-name', name); } catch {}
+    const h = { code: r.d.code, players: r.d.players, at: Date.now() };
+    writeHost(h); showTable(h, true);
+  });
+  if (api()) { const h = readHost(); if (h) showTable(h, false); }
   async function copy(url) {
     try { await navigator.clipboard.writeText(url); status.textContent = 'Link copiado. Mande no grupo.'; }
     catch { const f = $('input', share); f.hidden = false; f.focus(); f.select(); status.textContent = 'Copie o link selecionado.'; }
