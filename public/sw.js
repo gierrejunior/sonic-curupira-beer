@@ -1,6 +1,6 @@
 "use strict";
 // Generated revision and allowlist. Never cache API requests, credentials, personal media or downloads.
-const REVISION = 'a478f0eca7debf38';
+const REVISION = '4bf0aa15b3a048bf';
 const FILES = [
   "index.html",
   "style.css",
@@ -17,6 +17,7 @@ const FILES = [
   "gallery19.js",
   "app.js",
   "ambient21.js",
+  "fullscreen-table.js",
   "pwa.js",
   "manifest.webmanifest",
   "assets/edicao/arquiteta.webp",

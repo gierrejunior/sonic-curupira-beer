@@ -2420,3 +2420,33 @@ body[data-ambient="on"] .pagehead:not(.pagehead-taverna):has(.ambient-stage.ambi
 #walker-cards .player-card button:is(:hover,:focus-visible)::after{box-shadow:0 0 18px #7fd6c766,0 0 3px #dfaf5b99}
 .viewer-nav button:disabled{opacity:.45;cursor:default}
 @media (prefers-reduced-motion:reduce){#walker-cards .player-card button::after{transition:none}}
+/* 1.0 — Mesa em tela cheia */
+.fs-start{display:flex;width:100%;justify-content:center;align-items:center;gap:10px;min-height:64px;font-size:1.15rem;margin:0 0 14px;flex-wrap:wrap}
+.fs-start span{font-size:1.4rem;line-height:1}.fs-start small{font-weight:500;opacity:.8;font-size:.8rem;flex-basis:100%;text-align:center;margin-top:-6px}
+body.fs-table-open{overflow:hidden}
+.fs-table{position:fixed;inset:0;z-index:2000;background:#050a08;height:100dvh;width:100vw;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+.fs-seats{display:grid;gap:4px;padding:4px;height:100%;box-sizing:border-box;grid-template-columns:1fr 1fr}
+.fs-seats[data-count="1"],.fs-seats[data-count="2"]{grid-template-columns:1fr}
+.fs-seats[data-count="3"] .fs-seat:first-child,.fs-seats[data-count="5"] .fs-seat:first-child{grid-column:1/-1}
+.fs-seat{position:relative;overflow:hidden;border-radius:14px;background:radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--seat-color) 55%,#101814),#07100c 90%);border:2px solid color-mix(in srgb,var(--seat-color) 70%,transparent);min-height:0;min-width:0}
+.fs-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.38;pointer-events:none}
+.fs-inner{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(calc(var(--a,0)*1deg));container-type:size;display:grid;grid-template-rows:auto 1fr auto;justify-items:center;align-items:center}
+.fs-seat[data-angle="90"] .fs-inner{--a:90}.fs-seat[data-angle="180"] .fs-inner{--a:180}.fs-seat[data-angle="270"] .fs-inner{--a:270}
+.fs-name{z-index:1;pointer-events:none;margin-top:4%;padding:2px 12px;border-radius:999px;background:#0008;color:#fff;font:700 clamp(.85rem,7cqmin,1.4rem)/1.3 var(--sans);max-width:90%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fs-life{z-index:1;pointer-events:none;font:800 min(46cqh,40cqw)/1 var(--sans);color:#fff;text-shadow:0 4px 18px #000c;font-variant-numeric:tabular-nums}
+.fs-extra{z-index:1;pointer-events:none;margin-bottom:4%;min-height:1.2em;color:#f3e3bd;font:700 clamp(.8rem,6cqmin,1.2rem)/1.2 var(--sans);text-shadow:0 1px 4px #000}
+.fs-zone{position:absolute;top:0;bottom:0;width:50%;border:0;background:transparent;color:#ffffff55;font:300 min(22cqh,18cqw)/1 var(--sans);display:flex;align-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;padding:0 6%}
+.fs-minus{left:0;justify-content:flex-start}.fs-plus{right:0;justify-content:flex-end}
+.fs-zone:active{background:#ffffff14}.fs-zone:focus-visible{outline:3px solid var(--gold);outline-offset:-6px}
+.fs-delta{position:absolute;top:22%;right:8%;z-index:2;pointer-events:none;font:800 clamp(1.2rem,12cqmin,2.6rem)/1 var(--sans);opacity:0;transition:opacity .15s}
+.fs-delta.show{opacity:1}.fs-delta[data-sign="neg"]{color:#ff8a7a}.fs-delta[data-sign="pos"]{color:#9be7a6}
+.fs-seat[data-out="true"]{filter:grayscale(1) brightness(.55)}
+.fs-hub{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;display:grid;justify-items:center}
+.fs-seats[data-count="5"]~.fs-hub,.fs-seats[data-count="6"]~.fs-hub{top:calc(100%/3)}
+.fs-hub-btn{width:58px;height:58px;border-radius:50%;border:2px solid var(--gold,#d6b06a);background:#0b1510;box-shadow:0 0 0 4px #050a08,0 4px 16px #000c;padding:5px;cursor:pointer}
+.fs-hub-btn img{width:100%;height:100%;object-fit:contain}
+.fs-menu{position:absolute;top:66px;display:grid;gap:6px;min-width:250px;padding:12px;border-radius:14px;background:#0f1a15f2;border:1px solid var(--gold,#d6b06a);box-shadow:0 10px 30px #000c}
+.fs-menu button{min-height:48px;border-radius:10px;border:1px solid #ffffff22;background:#1b2a22;color:#fff;font:600 1rem var(--sans);cursor:pointer}
+.fs-wake{margin:0 0 4px;text-align:center;font:600 .85rem/1.3 var(--sans);color:#f3c98b}.fs-wake[data-ok="true"]{color:#9be7a6}
+@media (prefers-reduced-motion:reduce){.fs-delta{transition:none}}
+.fs-seats[data-count="3"]~.fs-hub,.fs-seats[data-count="5"]~.fs-hub{left:38px}
