@@ -2888,18 +2888,32 @@ body[data-ambient="on"] :is(.btn.primary,.tool-door,.guild-room-door):hover{box-
 .fs-dmg-layer .fs-dmg-add b{font-size:clamp(1.8rem,9cqmin,4rem)}
 .fs-dmg-layer .fs-dmg-sub,.fs-dmg-layer .fs-dmg-split{width:40px;height:40px;font-size:1.15rem}
 .fs-dmg-layer .fs-dmg-done{min-height:46px;padding:0 22px;font-size:1rem}
-/* Kingdoms: sorteio local numa gaveta; botões alinhados com o seletor */
-.kingdom-local-drawer{margin:16px 0;border:1px solid var(--border);border-radius:16px;padding:0 16px;background:#ffffff05}
-.kingdom-local-drawer>summary{cursor:pointer;display:grid;gap:2px;padding:14px 0;list-style:none}
-.kingdom-local-drawer>summary::-webkit-details-marker{display:none}
-.kingdom-local-drawer>summary span{font-weight:800;font-size:1.05rem;color:var(--ink)}
-.kingdom-local-drawer>summary span::before{content:"▸ ";color:var(--gold);display:inline-block;transition:transform .2s}
-.kingdom-local-drawer[open]>summary span::before{transform:rotate(90deg)}
-.kingdom-local-drawer>summary small{color:var(--muted);font-size:.82rem}
-.kingdom-local-drawer[open]{padding-bottom:16px}
+/* Kingdoms: sorteio local numa gaveta igual à "Conheça os cinco papéis" (fechada por padrão) */
+.kingdom-local-drawer summary small{font-weight:500;color:var(--muted);margin-left:6px}
+.kingdom-local-drawer>:not(summary){margin-left:5px;margin-right:5px}
 #taverna :is(.kingdom-setup,.kingdom-room-form)>.btn{align-self:flex-end!important;margin:0!important;min-height:50px}
 #taverna :is(.kingdom-setup,.kingdom-room-form) .segmented{min-height:50px;align-items:center}
 .share-icon{display:inline-flex;align-items:center;gap:8px}
 .share-icon svg{flex:none}
 @media(max-width:480px){.share-icon span{display:none}.share-icon{width:50px;padding:0;justify-content:center}}
 .share-icon{width:50px;height:50px;min-height:50px;padding:0!important;justify-content:center;border-radius:12px}
+/* Janela Compartilhar (share-sheet.js) */
+.share-sheet{border:1px solid var(--border);border-radius:20px;padding:0;background:#1d1d1f;color:var(--ink);width:min(460px,calc(100vw - 24px));box-shadow:0 30px 80px #000a}
+.share-sheet::backdrop{background:#0009;backdrop-filter:blur(4px)}
+.share-sheet-box{padding:22px;display:grid;gap:16px}
+.share-sheet header{display:flex;align-items:center;justify-content:space-between}
+.share-sheet h2{margin:0;font-family:var(--display,serif);color:var(--gold);font-size:1.35rem;font-variant:small-caps;letter-spacing:.02em}
+.share-close{width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:transparent;color:var(--ink);cursor:pointer;font-size:.95rem}
+.share-preview{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:#ffffff06}
+.share-preview strong{display:block;margin-bottom:4px}
+.share-preview p{margin:0;color:var(--muted);font-size:.86rem;line-height:1.4}
+.share-nets{display:grid;grid-template-columns:repeat(auto-fit,minmax(62px,1fr));gap:8px;justify-items:center}
+.share-net{display:grid;justify-items:center;gap:6px;font-size:.78rem;color:var(--muted);text-decoration:none;background:none;border:0;cursor:pointer;padding:0;font:inherit;font-size:.78rem}
+.share-net span{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;color:#fff;background:#3a3a3d;transition:transform .15s}
+.share-net:hover span,.share-net:focus-visible span{transform:scale(1.08)}
+.share-wa span{background:#25d366}.share-tg span{background:#2aabee}.share-fb span{background:#1877f2}.share-x span{background:#000;border:1px solid #333}
+.share-mail span,.share-copy span,.share-more span{background:#3a3a3d}
+.share-link{display:flex;gap:8px;align-items:center;border:1px solid var(--border);border-radius:12px;padding:6px 6px 6px 12px;background:#ffffff06}
+.share-link input{flex:1;min-width:0;background:none;border:0;color:var(--ink);font:inherit;font-size:.9rem;outline:none}
+.share-link .btn{min-height:38px;padding:0 14px;white-space:nowrap}
+.share-note{margin:-6px 0 0;min-height:1em;color:var(--gold);font-size:.82rem;text-align:center}

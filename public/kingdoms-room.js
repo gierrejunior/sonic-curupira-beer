@@ -52,12 +52,11 @@
     $('[data-room-code]', share).textContent = code;
     $('input', share).value = url;
     $('[data-room-join]', share).href = '#kingdoms/' + code;
-    // Um botão só: no celular abre o menu do sistema (WhatsApp, Telegram…) com mensagem + link; a prévia usa a imagem da guilda.
+    // Ícone de compartilhar abre a janela com as redes (share-sheet.js); a prévia do link usa a imagem da guilda.
     const message = `⚔️ Kingdoms na Sonic Curupira! Entra na mesa ${code}, toca em Entrar e vê seu papel secreto:`;
-    $('[data-room-share]', share).onclick = async () => {
-      if (navigator.share) { try { await navigator.share({ title: 'Kingdoms · mesa ' + code, text: message, url }); return; } catch (err) { if (err.name === 'AbortError') return; } }
-      window.open('https://wa.me/?text=' + encodeURIComponent(message + ' ' + url), '_blank', 'noopener');
-    };
+    $('[data-room-share]', share).onclick = () => window.SCB_SHARE
+      ? window.SCB_SHARE({ title: 'Kingdoms · mesa ' + code, text: message, url })
+      : copy(url);
     $('[data-room-copy]', share).onclick = () => copy(url);
     share.classList.remove('reveal-pop'); void share.offsetWidth; share.classList.add('reveal-pop');
   });

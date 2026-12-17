@@ -79,3 +79,5 @@ Os testes de Scryfall, convites e salas online usam mocks ou servidor local; nad
 - O Worker está publicado em `https://scb-kingdoms.scb-kingdoms-worker.workers.dev` (conta Cloudflare do projeto) e ligado em `public/online-config.js`. Teste real em 17/12/2026: 7 aparelhos receberam 7 papéis diferentes, o mesmo aparelho manteve o papel ao reabrir e o 8º recebeu "mesa completa".
 - O compartilhamento virou um ícone único: no celular abre o menu do sistema com mensagem e link. A prévia do link usa `assets/edicao/compartilhar.jpg` (1200×630, `og:image`).
 - "Sortear neste aparelho" (sem internet) fica numa gaveta, que abre sozinha quando há rodada em andamento. Os botões de criar e sortear estão alinhados com o seletor de jogadores.
+- Compartilhar abre uma janela própria (`share-sheet.js`, reutilizável por `window.SCB_SHARE({title,text,url})`): prévia da mensagem, ícones de WhatsApp, Telegram, Facebook, X, e-mail e copiar, e o campo do link com "Copiar link". No celular aparece também "Mais", que abre o menu do sistema.
+- "Sortear neste aparelho" usa o mesmo estilo de gaveta de "Conheça os cinco papéis" e fica sempre fechada por padrão.
