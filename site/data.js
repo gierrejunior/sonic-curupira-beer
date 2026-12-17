@@ -1,127 +1,5 @@
 // Conteúdo editorial do Sonic Curupira Beer.
 window.GUILDA = {
-  "membros": [
-    {
-      "nome": "Guardião da Mesa",
-      "foto": "assets/edicao/guardiao.webp",
-      "cores": [
-        "#b88c42",
-        "#e3cf9f"
-      ],
-      "mana": [
-        "2",
-        "G",
-        "W"
-      ],
-      "tipo": "Humano Druida",
-      "habilidade": "Toda vez que outra criatura entrar sob seu controle, você ganha 1 ponto de vida. Esta habilidade é desencadeada apenas uma vez a cada turno.",
-      "frase": "Toda boa aventura começa com uma mesa.",
-      "poder": "3/4",
-      "id": "membro-1",
-      "numero": 1,
-      "raridade": "Rara"
-    },
-    {
-      "nome": "Arquiteta do Caos",
-      "foto": "assets/edicao/arquiteta.webp",
-      "cores": [
-        "#617f9b",
-        "#a35e4d"
-      ],
-      "mana": [
-        "1",
-        "U",
-        "R"
-      ],
-      "tipo": "Humano Mago",
-      "habilidade": "Toda vez que você conjurar sua segunda mágica a cada turno, compre um card e depois descarte um card.",
-      "frase": "Ou será que não?",
-      "poder": "2/3",
-      "id": "membro-2",
-      "numero": 2,
-      "raridade": "Rara"
-    },
-    {
-      "nome": "Mestre dos Dados",
-      "foto": "assets/edicao/mestre.webp",
-      "cores": [
-        "#9d773c",
-        "#7e9470"
-      ],
-      "mana": [
-        "2",
-        "G",
-        "U"
-      ],
-      "tipo": "Sapo Xamã",
-      "habilidade": "Quando Mestre dos Dados entrar, role um d20.\n1–9 | Crie uma ficha de Tesouro.\n10–20 | Compre dois cards.",
-      "frase": "Confia na rolagem.",
-      "poder": "3/3",
-      "id": "membro-3",
-      "numero": 3,
-      "raridade": "Rara"
-    },
-    {
-      "nome": "Estrategista Oculto",
-      "foto": "assets/edicao/estrategista.webp",
-      "cores": [
-        "#7b7d86",
-        "#547f9a"
-      ],
-      "mana": [
-        "1",
-        "U",
-        "B"
-      ],
-      "tipo": "Humano Conselheiro",
-      "habilidade": "No início da sua etapa final, se você não tiver atacado neste turno, investigue.\nSacrifique uma Pista: cada oponente perde 1 ponto de vida.",
-      "frase": "Não sou a ameaça da mesa.",
-      "poder": "2/4",
-      "id": "membro-4",
-      "numero": 4,
-      "raridade": "Rara"
-    },
-    {
-      "nome": "Campeã do Improviso",
-      "foto": "assets/edicao/campea.webp",
-      "cores": [
-        "#b75b39",
-        "#c9ad64"
-      ],
-      "mana": [
-        "2",
-        "R",
-        "W"
-      ],
-      "tipo": "Humano Guerreiro",
-      "habilidade": "Ímpeto.\nToda vez que Campeã do Improviso atacar, até uma outra criatura alvo que você controla recebe +1/+0 e ganha iniciativa até o final do turno.",
-      "frase": "O plano é não ter plano.",
-      "poder": "4/3",
-      "id": "membro-5",
-      "numero": 5,
-      "raridade": "Rara"
-    },
-    {
-      "nome": "Cronista da Guilda",
-      "foto": "assets/edicao/cronista.webp",
-      "cores": [
-        "#8f733b",
-        "#5c8b64"
-      ],
-      "mana": [
-        "3",
-        "G",
-        "W"
-      ],
-      "tipo": "Humano Bardo",
-      "habilidade": "No início da sua etapa final, se você controlar três ou mais criaturas, crie uma ficha de Comida e compre um card.",
-      "frase": "Essa vai para o arquivo.",
-      "poder": "3/5",
-      "id": "membro-6",
-      "numero": 6,
-      "raridade": "Rara"
-    }
-  ],
   "galeria": [
     {
       "id": "reliquia-taverna",
@@ -169,36 +47,6 @@ window.GUILDA = {
       "cat": "Ilustrações",
       "foto": "assets/edicao/cronicas.webp",
       "alt": "Ilustração de uma mesa com miniaturas de papel, mapa e lanternas"
-    },
-    {
-      "id": "reliquia-grimorio",
-      "titulo": "Grimório da resenha",
-      "cat": "Ilustrações",
-      "foto": "assets/edicao/grimorio.webp",
-      "alt": "Ilustração de cartas douradas flutuando sobre um livro"
-    }
-  ],
-  "memes": [
-    {
-      "titulo": "Ou será que não?",
-      "foto": "assets/edicao/arquiteta.webp",
-      "alt": "Ilustração ficcional para Ou será que não?",
-      "id": "meme-1",
-      "contain": false
-    },
-    {
-      "titulo": "Eu não estou suportando mais",
-      "foto": "assets/edicao/estrategista.webp",
-      "alt": "Ilustração ficcional para Eu não estou suportando mais",
-      "id": "meme-2",
-      "contain": false
-    },
-    {
-      "titulo": "Veja como massacraram meu garoto",
-      "foto": "assets/edicao/campea.webp",
-      "alt": "Ilustração ficcional para Veja como massacraram meu garoto",
-      "id": "meme-3",
-      "contain": false
     }
   ],
   "jogos": [
@@ -217,27 +65,27 @@ window.GUILDA = {
     },
     {
       "nome": "Magic: The Gathering",
-      "desc": "No Commander, cada deck gira em torno de um comandante. A galera jogava nas mesas físicas e no Tabletop Simulator. A captura mostra quatro zonas de jogo e seus contadores de vida.",
+      "desc": "No Commander, cada deck gira em torno de um comandante. O registro mostra uma partida presencial da guilda, com os decks montados e a vida marcada no tablet.",
       "tipo": "CARTAS",
       "icone": "♣",
       "grupo": "Cartas",
       "id": "magic-the-gathering",
-      "capa": "assets/edicao/commander-tts.webp",
-      "alt": "Campo de batalha de Commander no Tabletop Simulator",
-      "credito": "Captura da guilda",
+      "capa": "assets/edicao/magic-partida-da-guilda.webp",
+      "alt": "Partida presencial da guilda, com cartas, decks e contador de vida sobre a mesa",
+      "credito": "Foto da partida da guilda · 2025",
       "fonte": null
     },
     {
       "nome": "Tabletop Simulator",
-      "desc": "Uma mesa virtual onde dá para mover cartas, jogar dados e colocar peças no próprio tabuleiro. Foi um dos jeitos de a galera jogar Magic a distância.",
+      "desc": "A mesa virtual que a galera usava para jogar Magic a distância. Dá para mover cartas, rolar dados e deixar cada jogador com seu próprio campo de batalha.",
       "tipo": "MESA VIRTUAL",
       "icone": "▦",
       "grupo": "Plataforma",
       "id": "tabletop-simulator",
-      "capa": "assets/edicao/simulator-partida.webp",
-      "alt": "Mesa virtual com dominós e dados",
-      "credito": "Berserk Games",
-      "fonte": "https://store.steampowered.com/app/286160/Tabletop_Simulator/"
+      "capa": "assets/edicao/commander-tts.webp",
+      "alt": "Mesa virtual de Magic no Tabletop Simulator, com quatro zonas de jogo",
+      "credito": "Captura da guilda · Tabletop Simulator",
+      "fonte": null
     },
     {
       "nome": "Fight of Characters",
@@ -411,118 +259,7 @@ window.GUILDA = {
   "personagens": [],
   "decks": [],
   "frases": [],
-  "magicas": [
-    {
-      "nome": "Ou será que não?",
-      "foto": "assets/edicao/arquiteta.webp",
-      "cores": [
-        "#6f9ea9",
-        "#899c63"
-      ],
-      "mana": [
-        "1",
-        "U"
-      ],
-      "tipo": "Mágica Instantânea",
-      "habilidade": "Anule a mágica alvo, a menos que seu controlador pague {2}. Se ele pagar, compre um card.",
-      "frase": "O plano estava perfeito. Ou será que não?",
-      "poder": "",
-      "numero": 7,
-      "raridade": "Incomum",
-      "id": "scb-ou-sera"
-    },
-    {
-      "nome": "Não estou suportando mais",
-      "foto": "assets/edicao/estrategista.webp",
-      "cores": [
-        "#9d8a85",
-        "#b6a58d"
-      ],
-      "mana": [
-        "2",
-        "B"
-      ],
-      "tipo": "Feitiço",
-      "habilidade": "Cada jogador sacrifica uma criatura. Você ganha 2 pontos de vida.",
-      "frase": "O estado oficial depois de uma partida longa.",
-      "poder": "",
-      "numero": 8,
-      "raridade": "Incomum",
-      "id": "scb-nao-suporto"
-    },
-    {
-      "nome": "Massacraram meu garoto",
-      "foto": "assets/edicao/campea.webp",
-      "cores": [
-        "#aa5949",
-        "#b8a063"
-      ],
-      "mana": [
-        "1",
-        "R",
-        "W"
-      ],
-      "tipo": "Mágica Instantânea",
-      "habilidade": "Quando a próxima criatura que não seja ficha que você controla morrer neste turno, crie duas fichas de criatura Soldado brancas 1/1.",
-      "frase": "Uma resposta à altura da situação.",
-      "poder": "",
-      "numero": 9,
-      "raridade": "Incomum",
-      "id": "scb-meu-garoto"
-    },
-    {
-      "id": "scb-taverna",
-      "nome": "Taverna do Curupira",
-      "tipo": "Terreno",
-      "mana": [],
-      "habilidade": "Taverna do Curupira entra virada.\n{T}: Adicione {R} ou {G}.",
-      "frase": "Sempre cabe mais um na mesa.",
-      "foto": "assets/edicao/taverna.webp",
-      "cores": [
-        "#814b32",
-        "#667143"
-      ],
-      "poder": "",
-      "numero": 10,
-      "raridade": "Comum"
-    },
-    {
-      "id": "scb-cerveja",
-      "nome": "A Última Cerveja",
-      "tipo": "Artefato — Comida",
-      "mana": [
-        "1"
-      ],
-      "habilidade": "{2}, {T}, sacrifique A Última Cerveja: você ganha 3 pontos de vida.\n{1}, {T}, sacrifique A Última Cerveja: compre um card e depois descarte um card.",
-      "frase": "Quem pegou foi o Curupira.",
-      "foto": "assets/edicao/mesa.webp",
-      "cores": [
-        "#916947",
-        "#aa8651"
-      ],
-      "poder": "",
-      "numero": 11,
-      "raridade": "Comum"
-    },
-    {
-      "id": "scb-critico",
-      "nome": "Crítico Natural",
-      "tipo": "Mágica Instantânea",
-      "mana": [
-        "1",
-        "G"
-      ],
-      "habilidade": "A criatura alvo recebe +2/+2 até o final do turno. Role um d20.\n1–9 | Nada acontece.\n10–20 | Ela ganha atropelar até o final do turno.",
-      "frase": "Mesmo quando o dado cai no chão.",
-      "foto": "assets/edicao/mestre.webp",
-      "cores": [
-        "#63884a",
-        "#9f9856"
-      ],
-      "poder": "",
-      "numero": 12,
-      "raridade": "Comum"
-    },
+  "planeswalkers": [
     {
       "id": "scb-bruno",
       "nome": "Bruno, Professor das Jogadas Safadas",
@@ -532,17 +269,16 @@ window.GUILDA = {
         "W",
         "U"
       ],
-      "cores": [
-        "#b59e68",
-        "#5488a6"
-      ],
       "foto": "assets/edicao/cronista.webp",
-      "habilidade": "+1 — Até uma criatura alvo que você controla ganha vigilância até o final do turno. Investigue.\n−2 — Exile até uma criatura alvo que você controla. Devolva-a ao campo de batalha no início da próxima etapa final.\n−7 — Você recebe um emblema com “A primeira mágica que cada oponente conjurar a cada turno custa {1} a mais para ser conjurada”.",
-      "frase": "",
-      "poder": "",
+      "habilidade": "+1 — Até seu próximo turno, a primeira mágica que cada oponente conjurar a cada turno custa {1} a mais para ser conjurada.\n−2 — Exile até uma criatura alvo que você controla. Devolva aquele card ao campo de batalha sob o controle de seu dono no início da próxima etapa final.\n−7 — Você recebe um emblema com “Mágicas que seus oponentes conjuram custam {1} a mais para serem conjuradas”.",
       "lealdade": 4,
       "numero": 13,
-      "raridade": "Mítica"
+      "raridade": "Mítica",
+      "png": "assets/edicao/cartas/SCB-013.png",
+      "previa": "assets/edicao/cartas/SCB-013.webp",
+      "ampliada": "assets/edicao/cartas/SCB-013-hd.webp",
+      "moldura": "Planeswalker Borderless (Card Conjurer)",
+      "credito": "Arte gerada por IA · Acervo SCB"
     },
     {
       "id": "scb-glink",
@@ -553,18 +289,18 @@ window.GUILDA = {
         "U",
         "R"
       ],
-      "cores": [
-        "#43698c",
-        "#a85938"
-      ],
-      "foto": "assets/edicao/glink-avatar.webp",
-      "habilidade": "+1 — Investigue. Depois, descarte um card.\n−2 — Crie uma ficha de criatura artefato Constructo incolor 2/2 chamada Avatar do Código.\n−7 — Você recebe um emblema com “Toda vez que você sacrificar um artefato, compre um card”.",
-      "frase": "",
-      "poder": "",
+      "foto": "assets/edicao/link-dev.webp",
+      "habilidade": "+1 — Compre um card, depois descarte um card.\n−2 — Crie Link Dev, uma ficha de criatura artefato Constructo lendária incolor 2/2.\n−7 — Você recebe um emblema com “Toda vez que você conjurar sua primeira mágica instantânea ou feitiço a cada turno, copie-a. Você pode escolher novos alvos para a cópia”.",
       "lealdade": 4,
       "numero": 14,
       "raridade": "Mítica",
-      "arteOriginal": "assets/edicao/glink.webp"
+      "arteOriginal": "assets/edicao/glink.webp",
+      "png": "assets/edicao/cartas/SCB-014.png",
+      "previa": "assets/edicao/cartas/SCB-014.webp",
+      "stand": "Link Dev",
+      "ampliada": "assets/edicao/cartas/SCB-014-hd.webp",
+      "moldura": "Planeswalker Borderless (Card Conjurer)",
+      "credito": "Arte gerada por IA · Acervo SCB"
     },
     {
       "id": "scb-gabs",
@@ -575,17 +311,16 @@ window.GUILDA = {
         "R",
         "G"
       ],
-      "cores": [
-        "#a9623b",
-        "#597b51"
-      ],
       "foto": "assets/edicao/mestre.webp",
-      "habilidade": "+1 — Role um d20. 1–9: crie uma ficha de Mapa. 10–20: crie uma ficha de Tesouro.\n−2 — Exile o card do topo do seu grimório. Você pode jogá-lo até o final do seu próximo turno.\n−7 — Você recebe um emblema com “Toda vez que você sacrificar um artefato, a criatura alvo que você controla recebe +2/+2 e ganha atropelar até o final do turno”.",
-      "frase": "",
-      "poder": "",
+      "habilidade": "+1 — Role um d20. 1–9 | Crie uma ficha de Mapa. 10–20 | Crie uma ficha de Tesouro.\n−2 — Exile os dois cards do topo do seu grimório. Escolha um deles. Até o final do seu próximo turno, você pode jogar aquele card.\n−7 — Você recebe um emblema com “No início do combate no seu turno, role um d20. Criaturas que você controla recebem +2/+0 até o final do turno. Se o resultado for 10 ou mais, elas também ganham atropelar até o final do turno”.",
       "lealdade": 4,
       "numero": 15,
-      "raridade": "Mítica"
+      "raridade": "Mítica",
+      "png": "assets/edicao/cartas/SCB-015.png",
+      "previa": "assets/edicao/cartas/SCB-015.webp",
+      "ampliada": "assets/edicao/cartas/SCB-015-hd.webp",
+      "moldura": "Planeswalker Borderless (Card Conjurer)",
+      "credito": "Arte gerada por IA · Acervo SCB"
     },
     {
       "id": "scb-robin",
@@ -596,17 +331,16 @@ window.GUILDA = {
         "U",
         "U"
       ],
-      "cores": [
-        "#3e8394",
-        "#315780"
-      ],
       "foto": "assets/edicao/robin-tritao.webp",
-      "habilidade": "+1 — Olhe os dois cards do topo do seu grimório. Coloque qualquer quantidade deles no fundo e o restante no topo, em qualquer ordem.\n−2 — Vire até duas criaturas alvo. Cada uma recebe um marcador de atordoamento.\n−7 — Crie duas fichas de criatura Tritão azuis 3/3 com resistência à magia que não podem ser bloqueadas.",
-      "frase": "",
-      "poder": "",
+      "habilidade": "+1 — Vidência 2.\n−2 — Vire até duas criaturas alvo. Coloque um marcador de atordoamento em cada uma delas.\n−7 — Crie duas fichas de criatura Tritão azuis 3/3 com resistência a magia e “Esta criatura não pode ser bloqueada”.",
       "lealdade": 4,
       "numero": 16,
-      "raridade": "Mítica"
+      "raridade": "Mítica",
+      "png": "assets/edicao/cartas/SCB-016.png",
+      "previa": "assets/edicao/cartas/SCB-016.webp",
+      "ampliada": "assets/edicao/cartas/SCB-016-hd.webp",
+      "moldura": "Planeswalker Borderless (Card Conjurer)",
+      "credito": "Arte gerada por IA · Acervo SCB"
     },
     {
       "id": "scb-sey",
@@ -617,17 +351,16 @@ window.GUILDA = {
         "G",
         "W"
       ],
-      "cores": [
-        "#698147",
-        "#c9bd86"
-      ],
       "foto": "assets/edicao/guardiao.webp",
-      "habilidade": "+1 — Você ganha 2 pontos de vida. Desvire até uma criatura alvo que você controla.\n−2 — Coloque um marcador +1/+1 em cada uma de até duas criaturas alvo que você controla.\n−7 — Você recebe um emblema com “No início da sua etapa final, se você ganhou vida neste turno, compre um card”.",
-      "frase": "",
-      "poder": "",
+      "habilidade": "+1 — Você ganha 2 pontos de vida. Desvire até uma criatura alvo que você controla.\n−2 — Coloque um marcador +1/+1 em cada uma de até duas criaturas alvo que você controla. Elas ganham resistência a magia até o final do turno.\n−7 — Você recebe um emblema com “No início da sua etapa final, se você ganhou vida neste turno, coloque um marcador +1/+1 em cada criatura que você controla”.",
       "lealdade": 4,
       "numero": 17,
-      "raridade": "Mítica"
+      "raridade": "Mítica",
+      "png": "assets/edicao/cartas/SCB-017.png",
+      "previa": "assets/edicao/cartas/SCB-017.webp",
+      "ampliada": "assets/edicao/cartas/SCB-017-hd.webp",
+      "moldura": "Planeswalker Borderless (Card Conjurer)",
+      "credito": "Arte gerada por IA · Acervo SCB"
     },
     {
       "id": "scb-leo",
@@ -638,17 +371,16 @@ window.GUILDA = {
         "G",
         "U"
       ],
-      "cores": [
-        "#56864d",
-        "#467caa"
-      ],
       "foto": "assets/edicao/guardiao.webp",
       "habilidade": "+1 — Coloque um marcador +1/+1 em até uma criatura alvo que você controla.\n−2 — Compre um card para cada criatura que você controla com um marcador +1/+1, até dois cards.\n−7 — Você recebe um emblema com “No início da sua etapa final, prolifere”.",
-      "frase": "",
-      "poder": "",
       "lealdade": 4,
       "numero": 18,
-      "raridade": "Mítica"
+      "raridade": "Mítica",
+      "png": "assets/edicao/cartas/SCB-018.png",
+      "previa": "assets/edicao/cartas/SCB-018.webp",
+      "ampliada": "assets/edicao/cartas/SCB-018-hd.webp",
+      "moldura": "Planeswalker Borderless (Card Conjurer)",
+      "credito": "Arte gerada por IA · Acervo SCB"
     },
     {
       "id": "scb-bombom",
@@ -659,17 +391,16 @@ window.GUILDA = {
         "G",
         "W"
       ],
-      "cores": [
-        "#688257",
-        "#c8ae75"
-      ],
       "foto": "assets/edicao/cronicas.webp",
-      "habilidade": "+1 — Revele o card do topo do seu grimório. Se for um terreno, coloque-o na sua mão. Caso contrário, coloque-o no fundo.\n−2 — Crie uma ficha de criatura Humano Batedor verde 2/2.\n−7 — Você recebe um emblema com “Toda vez que um terreno entrar sob seu controle, crie uma ficha de criatura Humano Batedor verde 2/2”.",
-      "frase": "",
-      "poder": "",
+      "habilidade": "+1 — Revele o card do topo do seu grimório. Se for um card de terreno, coloque-o na sua mão. Caso contrário, coloque-o no fundo do seu grimório.\n−2 — Crie uma ficha de criatura Humano Batedor verde 2/2.\n−7 — Você recebe um emblema com “Toda vez que um terreno entrar sob seu controle, crie uma ficha de criatura Humano Batedor verde 2/2”.",
       "lealdade": 4,
       "numero": 19,
-      "raridade": "Mítica"
+      "raridade": "Mítica",
+      "png": "assets/edicao/cartas/SCB-019.png",
+      "previa": "assets/edicao/cartas/SCB-019.webp",
+      "ampliada": "assets/edicao/cartas/SCB-019-hd.webp",
+      "moldura": "Planeswalker Borderless (Card Conjurer)",
+      "credito": "Arte gerada por IA · Acervo SCB"
     },
     {
       "id": "scb-renam",
@@ -680,17 +411,16 @@ window.GUILDA = {
         "R",
         "W"
       ],
-      "cores": [
-        "#ac5434",
-        "#cfac79"
-      ],
       "foto": "assets/edicao/ferramentas.webp",
-      "habilidade": "+1 — A criatura alvo que você controla ganha iniciativa e ímpeto até o final do turno.\n−2 — Crie duas fichas de criatura Soldado brancas 1/1.\n−5 — Criaturas que você controla recebem +2/+0 e ganham iniciativa até o final do turno.",
-      "frase": "",
-      "poder": "",
+      "habilidade": "+1 — Até uma criatura alvo que você controla ganha iniciativa e ímpeto até o final do turno.\n−2 — Crie duas fichas de criatura Soldado brancas 1/1.\n−5 — Até o final do turno, criaturas que você controla recebem +2/+0 e ganham iniciativa.",
       "lealdade": 3,
       "numero": 20,
-      "raridade": "Mítica"
+      "raridade": "Mítica",
+      "png": "assets/edicao/cartas/SCB-020.png",
+      "previa": "assets/edicao/cartas/SCB-020.webp",
+      "ampliada": "assets/edicao/cartas/SCB-020-hd.webp",
+      "moldura": "Planeswalker Borderless (Card Conjurer)",
+      "credito": "Arte gerada por IA · Acervo SCB"
     },
     {
       "id": "scb-moyses",
@@ -701,18 +431,16 @@ window.GUILDA = {
         "W",
         "U"
       ],
-      "cores": [
-        "#c6a668",
-        "#527aa0"
-      ],
-      "foto": "assets/edicao/grimorio.webp",
-      "habilidade": "+1 — Investigue. Se você tiver conjurado uma mágica neste turno, você ganha 1 ponto de vida.\n−2 — Exile até uma criatura alvo que você controla, depois devolva-a ao campo de batalha sob o controle de seu dono.\n−7 — Você recebe um emblema com “Quando uma criatura entrar sob seu controle, compre um card. Esta habilidade é desencadeada apenas uma vez a cada turno”.",
-      "frase": "",
-      "poder": "",
+      "foto": "assets/edicao/cronicas.webp",
+      "habilidade": "+1 — Crie uma ficha de Mapa.\n−2 — Exile até um artefato ou criatura alvo que você controla. Devolva aquele card ao campo de batalha sob o controle de seu dono no início da próxima etapa final.\n−7 — Você recebe um emblema com “Toda vez que uma criatura ou um artefato entrar sob seu controle, compre um card. Esta habilidade é desencadeada apenas uma vez a cada turno”.",
       "lealdade": 4,
       "numero": 21,
-      "raridade": "Mítica"
+      "raridade": "Mítica",
+      "png": "assets/edicao/cartas/SCB-021.png",
+      "previa": "assets/edicao/cartas/SCB-021.webp",
+      "ampliada": "assets/edicao/cartas/SCB-021-hd.webp",
+      "moldura": "Planeswalker Borderless (Card Conjurer)",
+      "credito": "Arte gerada por IA · Acervo SCB"
     }
-  ],
-  "artesExportacao": {}
+  ]
 };

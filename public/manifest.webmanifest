@@ -1,0 +1,52 @@
+{
+  "id": "./",
+  "name": "Sonic Curupira Beer",
+  "short_name": "SCB Taverna",
+  "description": "Commander, Kingdoms, dados e sorteios da guilda.",
+  "lang": "pt-BR",
+  "start_url": "./#taverna",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#141b15",
+  "theme_color": "#17291e",
+  "icons": [
+    {
+      "src": "assets/pwa/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/pwa/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/pwa/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Contador de vida",
+      "short_name": "Commander",
+      "url": "./#taverna/commander"
+    },
+    {
+      "name": "Kingdoms",
+      "url": "./#taverna/kingdoms"
+    },
+    {
+      "name": "Dados de RPG",
+      "url": "./#taverna/dados"
+    },
+    {
+      "name": "Central de sorteios",
+      "short_name": "Sorteios",
+      "url": "./#taverna/sorteios"
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "_sobre": "Fonte única das nove cartas Planeswalker SCB 1.0 (fan-made, não oficiais). tools/render_planeswalkers.py gera PNG, WebP e JSON do Card Conjurer e atualiza data.js a partir deste arquivo. Custos e símbolos usam notação {W}{U}{B}{R}{G}. Equilíbrio pensado para partidas casuais; não houve playtest.",
+  "ano": "2026",
+  "artista": "Arte gerada por IA · Acervo SCB",
+  "nota": "FAN CARD · NÃO OFICIAL",
+  "cartas": [
+    {
+      "numero": 13, "id": "scb-bruno", "membro": "bruno",
+      "nome": "Bruno, Professor das Jogadas Safadas", "subtipo": "Bruno",
+      "custo": "{2}{W}{U}", "lealdade": 4,
+      "habilidades": [
+        ["+1", "Até seu próximo turno, a primeira mágica que cada oponente conjurar a cada turno custa {1} a mais para ser conjurada."],
+        ["-2", "Exile até uma criatura alvo que você controla. Devolva aquele card ao campo de batalha sob o controle de seu dono no início da próxima etapa final."],
+        ["-7", "Você recebe um emblema com “Mágicas que seus oponentes conjuram custam {1} a mais para serem conjuradas”."]
+      ]
+    },
+    {
+      "numero": 14, "id": "scb-glink", "membro": "glink", "stand": "Link Dev",
+      "nome": "GLink, Desenvolvedor da Guilda", "subtipo": "GLink",
+      "custo": "{2}{U}{R}", "lealdade": 4,
+      "habilidades": [
+        ["+1", "Compre um card, depois descarte um card."],
+        ["-2", "Crie Link Dev, uma ficha de criatura artefato Constructo lendária incolor 2/2."],
+        ["-7", "Você recebe um emblema com “Toda vez que você conjurar sua primeira mágica instantânea ou feitiço a cada turno, copie-a. Você pode escolher novos alvos para a cópia”."]
+      ]
+    },
+    {
+      "numero": 15, "id": "scb-gabs", "membro": "gabs",
+      "nome": "Gabs, dos Rolês Aleatórios", "subtipo": "Gabs",
+      "custo": "{2}{R}{G}", "lealdade": 4,
+      "habilidades": [
+        ["+1", "Role um d20.\n1–9 | Crie uma ficha de Mapa.\n10–20 | Crie uma ficha de Tesouro."],
+        ["-2", "Exile os dois cards do topo do seu grimório. Escolha um deles. Até o final do seu próximo turno, você pode jogar aquele card."],
+        ["-7", "Você recebe um emblema com “No início do combate no seu turno, role um d20. Criaturas que você controla recebem +2/+0 até o final do turno. Se o resultado for 10 ou mais, elas também ganham atropelar até o final do turno”."]
+      ]
+    },
+    {
+      "numero": 16, "id": "scb-robin", "membro": "robin",
+      "nome": "Robin, Tritão Aquático", "subtipo": "Robin",
+      "custo": "{2}{U}{U}", "lealdade": 4,
+      "habilidades": [
+        ["+1", "Vidência 2."],
+        ["-2", "Vire até duas criaturas alvo. Coloque um marcador de atordoamento em cada uma delas."],
+        ["-7", "Crie duas fichas de criatura Tritão azuis 3/3 com resistência a magia e “Esta criatura não pode ser bloqueada”."]
+      ]
+    },
+    {
+      "numero": 17, "id": "scb-sey", "membro": "sey",
+      "nome": "Sey, Guardião do Fôlego", "subtipo": "Sey",
+      "custo": "{2}{G}{W}", "lealdade": 4,
+      "habilidades": [
+        ["+1", "Você ganha 2 pontos de vida. Desvire até uma criatura alvo que você controla."],
+        ["-2", "Coloque um marcador +1/+1 em cada uma de até duas criaturas alvo que você controla. Elas ganham resistência a magia até o final do turno."],
+        ["-7", "Você recebe um emblema com “No início da sua etapa final, se você ganhou vida neste turno, coloque um marcador +1/+1 em cada criatura que você controla”."]
+      ]
+    },
+    {
+      "numero": 18, "id": "scb-leo", "membro": "leo",
+      "nome": "Leo, Engenheiro Simic", "subtipo": "Leo",
+      "custo": "{2}{G}{U}", "lealdade": 4,
+      "habilidades": [
+        ["+1", "Coloque um marcador +1/+1 em até uma criatura alvo que você controla."],
+        ["-2", "Compre um card para cada criatura que você controla com um marcador +1/+1, até dois cards."],
+        ["-7", "Você recebe um emblema com “No início da sua etapa final, prolifere”."]
+      ]
+    },
+    {
+      "numero": 19, "id": "scb-bombom", "membro": "bombom",
+      "nome": "Bombom, Viajante dos Primórdios", "subtipo": "Bombom",
+      "custo": "{2}{G}{W}", "lealdade": 4,
+      "habilidades": [
+        ["+1", "Revele o card do topo do seu grimório. Se for um card de terreno, coloque-o na sua mão. Caso contrário, coloque-o no fundo do seu grimório."],
+        ["-2", "Crie uma ficha de criatura Humano Batedor verde 2/2."],
+        ["-7", "Você recebe um emblema com “Toda vez que um terreno entrar sob seu controle, crie uma ficha de criatura Humano Batedor verde 2/2”."]
+      ]
+    },
+    {
+      "numero": 20, "id": "scb-renam", "membro": "renam",
+      "nome": "Renam, Primeiro Fogo", "subtipo": "Renam",
+      "custo": "{2}{R}{W}", "lealdade": 3,
+      "habilidades": [
+        ["+1", "Até uma criatura alvo que você controla ganha iniciativa e ímpeto até o final do turno."],
+        ["-2", "Crie duas fichas de criatura Soldado brancas 1/1."],
+        ["-5", "Até o final do turno, criaturas que você controla recebem +2/+0 e ganham iniciativa."]
+      ]
+    },
+    {
+      "numero": 21, "id": "scb-moyses", "membro": "moyses",
+      "nome": "Moyses Yatogi, Estagiário dos Portais", "subtipo": "Moyses",
+      "custo": "{2}{W}{U}", "lealdade": 4,
+      "habilidades": [
+        ["+1", "Crie uma ficha de Mapa."],
+        ["-2", "Exile até um artefato ou criatura alvo que você controla. Devolva aquele card ao campo de batalha sob o controle de seu dono no início da próxima etapa final."],
+        ["-7", "Você recebe um emblema com “Toda vez que uma criatura ou um artefato entrar sob seu controle, compre um card. Esta habilidade é desencadeada apenas uma vez a cada turno”."]
+      ]
+    }
+  ]
+}

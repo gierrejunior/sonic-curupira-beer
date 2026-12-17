@@ -9,6 +9,10 @@
       content="Sonic Curupira Beer: o arquivo de uma amizade, de RPG a Magic."
     />
     <title>Sonic Curupira Beer — A guilda</title>
+    <link
+      rel="canonical"
+      href="https://gierrejunior.github.io/sonic-curupira-beer/"
+    />
     <meta
       property="og:image"
       content="https://gierrejunior.github.io/sonic-curupira-beer/assets/edicao/brasao-capa.webp"
@@ -21,7 +25,7 @@
     <link rel="icon" href="assets/edicao/brasao.webp" />
     <link rel="stylesheet" href="style.css" />
   </head>
-  <body>
+  <body class="guild-local">
     <a class="skip" href="#main">Ir para o conteúdo</a>
     <header class="header">
       <div class="shell navbar">
@@ -40,9 +44,10 @@
         </button>
         <nav id="nav" aria-label="Principal">
           <a href="#inicio">Início</a><a href="#historia">História</a
-          ><a href="#jogos">Jogos</a><a href="#membros">Lendários</a
-          ><a href="#memorias">Acervo</a><a href="#memes">Memes</a
-          ><a href="#taverna">Taverna</a>
+          ><a href="#jogos">Jogos</a><a href="#membros">Cartas</a
+          ><a href="#memorias">Acervo</a
+          ><a id="nav-galeria" href="#galeria">Galeria</a
+          ><a href="#taverna">Taverna</a><button type="button" class="ambient-toggle" data-ambient-toggle aria-label="Ambientação animada" aria-pressed="true" title="Desligar ambientação animada"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false"><path d="M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3 3m8 8 3 3M19 5l-3 3M8 16l-3 3"/><path d="M12 7l1.5 3.5L17 12l-3.5 1.5L12 17l-1.5-3.5L7 12l3.5-1.5Z"/></svg><span class="ambient-label">Ambiente vivo</span></button>
         </nav>
         <button
           class="icon-btn theme-btn"
@@ -60,43 +65,14 @@
       </p></noscript
     >
     <main id="main" class="shell" tabindex="-1">
+      <nav class="guild-trail" id="guild-trail" aria-label="Localização na sede" hidden><a href="#inicio"><img src="assets/edicao/brasao.webp" alt="" width="26" height="26"> Sede</a><span aria-hidden="true">›</span><a id="guild-trail-parent" href="#taverna" hidden>Taverna</a><span id="guild-trail-divider" aria-hidden="true" hidden>›</span><span id="guild-room-current" aria-current="location"></span></nav>
       <section class="page" id="inicio">
-        <div class="guild-cover">
-          <div class="guild-cover-copy">
-            <p class="guild-cover-name">Sonic Curupira Beer</p>
-            <h1>A resenha <em>é lendária.</em></h1>
-            <p class="guild-cover-summary">
-              Das miniaturas de papel ao Commander no Tabletop Simulator. No
-              meio do caminho, uma arena de anime no Warcraft III.
-            </p>
-            <div class="actions">
-              <a class="btn primary" href="#historia"
-                >Conheça a guilda <span aria-hidden="true">↗</span></a
-              >
-              <a class="btn secondary" href="#membros/planeswalkers"
-                >Planeswalkers da guilda</a
-              >
-            </div>
-          </div>
-          <div class="guild-cover-art">
-            <img
-              class="guild-cover-forest"
-              src="assets/edicao/taverna-768.webp"
-              width="768"
-              height="512"
-              alt=""
-            />
-            <img
-              class="guild-cover-logo"
-              src="assets/edicao/brasao-capa.webp"
-              width="720"
-              height="716"
-              alt="Brasão da guilda, com o Curupira em chamas, cartas, uma árvore e um dado de vinte faces"
-              fetchpriority="high"
-            />
-          </div>
-        </div>
-
+        <section class="guild-entrance" aria-labelledby="hall-title">
+          <div class="entrance-heading"><img src="assets/edicao/brasao.webp" alt="" width="64" height="64"><div><p class="eyebrow">Sonic Curupira Beer · Sede da guilda</p><h1 id="hall-title">A resenha <em>é lendária.</em></h1></div></div>
+          <figure class="official-hall"><img src="assets/edicao/taverna-oficial.webp" width="1536" height="864" alt="Arte oficial da guilda reunida em sua taverna fantástica, cercada de cartas, dados e estandartes" fetchpriority="high"></figure>
+          <div class="entrance-bottom"><div><p class="eyebrow">✦ Uma mesa. Muitas histórias. ✦</p><p>Das miniaturas de papel ao Commander, dos RPGs às aventuras online. Bem-vindo à nossa sede.</p></div><div class="actions"><a class="btn primary" href="#taverna">Entrar na taverna ↗</a><a class="btn secondary" href="#historia">Conhecer a guilda</a><a class="btn secondary" href="#membros/planeswalkers">Nossas cartas</a><a class="btn secondary" href="#galeria">Salão de Memórias</a></div></div>
+        </section>
+<section class="section guild-room-map" aria-labelledby="room-map-title" id="mapa-da-sede"><div class="section-title"><div><span class="eyebrow">EXPLORE A SEDE</span><h2 id="room-map-title">As portas da <em>guilda.</em></h2></div><img src="assets/edicao/brasao.webp" alt="" width="46" height="46" loading="lazy"></div><div class="guild-room-grid"><a class="guild-room-door room-taverna" href="#taverna"><span class="door-content"><strong>Taverna</strong><small>Commander, Kingdoms, dados e sorteios</small></span><span class="door-arrow" aria-hidden="true">↗</span></a><a class="guild-room-door room-historia" href="#historia"><span class="door-content"><strong>Crônicas</strong><small>A história e as campanhas da guilda</small></span><span class="door-arrow" aria-hidden="true">↗</span></a><a class="guild-room-door room-jogos" href="#jogos"><span class="door-content"><strong>Multiverso</strong><small>Portais para os nossos jogos</small></span><span class="door-arrow" aria-hidden="true">↗</span></a><a class="guild-room-door room-membros" href="#membros"><span class="door-content"><strong>Salão dos Planeswalkers</strong><small>As cartas dos aventureiros</small></span><span class="door-arrow" aria-hidden="true">↗</span></a><a class="guild-room-door room-galeria" href="#galeria"><span class="door-content"><strong>Salão de Memórias</strong><small>Fotos, vídeos e retratos · reservado</small></span><span class="door-arrow" aria-hidden="true">↗</span></a><a class="guild-room-door room-memorias" href="#memorias"><span class="door-content"><strong>Relicário</strong><small>Brasão, ilustrações e acervo</small></span><span class="door-arrow" aria-hidden="true">↗</span></a></div></section>
         <section
           class="section guild-games"
           aria-labelledby="guild-games-title"
@@ -124,61 +100,6 @@
           </p>
         </section>
 
-        <section
-          class="section guild-reactions"
-          aria-labelledby="guild-reactions-title"
-        >
-          <div class="guild-reactions-copy">
-            <h2 id="guild-reactions-title">Grimório do caos</h2>
-            <div
-              class="guild-reaction-text"
-              aria-live="polite"
-              aria-atomic="true"
-            >
-              <p id="home-joke-context">
-                Quando alguém diz que o plano é infalível.
-              </p>
-              <blockquote id="home-joke-quote">“Ou será que não?”</blockquote>
-            </div>
-            <div
-              class="guild-reaction-picker"
-              role="group"
-              aria-label="Escolher uma piada da guilda"
-            >
-              <button type="button" data-home-joke="meme-1" aria-pressed="true">
-                Ou será?
-              </button>
-              <button
-                type="button"
-                data-home-joke="meme-2"
-                aria-pressed="false"
-              >
-                Não tô suportando
-              </button>
-              <button
-                type="button"
-                data-home-joke="meme-3"
-                aria-pressed="false"
-              >
-                Meu garoto
-              </button>
-            </div>
-            <a class="text-link" href="#memes"
-              >Abrir o grimório <span aria-hidden="true">↗</span></a
-            >
-          </div>
-          <div class="guild-reactions-art">
-            <img
-              id="home-joke-art"
-              src="assets/edicao/arquiteta.webp"
-              width="508"
-              height="508"
-              alt=""
-              loading="lazy"
-            />
-          </div>
-        </section>
-
         <div class="section guild-shortcuts">
           <a href="#memorias" class="guild-shortcut">
             <span class="guild-shortcut-icon" aria-hidden="true">▤</span>
@@ -202,7 +123,7 @@
       </section>
       <section class="page" id="historia" hidden>
         <div class="pagehead pagehead-historia">
-          <h1>Crônicas da <em>guilda.</em></h1>
+          <span class="eyebrow">BIBLIOTECA DA SEDE</span><h1>Crônicas da <em>guilda.</em></h1>
           <p>
             Começamos com RPG. O resto é uma coleção de mundos, encontros e
             lembranças. As datas abaixo são dos registros, não necessariamente
@@ -231,7 +152,7 @@
       </section>
       <section class="page" id="jogos" hidden>
         <div class="pagehead pagehead-jogos">
-          <h1>O <em>multiverso.</em></h1>
+          <span class="eyebrow">GALERIA DOS PORTAIS</span><h1>O <em>multiverso.</em></h1>
           <p>
             De Tormenta a Sea of Thieves, passando pela bagunça de Fight of
             Characters.
@@ -252,32 +173,27 @@
       </section>
       <section class="page" id="membros" hidden>
         <div class="pagehead pagehead-cartas">
-          <p class="eyebrow">CRÔNICAS DA RESENHA</p>
-          <h1>Os <em>lendários.</em></h1>
-          <p>
-            Criaturas, mágicas e relíquias da guilda. Abra um booster ou faça a
-            sua versão de uma carta.
-          </p>
-          <div class="actions">
-            <button class="btn primary" id="draw-card">Sortear uma carta</button
-            ><button class="btn secondary" id="edit-cards">
-              Editar coleção
-            </button>
-          </div>
+          <span class="eyebrow">SALÃO DOS AVENTUREIROS</span><h1 id="planeswalker-title" tabindex="-1">
+            Planeswalkers <em>da guilda.</em>
+          </h1>
+          <p>Nove Planeswalkers Full Art dos integrantes, com a moldura Borderless do Card Conjurer. Cartas de fãs: não oficiais e não válidas em torneios.</p>
         </div>
         <p class="notice" id="edition-note">
-          Cartas de fãs com personagens e habilidades ficcionais. Protótipos
-          para partidas entre amigos.
+          Toque em uma carta para ampliar; use as setas ou deslize para ver a próxima. O PNG em alta resolução pode ser baixado.
         </p>
-        <a
-          class="btn secondary"
-          id="local-card-download"
-          href="assets/local/SCB-Cartas-Card-Conjurer.zip"
-          download
-          hidden
-          >Baixar PNGs e fonte do Card Conjurer</a
-        >
-
+        <div class="actions" id="local-walker-actions" hidden>
+          <a
+            class="btn secondary"
+            id="local-walker-download"
+            href="assets/local/SCB-Planeswalkers-Card-Conjurer.zip"
+            download
+            hidden
+            >Baixar PNGs e editáveis</a
+          >
+          <a class="btn secondary" href="assets/local/cartas/quem-e-quem.jpg"
+            >Foto coletiva numerada</a
+          >
+        </div>
         <div class="filter-panel card-filters">
           <label
             >Buscar nas cartas<input
@@ -298,82 +214,18 @@
           >
           <p id="card-count" role="status"></p>
         </div>
-        <div id="cards" class="cards"></div>
-        <section
-          class="section planeswalker-collection"
-          aria-labelledby="planeswalker-title"
-        >
-          <div class="section-title">
-            <div>
-              <h2 id="planeswalker-title" tabindex="-1">
-                Planeswalkers da guilda
-              </h2>
-              <p>
-                Nove cartas com lealdade, apelidos e poderes inspirados na
-                resenha.
-              </p>
-            </div>
-          </div>
-          <div class="actions" id="local-walker-actions" hidden>
-            <a
-              class="btn secondary"
-              id="local-walker-download"
-              href="assets/local/SCB-Planeswalkers-Card-Conjurer.zip"
-              download
-              hidden
-              >Baixar PNGs e editáveis</a
-            >
-            <a class="btn secondary" href="assets/local/cartas/quem-e-quem.jpg"
-              >Foto coletiva numerada</a
-            >
-          </div>
-          <div id="walker-cards" class="cards"></div>
-        </section>
-        <section class="section panel booster" aria-labelledby="booster-title">
-          <div class="section-title">
-            <div>
-              <h2 id="booster-title">Booster da resenha</h2>
-              <p id="album-progress" role="status"></p>
-            </div>
-            <button class="btn primary" id="open-booster">
-              Abrir 3 cartas
-            </button>
-          </div>
-          <div id="booster-cards" class="cards"></div>
-          <details>
-            <summary>Ver meu álbum</summary>
-            <ul id="album-list"></ul>
-          </details>
-        </section>
-        <div class="section">
-          <div class="section-title">
-            <div>
-              <span class="eyebrow">SCB / MINIEXPANSÃO DO CAOS</span>
-              <h2>Mágicas e relíquias</h2>
-            </div>
-          </div>
-          <p class="muted" style="margin-bottom: 18px">
-            Piadas da guilda, uma taverna e a última cerveja.
-          </p>
-          <div class="cards" id="spell-cards"></div>
-        </div>
-        <div class="section">
-          <div class="section-title">
-            <div>
-              <span class="eyebrow">COMMANDER / ARQUIVO</span>
-              <h2>Decks da guilda</h2>
-            </div>
-          </div>
-          <div id="decks"></div>
-        </div>
+        <div id="walker-cards" class="cards"></div>
       </section>
       <section class="page" id="memorias" hidden>
         <div class="pagehead pagehead-acervo">
-          <h1>Acervo da <em>guilda.</em></h1>
+          <span class="eyebrow">RELICÁRIO</span><h1>Acervo da <em>guilda.</em></h1>
           <p id="archive-intro">
             Ilustrações, brasão e outras relíquias da guilda. Procure por jogo,
             ano ou palavra-chave.
           </p>
+        </div>
+        <div class="actions archive-gallery-link" id="open-gallery">
+          <a class="btn primary" href="#galeria">Galeria da galera ↗</a>
         </div>
         <div class="filter-panel">
           <label class="search-label" for="search">Buscar no acervo</label
@@ -408,44 +260,69 @@
         <div id="gallery" class="gallery"></div>
         <div class="pagination" id="pagination"></div>
       </section>
-      <section class="page" id="memes" hidden>
-        <div class="pagehead pagehead-memes">
-          <h1>Grimório do <em>caos.</em></h1>
-          <p>
-            Uma coleção de reações, referências e frases que encontraram seu
-            caminho até a guilda.
-          </p>
-          <div class="actions">
-            <button class="btn primary" id="random-meme">
-              ⚄ Comprar meme aleatório
-            </button>
-          </div>
-        </div>
-        <div class="gallery" id="meme-grid"></div>
-        <div class="section">
-          <div class="section-title">
-            <div>
-              <span class="eyebrow">ARQUIVO DE CITAÇÕES</span>
-              <h2>Frases lendárias</h2>
-            </div>
-            <button class="btn secondary" id="random-quote">
-              Sortear frase
-            </button>
-          </div>
-          <blockquote id="quote" class="quote">“Ou será que não?”</blockquote>
-          <div id="quotes"></div>
-        </div>
+      <section class="page" id="galeria" hidden>
+        <div class="pagehead pagehead-acervo"><span class="eyebrow">ÁLBUNS E RECORDAÇÕES</span><h1>Salão de <em>Memórias.</em></h1><p>Das primeiras aventuras de RPG às mesas de Commander, as lembranças da nossa guilda.</p></div>
+        <figure class="memory-hall"><img src="assets/edicao/taverna-oficial.webp" alt="A guilda reunida na taverna" width="1536" height="864" loading="lazy"><figcaption>Uma mesa. Muitas histórias.</figcaption></figure>
+        <section id="memory-lock" class="memory-lock"><div><p class="eyebrow">ACERVO RESERVADO AOS MEMBROS</p><h2>Abra o salão de fotografias</h2><p>As fotos reais e ilustrações individuais ficam protegidas. Use a chave compartilhada pela guilda.</p></div><form id="memory-form"><label for="memory-key">Chave da galeria</label><div class="memory-key-row"><input id="memory-key" type="password" autocomplete="off" required maxlength="256"><button class="btn primary" type="submit">Abrir salão</button></div></form><p id="memory-status" role="status"></p></section>
+        <section id="memory-content" hidden aria-label="Álbuns privados">
+          <div class="section-title"><h2>Álbuns da guilda</h2><button id="memory-close" class="btn secondary" type="button">Fechar acervo</button></div>
+          <div class="memory-filters"><label>Categoria<select id="memory-cat"><option value="">Todas</option></select></label><label>Ano<select id="memory-year"><option value="">Todos</option></select></label><label>Buscar<input id="memory-search" type="search" placeholder="RPG, Magic, encontro…"></label></div><p id="memory-count" role="status"></p><div id="group-gallery" class="gallery"></div>
+          <section class="section"><h2>Os aventureiros</h2><p>Ilustrações temáticas dos nove personagens da guilda.</p><div id="memory-heroes" class="memory-heroes"></div></section>
+          <div id="portrait-gallery" hidden></div>
+        </section>
+        <div class="actions"><a class="btn secondary" href="#memorias">Ver relíquias e ilustrações públicas</a></div>
       </section>
       <section class="page" id="taverna" hidden>
-        <div class="pagehead pagehead-taverna">
-          <h1>A <em>taverna.</em></h1>
-          <p>Role os dados da próxima sessão ou monte uma mesa de Commander.</p>
+        <div class="pagehead pagehead-taverna"><img class="hall-pennant" src="assets/edicao/brasao.webp" alt="" width="62" height="62">
+          <span class="eyebrow">PONTO DE ENCONTRO DOS AVENTUREIROS</span><h1 tabindex="-1">A <em>taverna.</em></h1>
+          <p>Monte a mesa de Commander, sorteie papéis de Kingdoms, organize duplas e role os dados da próxima sessão.</p>
         </div>
-        <div class="tools-grid">
+        <div class="tavern-jumps" aria-label="Ferramentas da taverna">
+          <a href="#taverna/commander" class="tool-door war-door"><span aria-hidden="true">⚔</span><div><small class="room-label">Mesa de Guerra</small><strong>Commander</strong><small>Vida, veneno e dano</small></div><b aria-hidden="true">↗</b></a>
+          <a href="#taverna/kingdoms" class="tool-door crown-door"><span aria-hidden="true">♔</span><div><small class="room-label">Sala do Trono</small><strong>Kingdoms</strong><small>Papéis secretos e sorteio</small></div><b aria-hidden="true">↗</b></a>
+          <a href="#taverna/dados" class="tool-door dice-door"><span aria-hidden="true">⬡</span><div><small class="room-label">Mesa dos Destinos</small><strong>Dados de RPG</strong><small>Do d4 ao d100</small></div><b aria-hidden="true">↗</b></a>
+          <a href="#taverna/sorteios" class="tool-door oracle-door"><span aria-hidden="true">✦</span><div><small class="room-label">Oráculo da Guilda</small><strong>Sorteios</strong><small>Duplas, ordem e amigo invisível</small></div><b aria-hidden="true">↗</b></a>
+
+        </div><a class="tavern-back text-link" href="#taverna">‹ Voltar à Taverna</a><div class="tools-grid">
+
           <article class="panel">
-            <span class="eyebrow">RPG / ROLADOR</span>
-            <h2>Role os dados</h2>
-            <div class="dice" id="dice-result" aria-live="polite">—</div>
+            <div class="table-heading"><span class="eyebrow">MESA DE GUERRA · COMMANDER</span><h2 id="life-counter-title" tabindex="-1">Contador de vida</h2></div>
+            <details class="table-setup" open><summary>Configurar mesa · jogadores, orientação e início</summary><div class="table-setup-content">
+            <p class="muted">
+              Ajuste a vida, o veneno e o dano de combate recebido de cada
+              comandante.
+              <a href="#taverna/kingdoms" class="text-link"
+                >Sortear papéis de Kingdoms ↗</a
+              >
+            </p>
+            <label class="player-count"
+              >Jogadores<select id="player-count">
+                <option>2</option>
+                <option>3</option>
+                <option selected>4</option>
+                <option>5</option>
+                <option>6</option>
+              </select></label
+            >
+            <div class="life-layout-options">
+              <label class="life-orientation-label"><input type="checkbox" id="life-orientation" checked> Assentos frente a frente</label>
+              <button type="button" class="btn secondary" id="life-orientation-reset">Restaurar orientação</button>
+              <p class="muted">No modo mesa, gire cada assento se necessário.</p>
+            </div>
+            <section class="first-player-panel" aria-label="Jogador inicial"><div><span class="eyebrow">QUEM COMEÇA?</span><strong id="turn-player">Ainda não sorteado</strong><p class="muted" id="turn-rule"></p></div><button type="button" class="btn secondary" id="turn-random">Sortear inicial</button></section>
+
+            <button class="btn secondary" id="reset-life">
+              Reiniciar partida</button
+            >
+            <details class="life-history"><summary>Últimos ajustes (até 30 para desfazer)</summary><ol id="life-history-list" class="history-list"></ol></details>
+            </div></details>
+            <div class="life-actionbar"><button type="button" class="btn secondary" id="undo-life" disabled>↶ Desfazer ajuste</button></div>
+            <span id="life-status" class="muted" role="status"></span><div id="life-grid" class="life-grid"></div>
+          </article>
+          <article class="panel">
+            <span class="eyebrow">MESA DOS DESTINOS · RPG</span>
+            <h2 id="dice-title" tabindex="-1">Role os dados</h2>
+            <div class="dice-stage"><div class="dice-tray-label"><span>✦</span> DADOS DA GUILDA <span>✦</span></div><canvas id="dice-canvas" width="800" height="420" aria-hidden="true"></canvas><div class="dice" id="dice-result" aria-live="polite">—</div></div>
             <div class="dice-choices" id="dice-choices"></div>
             <div class="tool-row">
               <label
@@ -470,27 +347,116 @@
             </p>
             <ol id="roll-history" class="history-list"></ol>
           </article>
-          <article class="panel">
-            <span class="eyebrow">MAGIC / COMMANDER</span>
-            <h2>Contador de vida</h2>
-            <p class="muted">
-              Ajuste a vida, o veneno e o dano de combate recebido de cada
-              comandante.
-            </p>
-            <label class="player-count"
-              >Jogadores<select id="player-count">
-                <option>2</option>
-                <option>3</option>
-                <option selected>4</option>
-                <option>5</option>
-                <option>6</option>
+        </div>
+        <section
+          class="section settings kingdom-panel"
+          id="kingdoms-host"
+          aria-labelledby="kingdoms-title"
+        >
+          <div class="kingdom-head">
+            <div>
+              <span class="eyebrow">SALA DO TRONO · KINGDOMS</span><h2 id="kingdoms-title" tabindex="-1">Kingdoms</h2>
+              <p>
+                Sorteie os papéis e envie um link individual a cada jogador.
+              </p>
+            </div>
+            <a class="text-link" href="https://www.mtgkingdoms.com/instructions"
+              >Regras de referência ↗</a
+            >
+          </div>
+          <p class="kingdom-house">
+            <strong>Bobo da Corte (Tolo).</strong> Vence se morrer primeiro ou
+            se for o último jogador vivo.
+          </p>
+          <details class="kingdom-guide"><summary>Conheça os cinco papéis</summary><div id="kingdom-role-gallery" class="kingdom-role-gallery"></div></details>
+          <section class="online-panel" aria-labelledby="online-title">
+            <span class="eyebrow">MULTIPLAYER</span><h3 id="online-title">Sala compartilhada</h3>
+            <p>Uma mesa, vários celulares. Cada convite revela apenas o papel do jogador. Requer servidor de salas configurado.</p>
+            <form id="online-create" class="online-form"><label>Jogadores<select id="online-count"><option>4</option><option selected>5</option><option>6</option></select></label><div id="online-names" class="online-names"></div><label>Chave de criação (se exigida pelo servidor)<input id="online-key" type="password" autocomplete="off"></label><button class="btn primary" type="submit">Criar sala online</button></form>
+            <div class="actions"><label class="btn secondary file-label">Recuperar sala de backup<input type="file" id="online-restore" accept=".json,application/json"></label></div><p id="online-status" role="status" class="muted"></p>
+            <div id="online-host-room" hidden><h4>Convites individuais</h4><p class="muted">Os links são credenciais privadas. Não compartilhe a lista inteira.</p><ul id="online-invites" class="kingdom-links"></ul><div class="online-state"></div><button type="button" class="btn secondary" id="online-backup">Salvar backup privado da sala</button> <button type="button" class="btn secondary" id="online-forget">Esquecer sala neste navegador</button></div>
+          </section>
+          <h3>Modo presencial / offline</h3><p class="muted">O modo abaixo funciona sem servidor. Seus convites não são autenticados.</p>
+          <div class="kingdom-setup">
+            <label
+              >Jogadores<select id="kingdom-count">
+                <option value="4">4 jogadores</option>
+                <option value="5" selected>5 jogadores</option>
+                <option value="6">6 jogadores</option>
               </select></label
             >
-            <div id="life-grid" class="life-grid"></div>
-            <button class="btn secondary" id="reset-life">
-              Reiniciar partida</button
-            ><span id="life-status" class="muted" role="status"></span>
-          </article>
+            <button type="button" class="btn primary" id="kingdom-draw">
+              Sortear papéis
+            </button>
+          </div>
+          <p class="muted" id="kingdom-roster"></p>
+          <p class="muted kingdom-privacy">Envie os convites separadamente. Não compartilhe a tela de revelação. Os links funcionam como bilhetes privados entre amigos, não como autenticação segura.</p>
+          <div id="kingdom-invites" hidden>
+            <p id="kingdom-round" class="eyebrow"></p>
+            <p>
+              Envie os links em particular. Quem recebe um link pode revelar o
+              papel dele.
+            </p>
+            <ul id="kingdom-links" class="kingdom-links"></ul>
+            <button type="button" class="btn secondary" id="kingdom-apply">
+              Aplicar vidas iniciais no contador
+            </button>
+          </div>
+          <div id="kingdom-result" class="kingdom-result" hidden></div>
+          <div class="kingdom-live-panel" id="kingdom-live-panel" hidden>
+            <div class="section-title compact">
+              <div>
+                <span class="eyebrow">PAINEL DA RODADA</span>
+                <h3>Situação da mesa</h3>
+              </div>
+            </div>
+            <p id="kingdom-board-status" class="muted"></p>
+            <div id="kingdom-board" class="kingdom-board" hidden></div>
+            <div id="kingdom-usurp-wrap" class="kingdom-usurp-wrap" hidden>
+              <button type="button" class="btn secondary" id="kingdom-usurp">
+                Sim, foi o Usurpador
+              </button>
+              <button type="button" class="btn secondary" id="kingdom-no-usurp">Não, resolver a queda do Rei</button>
+              <p class="muted">
+                Confirme quem derrubou o Rei antes de decidir a vitória.
+              </p>
+            </div>
+          </div>
+          <p id="kingdom-status" class="muted" role="status"></p>
+        </section>
+        <section class="section panel guild-tools" aria-labelledby="draw-title">
+          <span class="eyebrow">ORÁCULO DA GUILDA · SORTEIOS</span><h2 id="draw-title" tabindex="-1">A sorte está lançada.</h2>
+          <p class="muted">Monte duplas para os torneios, decida quem começa ou organize um amigo invisível.</p>
+          <div class="draw-grid"><div class="draw-form"><label>Tipo de sorteio<select id="draw-type"><option value="pairs">Duplas</option><option value="order">Ordem de jogo</option><option value="first">Quem começa?</option><option value="gift">Amigo invisível (online)</option></select></label>
+          <label>Se o número for ímpar<select id="draw-odd"><option value="trio">Formar um trio</option><option value="solo">Deixar um sem dupla</option><option value="reject">Exigir número par</option></select></label>
+          <label hidden>Chave de criação do servidor (se exigida)<input type="password" id="draw-key" autocomplete="off"></label>
+          <fieldset id="gift-members" class="guild-member-field gift-members" hidden><legend>Escolha os membros da guilda</legend><div class="gift-picker-actions"><button type="button" id="gift-all" class="btn secondary">Todos</button><button type="button" id="gift-none" class="btn secondary">Limpar</button><span id="gift-count" role="status"></span></div><div id="gift-member-picker" class="guild-member-picker"></div><label for="gift-guests">Convidados (opcional, um por linha)</label><textarea id="gift-guests" rows="3" maxlength="1600" placeholder="Nome de um convidado" spellcheck="false"></textarea><p class="muted">Os retratos dos membros são revelados apenas no convite individual. Convidados recebem o brasão da guilda.</p></fieldset><label>Participantes (um por linha)<textarea id="draw-names" rows="6" maxlength="1600" spellcheck="false"></textarea></label>
+          <div class="actions"><button type="button" class="btn secondary" id="draw-roster">Usar jogadores da mesa</button><button type="button" class="btn primary" id="draw-run">Sortear</button></div></div>
+          <div class="draw-result-panel"><h3>Resultado</h3><div id="draw-output" aria-live="polite"></div><button type="button" class="btn secondary" id="draw-copy" hidden>Copiar resultado</button><p id="draw-status" class="muted" role="status"></p><p class="muted">Duplas e ordem funcionam sem internet. Amigo invisível precisa do servidor; cada convite vale 30 dias e deve ser enviado em particular.</p></div></div>
+        </section>
+        <details class="tavern-optional section"><summary>Arquivo da guilda · torneios e registros de partidas</summary>
+        <section class="section panel guild-tools" aria-labelledby="tournament-title">
+          <span class="eyebrow">CAMPEONATOS DA GUILDA</span><h2 id="tournament-title" tabindex="-1">Arena de torneios</h2>
+          <p class="muted">Organize confrontos individuais ou em duplas. Funciona offline e salva o campeonato neste dispositivo.</p>
+          <details id="tournament-setup" open><summary>Criar campeonato</summary><div class="session-grid tournament-setup">
+            <label>Nome do campeonato<input id="tournament-name" maxlength="70" placeholder="Ex.: Copa do Curupira"></label>
+            <label>Formato<select id="tournament-format"><option value="ko">Mata-mata</option><option value="rr">Todos contra todos</option></select></label>
+            <label>Participantes<select id="tournament-type"><option value="solo">Individual</option><option value="pairs">Duplas sorteadas</option><option value="teams">Duplas definidas</option></select></label>
+            <label class="tournament-names">Nomes, um por linha (duplas definidas: Ana &amp; Bia)<textarea id="tournament-names" rows="5" maxlength="1300" spellcheck="false"></textarea></label>
+            <div class="actions"><button type="button" class="btn secondary" id="tournament-roster">Usar mesa atual</button><button type="button" class="btn primary" id="tournament-create">Criar e sortear confrontos</button></div>
+          </div></details>
+          <p id="tournament-status" role="status" class="muted"></p>
+          <div id="tournament-live" hidden><div id="tournament-summary"></div><div id="tournament-rounds"></div><div id="tournament-standings"></div><div class="actions"><button type="button" class="btn primary" id="tournament-next">Próxima rodada</button><button type="button" class="btn secondary" id="tournament-finish">Arquivar campeonato concluído</button><button type="button" class="btn secondary" id="tournament-export">Exportar JSON</button><button type="button" class="btn secondary" id="tournament-cancel">Encerrar sem registrar</button></div></div>
+        </section>
+        <section class="section panel guild-tools" aria-labelledby="match-title"><span class="eyebrow">CRÔNICAS DA MESA</span><h2 id="match-title" tabindex="-1">Mesas e partidas</h2><p class="muted">Salve suas mesas favoritas e registre os resultados no próprio dispositivo.</p>
+          <div class="session-grid"><article class="session-card"><h3>Mesas favoritas</h3><label>Nome da mesa<input id="table-preset-name" maxlength="50" placeholder="Ex.: Sexta do Commander"></label><button type="button" class="btn primary" id="table-save-preset">Salvar jogadores atuais</button><label>Mesa salva<select id="table-presets"></select></label><div class="actions"><button type="button" class="btn secondary" id="table-load-preset">Carregar</button><button type="button" class="btn secondary" id="table-delete-preset">Excluir</button></div></article>
+          <article class="session-card"><h3>Registrar partida</h3><label>Formato<select id="match-mode"><option>Commander</option><option>Kingdoms</option><option>Commander em duplas</option><option>Outro</option></select></label><fieldset><legend>Vencedores</legend><div id="match-winners" class="match-winners"></div></fieldset><label>Observação (opcional)<textarea id="match-note" rows="2" maxlength="300"></textarea></label><button type="button" class="btn primary" id="match-save">Registrar resultado</button></article></div>
+          <p id="session-status" role="status" class="muted"></p><div class="session-grid"><article class="session-card"><h3>Estatísticas locais</h3><ul id="match-stats" class="history-list"></ul></article><article class="session-card"><h3>Histórico (até 100 partidas)</h3><ul id="match-list" class="history-list match-list"></ul><div class="actions"><button type="button" class="btn secondary" id="match-export">Exportar JSON</button><button type="button" class="btn secondary" id="match-clear">Limpar histórico</button></div></article></div>
+        </section>
+        </details>
+        <div class="section">
+          <div class="section-title"><h2>Decks da guilda</h2></div>
+          <div id="decks"></div>
         </div>
         <div class="section">
           <div class="section-title">
@@ -508,7 +474,7 @@
               <h2>Campeões da guilda</h2>
             </div>
           </div>
-          <div id="champions"></div>
+          <div id="champions"></div><div id="tournament-hall" class="tournament-hall"></div>
         </div>
         <div class="section">
           <div class="section-title">
@@ -525,8 +491,7 @@
             <div>
               <strong>Abaixo da superfície</strong>
               <p>
-                Os clipes de Fight of Characters, os registros antigos e a
-                coleção de memes.
+                Os clipes de Fight of Characters e os registros antigos de RPG.
               </p>
             </div>
             <div>
@@ -541,12 +506,11 @@
         <div class="section panel settings">
           <h2>Oficina da guilda</h2>
           <p>
-            Personalize as cartas, registre novas histórias e exporte suas
-            alterações. Tudo fica neste navegador até você exportar o conteúdo.
+            Registre histórias, personagens e decks. As mudanças ficam neste
+            navegador até você exportar o conteúdo.
           </p>
           <div class="actions">
-            <button class="btn secondary" id="open-editor">Editar cartas</button
-            ><button class="btn secondary" id="add-entry">
+            <button class="btn secondary" id="add-entry">
               Adicionar registro de texto</button
             ><button class="btn secondary" id="export-data">Backup JSON</button
             ><button class="btn primary" id="export-publish">
@@ -561,8 +525,36 @@
           <p class="muted" id="editor-status" role="status"></p>
         </div>
       </section>
+      <section class="page" id="sorteio" hidden><div class="kingdom-ticket gift-ticket"><img src="assets/edicao/brasao.webp" alt="" width="72" height="72"><p class="eyebrow">AMIGO INVISÍVEL · SCB</p><h1>Seu amigo secreto</h1><p id="gift-intro" role="status"></p><button type="button" class="btn primary" id="gift-reveal">Revelar meu amigo</button><div id="gift-result" class="gift-result" hidden></div><p class="muted">Não compartilhe a tela ou o link com outros participantes.</p><a href="#taverna/sorteios" class="text-link">Voltar à Taverna ↗</a></div></section>
+      <section class="page" id="kingdoms" hidden>
+        <div id="online-guest-room" class="kingdom-ticket" hidden><span class="eyebrow">KINGDOMS ONLINE</span><h1>Sua mesa</h1><p id="online-guest-status" role="status" class="muted">Conectando…</p><div class="online-state"></div><a href="#taverna/kingdoms" class="text-link">Voltar à Taverna ↗</a></div>
+        <div id="kingdom-ticket" class="kingdom-ticket" aria-labelledby="kingdom-ticket-title">
+          <p class="eyebrow">Kingdoms · Sonic Curupira Beer</p>
+          <h1 id="kingdom-ticket-title">Seu papel na mesa</h1>
+          <p id="kingdom-ticket-intro"></p>
+          <button
+            type="button"
+            class="btn primary"
+            id="kingdom-reveal"
+            aria-expanded="false"
+            aria-controls="kingdom-role"
+            hidden
+          >
+            Revelar meu papel
+          </button>
+          <img id="kingdom-card-back" class="kingdom-card-back" src="assets/edicao/kingdoms/verso.webp" alt="Verso do cartão secreto de Kingdoms" hidden>
+          <article id="kingdom-role" hidden>
+            <img id="kingdom-role-art" class="kingdom-ticket-art" alt="" width="506" height="506">
+            <p class="eyebrow" id="kingdom-role-symbol" aria-hidden="true"></p>
+            <h2 id="kingdom-role-name"></h2>
+            <p id="kingdom-role-rule"></p>
+            <p id="kingdom-role-life" class="muted"></p>
+          </article>
+          <a href="#taverna/kingdoms" class="text-link">Voltar à Taverna ↗</a>
+        </div>
+      </section>
     </main>
-    <footer class="footer">
+    <footer class="footer"><div class="guild-footer-crest" aria-hidden="true"><span></span><img src="assets/edicao/brasao.webp" width="54" height="54" alt="" loading="lazy"><span></span></div>
       <div class="shell footer-row">
         <a class="brand" href="#inicio"
           ><img src="assets/edicao/brasao.webp" alt="" /><span
@@ -573,7 +565,7 @@
           Um arquivo feito para a galera. Projeto de fãs, sem vínculo oficial
           com os jogos.
         </p>
-        <a class="text-link" href="#taverna">Ferramentas ↗</a>
+        <a class="text-link" href="#taverna">Ferramentas ↗</a><button type="button" class="ambient-toggle" data-ambient-toggle aria-label="Ambientação animada" aria-pressed="true" title="Desligar ambientação animada"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false"><path d="M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3 3m8 8 3 3M19 5l-3 3M8 16l-3 3"/><path d="M12 7l1.5 3.5L17 12l-3.5 1.5L12 17l-1.5-3.5L7 12l3.5-1.5Z"/></svg><span class="ambient-label">Ambiente vivo</span></button>
       </div>
     </footer>
     <dialog id="viewer" aria-label="Visualizador">
@@ -599,9 +591,33 @@
       </div>
       <div id="editor-body"></div>
     </dialog>
+    <dialog id="kingdom-victory" aria-labelledby="kingdom-victory-title">
+      <div class="dialog-bar">
+        <h2 id="kingdom-victory-title">Vitória em Kingdoms</h2>
+        <button class="icon-btn" id="close-kingdom-victory" aria-label="Fechar">
+          ×
+        </button>
+      </div>
+      <div id="kingdom-victory-body" class="kingdom-victory-body"></div>
+      <div class="actions">
+        <button type="button" class="btn secondary" id="undo-kingdom-victory" disabled>Desfazer último ajuste</button>
+        <button type="button" class="btn primary" id="kingdom-victory-close-btn">Voltar para a mesa</button>
+      </div>
+    </dialog>
     <div id="toast" role="status" aria-live="polite"></div>
     <script src="data.js"></script>
+    <script src="guild-members-local.js"></script>
     <script src="commander.js"></script>
+    <script src="kingdoms.js"></script>
+    <script src="online-config.js"></script>
+    <script src="kingdoms-online.js"></script>
+    <script src="table-mode.js"></script>
+    <script src="draws.js"></script>
+    <script src="session-tools.js"></script>
+    <script src="tournaments.js"></script>
+    <script src="dice-3d.js"></script>
+    <script src="gallery19.js"></script>
     <script src="app.js"></script>
+    <script src="ambient21.js"></script>
   </body>
 </html>

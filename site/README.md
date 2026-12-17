@@ -1,26 +1,26 @@
-# Sonic Curupira Beer 0.5
+# Sonic Curupira Beer 1.0 — edição pública
 
-## Rodar
+## Executar localmente
+Dentro da pasta que contém `site/`, execute `python3 -m http.server 8000 --bind 127.0.0.1 --directory site`.
+- Edição pública: http://127.0.0.1:8000/
+- Edição local (acervo pessoal e cartas com retratos): http://127.0.0.1:8000/?acervo=local
 
-Na raiz do projeto, execute `python3 -m http.server 8000 --bind 127.0.0.1 --directory site` e abra [a prévia pública](http://127.0.0.1:8000/). A hospedagem da edição pública é feita no [GitHub Pages](https://gierrejunior.github.io/sonic-curupira-beer/).
+## Publicação
+Use o pacote público separado. Não envie a pasta `assets/local`, `assets/arquivo`, `data-local.js`, `galeria-local.html` ou fotografias de integrantes ao GitHub Pages. As artes de Kingdoms são ficcionais e não usam retratos pessoais. Confirme a autorização para qualquer nova mídia. O pacote local é para uso privado.
 
-## Editar conteúdo
+## Kingdoms
+1. Nomeie os jogadores no contador de Commander. Escolha 4, 5 ou 6 e sorteie os papéis em Kingdoms.
+2. Envie um link por pessoa; ao abrir, apenas o papel correspondente é revelado na interface. O anfitrião não vê os papéis secretos na mesa, exceto o Rei.
+3. Aplique as vidas iniciais e mantenha o contador atualizado. Rei: 50. Demais: 40.
+4. O Bobo vence se for o primeiro eliminado ou o último vivo. Rei/Cavaleiro e Bandidos seguem as condições da rodada. Se o Rei cair e houver um Usurpador vivo, confirme a autoria da queda antes de resolver a vitória dos Bandidos. Se confirmar, os papéis são trocados, com 50 e 5 de vida; envie novos convites aos envolvidos.
+5. O resultado fica salvo até reiniciar a rodada. Eliminações são inferidas de vida, veneno ou dano de comandante; o histórico depende da ordem em que o anfitrião registra as mudanças. Resolva mortes simultâneas em comum acordo. O contador não determina o autor de toda eliminação.
 
-- `data.js` concentra os dados da edição pública. Use IDs estáveis e únicos para cada carta e item do acervo. Grupos de jogos são definidos no campo `grupo` de cada jogo, e o campo opcional `cat` aponta para a categoria do acervo correspondente.
-- Guarde mídias revisadas para publicação em `assets/edicao/`. Em `galeria`, cada entrada pode ter `id`, `titulo`, `cat`, `foto`, `alt`, `ano` e `contain`. Para vídeo, use `video` para o MP4 e `foto` para a capa. Use caminhos relativos.
-- Em Jogos, `capa` e `alt` definem a imagem do jogo. `credito` identifica a origem e `fonte` aponta para a publicação original, quando disponível. Para um trecho do próprio acervo, `replay` aponta para um MP4 curto sem áudio. O link `#jogos/<id>` destaca um jogo do catálogo.
-- Em Lendários, filtre por texto ou identidade de cor, inspecione uma carta, edite os seis lendários e exporte PNG. Ao abrir um booster, você recebe três cartas e acompanha o progresso no álbum.
-- Os Planeswalkers usam `tipo`, `lealdade` inicial e três linhas de `habilidade` no formato `+1 — Texto da habilidade`. O campo `arteOriginal` exibe uma versão alternativa da ilustração na ficha da carta.
-- Na Oficina, registre histórias, personagens, campeões, decks e frases. **Backup JSON** guarda o conteúdo editável e **Importar JSON** o restaura. **Exportar data.js para publicar** gera um arquivo para revisão antes do próximo commit. Favoritos, tema, álbum, mesa de Commander e conteúdo editável pertencem ao navegador em que foram criados.
+**Limites:** hospedagem estática sem servidor compartilhado. Os convites são códigos reversíveis, não criptografados ou autenticados; não oferecem proteção contra alguém que examine/edite o link. O contador e a rodada ficam no navegador do anfitrião, não sincronizam entre celulares. Ao testar via localhost, os convites apontam para a URL canônica publicada, que deve receber esta atualização antes de um teste remoto. Em hospedagem pública, a URL da página atual é usada.
 
-## Publicar
+## Manutenção
+`data.js` contém o conteúdo público; `data-local.js` contém o acervo privado. As nove cartas dos jogadores (SCB-013 a 021) são Planeswalkers Full Art com a moldura Borderless do Card Conjurer, geradas por `tools/render_planeswalkers.py` a partir de `tools/planeswalkers.json`; os editáveis ficam em `assets/local/planeswalkers/`. Memes, Grimório e cartas não pertencentes aos membros foram retirados. Nomes, regras e imagens de Kingdoms ficam em `kingdoms.js`. Estilos em `style.css`; integração do contador em `commander.js`.
 
-O workflow de Pages replica os arquivos de execução e as pastas `assets/edicao/` e `assets/fonts/` a cada push na branch `main`. Revise qualquer nova mídia e obtenha a autorização dos integrantes antes de acrescentar retratos ou outros registros pessoais à edição pública. O endereço do Pages é público.
+Projeto de fãs, sem vínculo oficial com Magic ou os demais jogos. Capturas/replays são identificados nas fichas dos jogos, com créditos. DM Sans e Fraunces são distribuídas sob SIL OFL (arquivos de licença em assets/fonts).
 
-## Edição local do pacote completo
-
-Quem tem o pacote original pode acessar a versão de acervo pessoal em [acervo local](http://127.0.0.1:8000/?acervo=local), usando os arquivos locais e o servidor acima. A base pública segue em `data.js` e o acervo local em `data-local.js`. Os dados editáveis e os favoritos dessas duas edições usam chaves separadas. Fotos, gravações e arquivos do Card Conjurer fazem parte da edição local.
-
-## Créditos
-
-Brasão e arte-base de GLink fornecidos pela guilda. O avatar de GLink e o tritão de Robin foram ilustrados para a coleção. As telas de jogo trazem créditos em cada ficha. Os replays de Fight of Characters e Fortnite são recortes do acervo da guilda, sem áudio. [Política de vídeo da Blizzard](https://www.blizzard.com/en-gb/legal/2068564f-f427-4c1c-8664-c107c90b34d5/blizzard-video-policy) · [Política de conteúdo de fãs da Epic](https://legal.epicgames.com/epicgames/fan-art-policy). DM Sans e Fraunces são distribuídas sob a SIL Open Font License, incluída em `assets/fonts/`. SCB é uma coleção de fãs com regras em fase de protótipo.
+## Atualização 0.7
+A Taverna oferece também salas online. Consulte LEIA-ME-07.md no pacote completo para instalar e configurar a API. Sem servidor configurado, utilize o modo presencial.

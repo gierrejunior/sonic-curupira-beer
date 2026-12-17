@@ -1,0 +1,17 @@
+services:
+  scb:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      SCB_CREATE_KEY: ${SCB_CREATE_KEY:?Configure a chave de criacao}
+      SCB_GALLERY_KEY: ${SCB_GALLERY_KEY:-}
+      SCB_ORIGINS: ${SCB_ORIGINS:-}
+    volumes:
+      - scb-data:/data
+      # Mídias privadas: somente leitura, a partir da cópia local (nunca do repositório público)
+      - ./backend/private-gallery:/data/private-gallery:ro
+      - ./backend/gift-portraits:/data/gift-portraits:ro
+    restart: unless-stopped
+volumes:
+  scb-data:

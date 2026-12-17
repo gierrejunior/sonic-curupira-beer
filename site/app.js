@@ -6,7 +6,7 @@ async function startGuild() {
   const localHost = ["localhost", "127.0.0.1", "[::1]", ""].includes(
     location.hostname,
   );
-  if (localHost && localRequested) {
+  if (localHost && (localRequested || window.SCB_LOCAL_GUILD)) {
     await new Promise((resolve) => {
       const script = document.createElement("script");
       script.src = "data-local.js";
@@ -53,36 +53,21 @@ async function startGuild() {
     },
   };
   const data = clone(original);
+  const playerCards = clone(window.GUILDA.planeswalkers);
   if (localEdition) {
     for (const game of data.jogos) {
       const publicGame = window.GUILDA.jogos.find(
         (entry) => entry.nome === game.nome,
       );
-      if (publicGame) Object.assign(game, publicGame);
-    }
-    const localCards = new Set(data.magicas.map(({ id }) => id));
-    for (const walker of window.GUILDA.magicas.filter(
-      (card) => card.lealdade && !localCards.has(card.id),
-    )) {
-      data.magicas.push({
-        ...walker,
-        foto: data.retratosPlaneswalkers?.[walker.id] || walker.foto,
-      });
+      if (publicGame)
+        Object.assign(game, publicGame, original.fotosJogos?.[publicGame.id]);
     }
   }
-  const editable = [
-    "membros",
-    "historias",
-    "campeoes",
-    "personagens",
-    "decks",
-    "frases",
-  ];
+  const editable = ["historias", "campeoes", "personagens", "decks", "frases"];
   function applyEdits(ed) {
-    if (ed.membros)
-      ed.membros.forEach((member, i) => Object.assign(data.membros[i], member));
-    for (const k of editable.slice(1))
+    for (const k of editable) {
       if (Array.isArray(ed[k])) data[k] = ed[k];
+    }
   }
   const savedEdits = storage.get("edits", null);
   if (savedEdits) {
@@ -116,7 +101,8 @@ async function startGuild() {
   function navigate(event) {
     const [target, detail] = location.hash.slice(1).split("/");
     if (target === "main" && event) return;
-    route = pages.includes(target) ? target : "inicio";
+    route =
+      pages.includes(target) ? target : "inicio";
     $$(".page").forEach((p) => (p.hidden = p.id !== route));
     $$("#nav a").forEach((a) =>
       a.getAttribute("href") === "#" + route
@@ -127,12 +113,32 @@ async function startGuild() {
     $("#menu").setAttribute("aria-expanded", "false");
     $("#menu").setAttribute("aria-label", "Abrir navegação");
     document.title =
-      ($("#nav a[aria-current]")?.textContent || "Início") +
+      ($("#nav a[aria-current]")?.textContent ||
+        (route === "kingdoms" ? "Convite de Kingdoms" : "Início")) +
       " · Sonic Curupira Beer";
     window.scrollTo({ top: 0, behavior: "instant" });
     if (event) $("#main").focus({ preventScroll: true });
-    if (route === "taverna") drawAchievements();
+    if (route === "taverna") {
+      drawAchievements();
+      const tool = ["commander","kingdoms","dados","sorteios","partidas","torneios"].includes(detail) ? detail : "";
+      const previousTool=$("#taverna").dataset.tool;
+      $("#taverna").dataset.tool=tool;
+      if(!tool && previousTool) $(".tavern-optional").open=false;
+      $$(".tavern-jumps a").forEach(a=>{if(a.getAttribute("href")==="#taverna/"+tool)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
+      if(!tool && event) $("#taverna").querySelector("h1").focus?.({preventScroll:true});
+    }
+    // A consistent room identity; never put invitation tokens in the trail or title.
+    const roomNames={inicio:"Salão Principal",historia:"Crônicas da Guilda",jogos:"Multiverso",membros:"Salão dos Planeswalkers",memorias:"Relicário",galeria:"Salão de Memórias",taverna:"Taverna",sorteio:"Convite de amigo invisível",kingdoms:"Convite de Kingdoms"};
+    const toolNames={commander:"Mesa de Guerra · Commander",kingdoms:"Sala do Trono · Kingdoms",dados:"Mesa dos Destinos · Dados",sorteios:"Oráculo da Guilda · Sorteios",partidas:"Crônicas da Mesa",torneios:"Arena de Torneios"};
+    const activeTool=route==="taverna"?$("#taverna").dataset.tool:"";
+    const room=toolNames[activeTool]||roomNames[route]||roomNames.inicio;
+    document.body.dataset.guildRoom=activeTool||route;
+    $("#guild-trail").hidden=route==="inicio";
+    $("#guild-trail-parent").hidden=$("#guild-trail-divider").hidden=!activeTool;
+    $("#guild-room-current").textContent=room;
+    document.title=room+" · Sonic Curupira Beer";
     if (route === "memorias") drawGallery();
+    memoryGallery.route(route);
     $$(".page[hidden] video[data-replay]").forEach((video) => video.pause());
     if (route === "jogos" && detail) {
       const game = data.jogos.find((entry) => entry.id === detail);
@@ -142,12 +148,23 @@ async function startGuild() {
         goToTitle(document.getElementById("game-" + game.id));
       }
     }
+    draws.route(route,detail);
+    const onlineInvite = kingdomsOnline.route(route, detail);
+    if (route === "kingdoms" && !onlineInvite) kingdoms.showInvite(detail);
+    if (route === "taverna" && detail === "kingdoms") goToTitle($("#kingdoms-title"), false);
+    if (route === "taverna" && detail === "commander") goToTitle($("#life-counter-title"), false);
+    if (route === "taverna" && detail === "sorteios") goToTitle($("#draw-title"), false);
+    if (route === "taverna" && detail === "partidas") goToTitle($("#match-title"), false);
+    if (route === "taverna" && detail === "torneios") goToTitle($("#tournament-title"), false);
+    if (route === "taverna" && detail === "dados") goToTitle($("#dice-title"), false);
     if (route === "membros" && detail === "planeswalkers")
-      goToTitle($("#planeswalker-title"));
+      goToTitle($("#planeswalker-title"), false);
   }
-  function goToTitle(heading) {
+  function goToTitle(heading, scroll = true) {
+    for(let parent=heading.closest("details");parent;parent=parent.parentElement?.closest("details"))parent.open=true;
     heading.focus({ preventScroll: true });
-    heading.scrollIntoView({ block: "start", behavior: "instant" });
+    if (scroll) heading.scrollIntoView({ block: "start", behavior: "instant" });
+    else window.scrollTo({top:0,behavior:"instant"});
   }
   window.addEventListener("hashchange", navigate);
   $("#menu").onclick = () => {
@@ -158,6 +175,9 @@ async function startGuild() {
       open ? "Fechar navegação" : "Abrir navegação",
     );
   };
+  document.addEventListener("pointerdown", event => {
+    if ($("#nav").classList.contains("open") && !event.target.closest("#nav,#menu")) $("#menu").click();
+  });
   document.addEventListener("keydown", (event) => {
     if (
       event.key === "Escape" &&
@@ -189,27 +209,26 @@ async function startGuild() {
     `<option value="${esc(value)}">${esc(label)}</option>`;
   const uniq = (a) => [...new Set(a)];
   const archive = data.galeria;
+  const galleryById = new Map(archive.map((item) => [item.id, item]));
+  const assetUrl = (path) => window.SCB_ASSETS?.[path] || path;
   let localCardsAvailable = false;
   if (localEdition) {
     $("#edition-note").textContent =
-      "Protótipos com retratos da foto coletiva. Títulos e habilidades são ficcionais.";
+      "Abra uma carta para ampliar ou baixar o PNG da edição local.";
     $("#archive-intro").textContent =
       "Fotos, capturas, vídeos e relíquias da guilda. Procure por jogo, ano ou palavra-chave.";
+    $("#nav-galeria").hidden = false;
+    $("#open-gallery").hidden = false;
     $("#export-publish").hidden = true;
     $("#local-walker-actions").hidden = false;
     fetch("assets/local/SCB-Planeswalkers-Card-Conjurer.zip", {
       method: "HEAD",
     })
       .then((result) => {
-        if (result.ok) $("#local-walker-download").hidden = false;
-      })
-      .catch(() => {});
-    fetch("assets/local/SCB-Cartas-Card-Conjurer.zip", { method: "HEAD" })
-      .then((result) => {
-        if (result.ok) {
-          localCardsAvailable = true;
-          $("#local-card-download").hidden = false;
-        }
+        if (!result.ok) return;
+        localCardsAvailable = true;
+        $("#local-walker-download").hidden = false;
+        drawCards();
       })
       .catch(() => {});
   } else {
@@ -217,13 +236,19 @@ async function startGuild() {
       (entry) => entry.video,
     );
   }
-  const galleryById = new Map(
-    [...archive, ...data.memes].map((x) => [x.id, x]),
-  );
-  const assetUrl = (x) => window.SCB_ASSETS?.[x] || x; // prévia autônoma substitui caminhos por data URLs
-  function tile(g, mem = false) {
-    return `<article class="tile"><button class="media tile-media" data-media="${esc(g.id)}" aria-label="${g.video ? "Reproduzir" : "Ampliar"} ${esc(g.titulo)}"><img loading="lazy" class="${g.contain ? "contain" : ""}" src="${esc(assetUrl(g.foto))}" alt="${esc(g.alt || g.titulo)}"><span class="tile-icon" aria-hidden="true">${g.video ? "▶" : "↗"}</span></button><div class="tile-copy"><div><h3>${esc(g.titulo)}</h3><small>${esc(mem ? "Meme" : `${g.cat}${g.ano ? " · " + g.ano : ""}`)}</small></div>${mem ? "" : `<button class="icon-btn fav" data-fav="${esc(g.id)}" aria-pressed="${favs.has(g.id)}" aria-label="${favs.has(g.id) ? "Remover dos" : "Adicionar aos"} favoritos: ${esc(g.titulo)}">${favs.has(g.id) ? "★" : "☆"}</button>`}</div></article>`;
+  function tile(g, allowFavorite = true) {
+    return `<article class="tile"><button class="media tile-media" data-media="${esc(g.id)}" aria-label="${g.video ? "Reproduzir" : "Ampliar"} ${esc(g.titulo)}"><img loading="lazy" class="${g.contain ? "contain" : ""}" src="${esc(assetUrl(g.foto))}" alt="${esc(g.alt || g.titulo)}"><span class="tile-icon" aria-hidden="true">${g.video ? "▶" : "↗"}</span></button><div class="tile-copy"><div><h3>${esc(g.titulo)}</h3><small>${esc(g.cat)}${g.ano ? " · " + esc(g.ano) : ""}</small></div>${allowFavorite ? `<button class="icon-btn fav" data-fav="${esc(g.id)}" aria-pressed="${favs.has(g.id)}" aria-label="${favs.has(g.id) ? "Remover dos" : "Adicionar aos"} favoritos: ${esc(g.titulo)}">${favs.has(g.id) ? "★" : "☆"}</button>` : ""}</div></article>`;
   }
+  const galleryGroups = localEdition
+    ? archive.filter(
+        (item) =>
+          item.cat === "Encontros" ||
+          ["registro-004", "registro-005"].includes(item.id),
+      )
+    : [];
+  const galleryPortraits = localEdition ? data.retratosGaleria || [] : [];
+  for (const item of galleryPortraits) galleryById.set(item.id, item);
+  const memoryGallery = initMemoryGallery({local:localEdition, items:localEdition ? [...archive.filter(g=>g.foto.startsWith('assets/arquivo/')), ...galleryPortraits] : [], showMedia});
   $("#cat").innerHTML =
     opt("Todos", "Todas") +
     uniq(archive.map((g) => g.cat))
@@ -379,124 +404,48 @@ async function startGuild() {
     drawGames();
   };
   drawGames();
-  const symbols = { W: "☀", U: "≈", B: "☠", R: "♨", G: "♣" };
-  const manaNames = {
-    W: "branca",
-    U: "azul",
-    B: "preta",
-    R: "vermelha",
-    G: "verde",
-  };
-  function rulesText(text) {
-    return esc(text).replace(/\{([0-9]+|[TWUBRG])\}/g, (_, symbol) =>
-      symbol === "T"
-        ? '<span aria-label="Virar">↷</span>'
-        : `<span class="rule-mana ${symbol}" aria-label="${manaNames[symbol] || symbol}">${symbols[symbol] || symbol}</span>`,
-    );
+  function cardFiles(card) {
+    const localBase =
+      "assets/local/planeswalkers/SCB-" + String(card.numero).padStart(3, "0");
+    return localCardsAvailable
+      ? { png: localBase + ".png", preview: localBase + ".webp", large: localBase + "-hd.webp" }
+      : { png: card.png, preview: card.previa, large: card.ampliada || card.previa };
   }
-  function card(m, i, detail = false, spell = false) {
-    const action = detail
-      ? ""
-      : `<button class="card-hit" data-${spell ? "spell" : "card"}="${i}" aria-label="Inspecionar ${esc(m.nome)}"></button>`;
-    const rules = m.lealdade
-      ? m.habilidade
-          .split("\n")
-          .map((line) => {
-            const [cost, ability] = line.split(" — ");
-            return `<div class="loyalty-ability"><b>${esc(cost)}</b><span>${rulesText(ability)}</span></div>`;
-          })
-          .join("")
-      : `${rulesText(m.habilidade)}<em>“${esc(m.frase)}”</em>`;
-    const stat = m.lealdade
-      ? `<span class="loyalty-stat" aria-label="Lealdade inicial ${m.lealdade}">${m.lealdade}</span>`
-      : m.poder
-        ? `<span class="pt">${esc(m.poder)}</span>`
-        : "<span>✦</span>";
-    return `<article class="mtg ${m.lealdade ? "mtg-walker" : ""}" style="--ca:${esc(m.cores[0])};--cb:${esc(m.cores[1])}"><div class="mtg-title"><span>${esc(m.nome)}</span><span class="mana">${m.mana.map((c) => `<i class="${esc(c)}" title="${esc(manaNames[c] || c)}">${esc(symbols[c] || c)}</i>`).join("")}</span></div><div class="mtg-art"><img loading="${detail ? "eager" : "lazy"}" src="${esc(assetUrl(m.foto))}" alt=""></div><div class="mtg-type"><span>${spell ? esc(m.tipo) : "Criatura Lendária — " + esc(m.tipo)}</span><img class="set-mark" src="assets/edicao/simbolo.png" alt=""></div><div class="mtg-rules">${rules}</div><div class="mtg-footer"><span>${String(m.numero).padStart(3, "0")} · ${esc(m.raridade)} · SCB</span>${stat}</div>${action}</article>`;
-  }
-  const collection = [
-    ...data.membros.map((item, index) => ({ item, index, spell: false })),
-    ...data.magicas.map((item, index) => ({ item, index, spell: true })),
-  ];
-  const packIds = [];
-  const album = new Set(
-    storage
-      .get("album", [])
-      .filter((id) => collection.some((c) => c.item.id === id)),
-  );
-  function drawPack() {
-    $("#booster-cards").innerHTML = packIds
-      .map((id) => {
-        const { item, index, spell } = collection.find((c) => c.item.id === id);
-        return card(item, index, false, spell);
-      })
-      .join("");
-    $("#album-progress").textContent =
-      `${album.size} de ${collection.length} cartas no álbum. O progresso fica neste navegador.`;
-    $("#album-list").innerHTML = collection
-      .map(
-        ({ item }) =>
-          `<li>${album.has(item.id) ? "✓" : "○"} ${esc(item.nome)} <small>(${album.has(item.id) ? "coletada" : "faltando"})</small></li>`,
-      )
-      .join("");
-  }
-  $("#open-booster").onclick = () => {
-    const remaining = collection.filter(({ item }) => !album.has(item.id));
-    packIds.length = 0;
-    for (const matches of [
-      collection.filter(({ spell, item }) => !spell || item.lealdade),
-      collection.filter(({ item }) => item.raridade === "Incomum"),
-      collection.filter(({ item }) => item.raridade === "Comum"),
-    ]) {
-      const fresh = matches.filter((entry) => remaining.includes(entry));
-      const pool = fresh.length ? fresh : matches;
-      if (!pool.length) continue;
-      const { id } = pool[Math.floor(Math.random() * pool.length)].item;
-      packIds.push(id);
-      album.add(id);
-    }
-    storage.set("album", [...album]);
-    drawPack();
-    $("#booster-cards button")?.focus();
-  };
+  let visibleCards = playerCards;
   function drawCards() {
     const query = normalize($("#card-search").value.trim());
     const color = $("#card-color").value;
-    const visible = collection.filter(({ item }) => {
+    const visible = (visibleCards = playerCards.filter((card) => {
       const mana = [
-        ...item.mana.filter((symbol) => /^[WUBRG]$/.test(symbol)),
-        ...[...item.habilidade.matchAll(/\{([WUBRG])\}/g)].map(
+        ...card.mana.filter((symbol) => /^[WUBRG]$/.test(symbol)),
+        ...Array.from(
+          card.habilidade.matchAll(/\{([WUBRG])\}/g),
           ([, symbol]) => symbol,
         ),
       ];
       return (
         (!color || (color === "C" ? !mana.length : mana.includes(color))) &&
-        normalize([item.nome, item.tipo, item.habilidade].join(" ")).includes(
-          query,
-        )
+        normalize(
+          [card.nome, card.tipo, card.stand, card.habilidade].join(" "),
+        ).includes(query)
       );
-    });
+    }));
     $("#card-count").textContent =
-      `${visible.length} de ${collection.length} cartas`;
-    const sections = [
-      ["#cards", ({ spell }) => !spell],
-      ["#walker-cards", ({ item }) => Boolean(item.lealdade)],
-      ["#spell-cards", ({ spell, item }) => spell && !item.lealdade],
-    ];
-    for (const [selector, matches] of sections) {
-      $(selector).innerHTML =
-        visible
-          .filter(matches)
-          .map(({ item, index, spell }) => card(item, index, false, spell))
-          .join("") ||
-        '<p class="empty">Nenhuma carta desta seção corresponde à busca.</p>';
-    }
-    drawPack();
+      `${visible.length} de ${playerCards.length} cartas`;
+    $("#walker-cards").innerHTML =
+      visible
+        .map((card) => {
+          const { preview } = cardFiles(card);
+          return `<article class="player-card"><button type="button" data-card="${esc(card.id)}" aria-label="Ampliar carta de ${esc(card.nome)}"><img loading="lazy" src="${esc(assetUrl(preview))}" width="560" height="784" alt=""></button><h2>${esc(card.nome)}</h2></article>`;
+        })
+        .join("") ||
+      '<p class="empty">Nenhuma carta encontrada com esses filtros.</p>';
   }
   $("#card-search").addEventListener("input", drawCards);
   $("#card-color").addEventListener("change", drawCards);
   drawCards();
   const viewer = $("#viewer");
+  let cardMode = null;
   let mediaList = [],
     mediaIndex = 0,
     lastFocus = null;
@@ -535,6 +484,8 @@ async function startGuild() {
     unlock("relic");
   }
   function showMedia(g, list = [g]) {
+    cardMode = null;
+    $("#prev-media").disabled = $("#next-media").disabled = false;
     mediaList = list;
     mediaIndex = Math.max(
       0,
@@ -543,27 +494,40 @@ async function startGuild() {
     drawViewer();
   }
   function stepMedia(n) {
+    if (cardMode) {
+      const i = visibleCards.findIndex((c) => c.id === cardMode);
+      const next = visibleCards[i + n];
+      if (next) showCard(next.id);
+      return;
+    }
     if (mediaIndex + n >= 0 && mediaIndex + n < mediaList.length) {
       mediaIndex += n;
       drawViewer();
     }
   }
-  function showCard(i, spell = false) {
-    const m = (spell ? data.magicas : data.membros)[i];
-    if (!m) return;
+  function showCard(id) {
+    const card = playerCards.find((player) => player.id === id);
+    if (!card) return;
     mediaList = [];
-    $("#viewer-nav").hidden = true;
-    $("#viewer-label").textContent = "Coleção de fãs";
-    const localPrint =
-      localCardsAvailable && !spell
-        ? `<a class="btn secondary" href="assets/local/cartas/SCB-${String(m.numero).padStart(3, "0")}.png" download>PNG do Card Conjurer</a>`
-        : "";
-    const sourceArt = m.arteOriginal
-      ? `<a class="btn secondary" href="${esc(assetUrl(m.arteOriginal))}">Ver arte original</a>`
-      : "";
+    cardMode = card.id;
+    const list = visibleCards.some((c) => c.id === card.id) ? visibleCards : [card];
+    const at = list.findIndex((c) => c.id === card.id);
+    $("#viewer-nav").hidden = list.length <= 1;
+    $("#viewer-index").textContent = `${at + 1} / ${list.length}`;
+    $("#prev-media").disabled = at <= 0;
+    $("#next-media").disabled = at >= list.length - 1;
+    $("#viewer-label").textContent = card.nome;
+    const { png, large } = cardFiles(card);
     $("#viewer-body").innerHTML =
-      card(m, i, true, spell) +
-      `<p class="card-actions">${spell ? "" : `<button class="btn secondary" data-edit-one="${i}">Editar esta carta</button>`}<button class="btn primary" data-download-card="${i}" data-spell-kind="${spell}">Salvar PNG</button>${localPrint}${sourceArt}</p>`;
+      `<figure class="rendered-card"><img class="card-print" src="${esc(assetUrl(large))}" width="1005" height="1407" alt="Carta de ${esc(card.nome)}, Planeswalker Full Art renderizado no Card Conjurer"><figcaption>
+      <div class="card-actions"><a class="btn primary" href="${esc(assetUrl(png))}" download>Baixar PNG</a>
+      ${card.arteOriginal ? `<a class="btn secondary" href="${esc(assetUrl(card.arteOriginal))}">Ver ilustração original</a>` : ""}</div>
+      <details><summary>Descrição em texto</summary><p>${esc(card.tipo)} · Lealdade inicial ${esc(card.lealdade)}</p>
+      <ul>${card.habilidade
+        .split("\n")
+        .map((line) => `<li>${esc(line)}</li>`)
+        .join("")}</ul></details>
+      </figcaption></figure>`;
     openViewer();
     unlock("card");
   }
@@ -574,11 +538,22 @@ async function startGuild() {
     if (e.target === viewer) viewer.close();
   });
   viewer.addEventListener("close", () => {
+    cardMode = null;
     $("#viewer-body").innerHTML = "";
     if (!editor.open && lastFocus?.isConnected) lastFocus.focus();
   });
+  let touchX = null;
+  viewer.addEventListener("touchstart", (e) => {
+    touchX = e.touches.length === 1 ? e.touches[0].clientX : null;
+  }, { passive: true });
+  viewer.addEventListener("touchend", (e) => {
+    if (touchX === null || e.target.closest("video, details")) return;
+    const dx = e.changedTouches[0].clientX - touchX;
+    touchX = null;
+    if (Math.abs(dx) > 60) stepMedia(dx < 0 ? 1 : -1);
+  }, { passive: true });
   viewer.addEventListener("keydown", (e) => {
-    if (!mediaList.length || e.target.tagName === "VIDEO") return;
+    if ((!mediaList.length && !cardMode) || e.target.tagName === "VIDEO") return;
     if (e.key === "ArrowRight") {
       e.preventDefault();
       stepMedia(1);
@@ -588,56 +563,6 @@ async function startGuild() {
       stepMedia(-1);
     }
   });
-  let lastCard = -1,
-    lastMeme = -1;
-  const jokeContexts = {
-    "meme-1": "Quando alguém diz que o plano é infalível.",
-    "meme-2": "Quando a terceira remoção da mesa também é no seu bicho.",
-    "meme-3": "Quando seu comandante volta direto pra zona de comando.",
-  };
-  const homeJokeButtons = $$("[data-home-joke]");
-  for (const button of homeJokeButtons) {
-    button.onclick = () => {
-      const id = button.dataset.homeJoke;
-      const joke = window.GUILDA.memes.find((entry) => entry.id === id);
-      $("#home-joke-context").textContent = jokeContexts[id];
-      $("#home-joke-quote").textContent = `“${joke.titulo}”`;
-      $("#home-joke-art").src = assetUrl(joke.foto);
-      homeJokeButtons.forEach((choice) =>
-        choice.setAttribute("aria-pressed", String(choice === button)),
-      );
-      unlock("meme");
-    };
-  }
-  function randomIndex(n, last) {
-    if (n < 2) return 0;
-    let i = Math.floor(Math.random() * (n - 1));
-    return i >= last && last >= 0
-      ? i + 1
-      : last < 0
-        ? Math.floor(Math.random() * n)
-        : i;
-  }
-  $("#draw-card").onclick = () => {
-    lastCard = randomIndex(collection.length, lastCard);
-    const { index, spell } = collection[lastCard];
-    showCard(index, spell);
-  };
-  $("#meme-grid").innerHTML = data.memes.map((g) => tile(g, true)).join("");
-  $("#random-meme").onclick = () => {
-    lastMeme = randomIndex(data.memes.length, lastMeme);
-    showMedia(data.memes[lastMeme], data.memes);
-    unlock("meme");
-  };
-  $("#random-quote").onclick = () => {
-    const list = [
-      ...data.memes.map((g) => g.titulo),
-      ...data.frases.map((g) => g.titulo),
-    ];
-    $("#quote").textContent =
-      "“" + list[Math.floor(Math.random() * list.length)] + "”";
-    unlock("meme");
-  };
   function drawEntries() {
     const map = {
       historias: [
@@ -656,7 +581,6 @@ async function startGuild() {
         "champions",
         "Nenhum resultado de torneio confirmado. Registre os campeões na Oficina.",
       ],
-      frases: ["quotes", ""],
     };
     for (const [k, [id, empty]] of Object.entries(map)) {
       const list = data[k];
@@ -671,7 +595,6 @@ async function startGuild() {
   const achievementInfo = {
     relic: ["Arqueólogo", "Abrir uma foto ou vídeo."],
     card: ["Planeswalker", "Inspecionar uma carta."],
-    meme: ["Mestre do caos", "Sortear um meme ou frase."],
     dice: ["Crítico?", "Rolar um dado."],
     life: ["Comandante", "Alterar a vida na mesa."],
     fav: ["Colecionador", "Favoritar uma memória."],
@@ -696,6 +619,7 @@ async function startGuild() {
   let sides = 20,
     rolls = [];
   const diceSides = [4, 6, 8, 10, 12, 20, 100];
+  const dice3d=initDice3D($("#dice-canvas"));
   function drawDice() {
     $("#dice-choices").innerHTML = diceSides
       .map(
@@ -704,6 +628,7 @@ async function startGuild() {
       )
       .join("");
     $("#roll").textContent = "Rolar d" + sides;
+    dice3d.preview(sides);
   }
   drawDice();
   function clamp(n, min, max, f) {
@@ -717,25 +642,27 @@ async function startGuild() {
     $("#dice-mod").value = m;
     let values = Array.from(
         { length: q },
-        () => 1 + Math.floor(Math.random() * sides),
+        () => scbDie(sides),
       ),
       sum = values.reduce((a, b) => a + b, 0) + m;
     const result = $("#dice-result");
-    result.textContent = sum;
-    result.classList.remove("rolling");
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() => result.classList.add("rolling")),
-    );
-    const desc = `${q}d${sides}${m >= 0 ? "+" : ""}${m}: [${values.join(", ")}] = ${sum}`;
-    $("#dice-detail").textContent = desc;
-    rolls.unshift(desc);
-    rolls = rolls.slice(0, 5);
-    $("#roll-history").innerHTML = rolls
-      .map((r) => `<li>${esc(r)}</li>`)
-      .join("");
-    unlock("dice");
+    const rolledSides=sides, button=$("#roll");
+    button.disabled=true;result.textContent="…";$("#dice-detail").textContent="Rolando…";
+    $$("[data-dice]").forEach(b=>b.disabled=true);
+    dice3d.animate(rolledSides,values,()=>{
+      result.textContent=sum;const desc=`${q}d${rolledSides}${m>=0?"+":""}${m}: [${values.join(", ")}] = ${sum}`;
+      $("#dice-detail").textContent=desc+(q>4||rolledSides===100&&q>2?" · A animação mostra parte dos dados.":"");rolls.unshift(desc);rolls=rolls.slice(0,5);
+      $("#roll-history").innerHTML=rolls.map(r=>`<li>${esc(r)}</li>`).join("");
+      button.disabled=false;$$("[data-dice]").forEach(b=>b.disabled=false);unlock("dice");
+    });
   };
-  initCommander({ storage, escape: esc, unlock });
+  const commander = initCommander({ storage, escape: esc, unlock });
+  const kingdoms = initKingdoms({ storage, commander });
+  const kingdomsOnline = initKingdomsOnline({ commander });
+  const draws=initDraws({storage,commander});
+  initSessionTools({storage,commander,kingdoms});
+  initTournaments({storage,commander});
+  initTableMode();
   const editor = $("#editor");
   let editorFocus;
   function openEditor(title, html) {
@@ -748,53 +675,11 @@ async function startGuild() {
   $("#close-editor").onclick = () => editor.close();
   editor.addEventListener("close", () => {
     if (editorFocus?.isConnected) editorFocus.focus();
-    else if (route === "membros") $("#edit-cards").focus();
   });
-  function cardEditor(i = 0) {
-    const m = data.membros[i];
-    const field = (name, label, value, max = 120) =>
-      `<label>${label}<input required name="${name}" maxlength="${max}" value="${esc(value)}"></label>`;
-    const html = `<form id="card-form" class="editor-form"><label>Escolher carta<select id="edit-index">${data.membros.map((m, j) => `<option value="${j}" ${j === i ? "selected" : ""}>${esc(m.nome)}</option>`).join("")}</select></label>${field("nome", "Nome da carta", m.nome, 48)}${field("tipo", "Tipo da criatura", m.tipo, 40)}<label>Habilidade<textarea required name="habilidade" maxlength="240">${esc(m.habilidade)}</textarea></label>${field("frase", "Frase", m.frase, 90)}<div class="two">${field("mana", "Mana (ex.: 2 W G)", m.mana.join(" "), 18)}${field("poder", "Poder/resistência", m.poder, 12)}</div><div class="two"><label>Cor 1<input type="color" name="ca" value="${esc(m.cores[0])}"></label><label>Cor 2<input type="color" name="cb" value="${esc(m.cores[1])}"></label></div><p class="muted">Retratos são editáveis no arquivo data.js. Alterações aqui são locais; exporte para compartilhar.</p><button class="btn primary" type="submit">Salvar carta</button></form>`;
-    if (editor.open) {
-      $("#editor-body").innerHTML = html;
-    } else openEditor("Editar coleção", html);
-    $("#edit-index").onchange = (e) => cardEditor(Number(e.target.value));
-    $("#card-form").onsubmit = (e) => {
-      e.preventDefault();
-      const f = new FormData(e.target),
-        mana = String(f.get("mana")).trim().toUpperCase().split(/\s+/);
-      if (!/^-?\d{1,2}\/-?\d{1,2}$/.test(f.get("poder"))) {
-        toast("Use o formato 3/4 para poder e resistência.");
-        return;
-      }
-      if (
-        !mana.every((x) => /^(\d{1,2}|[WUBRGX])$/.test(x)) ||
-        mana.length > 6
-      ) {
-        toast("Use até seis símbolos de mana válidos.");
-        return;
-      }
-      Object.assign(m, {
-        nome: f.get("nome"),
-        tipo: f.get("tipo"),
-        habilidade: f.get("habilidade"),
-        frase: f.get("frase"),
-        mana,
-        poder: f.get("poder"),
-        cores: [f.get("ca"), f.get("cb")],
-      });
-      save();
-      drawCards();
-      editor.close();
-      toast("Carta atualizada. Exporte o conteúdo para publicar.");
-    };
-  }
-  $("#edit-cards").onclick = () => cardEditor();
-  $("#open-editor").onclick = () => cardEditor();
   $("#add-entry").onclick = () => {
     openEditor(
       "Novo registro",
-      `<form id="entry-form" class="editor-form"><label>Seção<select name="section"><option value="historias">Histórias de RPG</option><option value="personagens">Personagens</option><option value="decks">Decks</option><option value="campeoes">Hall da fama</option><option value="frases">Frases lendárias</option></select></label><label>Título<input required name="title" maxlength="120"></label><label>Descrição<textarea name="text" maxlength="2500"></textarea></label><button class="btn primary" type="submit">Adicionar registro</button></form>`,
+      `<form id="entry-form" class="editor-form"><label>Seção<select name="section"><option value="historias">Histórias de RPG</option><option value="personagens">Personagens</option><option value="decks">Decks</option><option value="campeoes">Hall da fama</option></select></label><label>Título<input required name="title" maxlength="120"></label><label>Descrição<textarea name="text" maxlength="2500"></textarea></label><button class="btn primary" type="submit">Adicionar registro</button></form>`,
     );
     $("#entry-form").onsubmit = (e) => {
       e.preventDefault();
@@ -833,43 +718,11 @@ async function startGuild() {
       "Conteúdo exportado. Para publicar, siga as instruções no README.";
   };
   function validateEdits(d) {
-    if (
-      !d ||
-      typeof d !== "object" ||
-      !Array.isArray(d.membros) ||
-      d.membros.length !== original.membros.length
-    )
-      throw Error("Coleção incompatível.");
-    const out = {
-      membros: d.membros.map((m, i) => {
-        if (
-          !m ||
-          !["nome", "tipo", "habilidade", "frase", "poder"].every(
-            (k) => typeof m[k] === "string",
-          ) ||
-          !Array.isArray(m.mana) ||
-          m.mana.length > 6 ||
-          !m.mana.every(
-            (x) => typeof x === "string" && /^(\d{1,2}|[WUBRGX])$/.test(x),
-          ) ||
-          !Array.isArray(m.cores) ||
-          m.cores.length !== 2 ||
-          !m.cores.every((x) => /^#[a-fA-F0-9]{6}$/.test(x))
-        )
-          throw Error("Carta inválida.");
-        return {
-          ...original.membros[i],
-          nome: m.nome.slice(0, 48),
-          tipo: m.tipo.slice(0, 40),
-          habilidade: m.habilidade.slice(0, 240),
-          frase: m.frase.slice(0, 90),
-          poder: m.poder.slice(0, 12),
-          mana: m.mana,
-          cores: m.cores,
-        };
-      }),
-    };
-    for (const k of editable.slice(1)) {
+    if (!d || typeof d !== "object" || Array.isArray(d))
+      throw Error("Backup incompatível.");
+    const out = {};
+    for (const k of editable) {
+      if (k === "frases" && !Object.hasOwn(d, k)) continue;
       if (
         !Array.isArray(d[k]) ||
         d[k].length > 500 ||
@@ -906,7 +759,6 @@ async function startGuild() {
       const ed = validateEdits(JSON.parse(await f.text()));
       applyEdits(ed);
       save();
-      drawCards();
       drawEntries();
       toast("Conteúdo importado.");
     } catch (err) {
@@ -926,8 +778,10 @@ async function startGuild() {
         const list =
           route === "memorias"
             ? filtered
-            : route === "memes"
-              ? data.memes
+            : route === "galeria"
+              ? galleryPortraits.includes(g)
+                ? galleryPortraits
+                : galleryGroups
               : [g];
         showMedia(g, list.includes(g) ? list : [g]);
       }
@@ -962,16 +816,8 @@ async function startGuild() {
       $("#cat").value = d.game;
       drawGallery();
       location.hash = "memorias";
-    } else if (d.card !== undefined) {
-      showCard(Number(d.card));
-    } else if (d.spell !== undefined) {
-      showCard(Number(d.spell), true);
-    } else if (d.downloadCard !== undefined) {
-      exportCard(Number(d.downloadCard), d.spellKind === "true");
-    } else if (d.editOne !== undefined) {
-      viewer.close();
-      cardEditor(Number(d.editOne));
-      editorFocus = lastFocus;
+    } else if (d.card) {
+      showCard(d.card);
     } else if (d.dice) {
       sides = Number(d.dice);
       drawDice();
@@ -981,173 +827,6 @@ async function startGuild() {
     }
   });
   navigate();
-
-  async function exportCard(i, spell = false) {
-    const m = (spell ? data.magicas : data.membros)[i];
-    if (!m) return;
-    try {
-      const img = new Image();
-      img.src = original.artesExportacao?.[m.foto] || assetUrl(m.foto);
-      await img.decode();
-      const canvas = document.createElement("canvas");
-      canvas.width = 1860;
-      canvas.height = 2600;
-      const c = canvas.getContext("2d");
-      c.scale(2.5, 2.5);
-      const rect = (x, y, w, h, fill, stroke) => {
-        c.fillStyle = fill;
-        c.fillRect(x, y, w, h);
-        if (stroke) {
-          c.strokeStyle = stroke;
-          c.lineWidth = 3;
-          c.strokeRect(x, y, w, h);
-        }
-      };
-      const txt = (v, x, y, font, color = "#231f19") => {
-        c.font = font;
-        c.fillStyle = color;
-        c.fillText(v, x, y);
-      };
-      function wrap(v, maxWidth, font) {
-        c.font = font;
-        const out = [];
-        for (const para of String(v).split("\n")) {
-          let line = "";
-          for (const word of para.split(/\s+/)) {
-            if (c.measureText(line + " " + word).width > maxWidth && line) {
-              out.push(line);
-              line = word;
-            } else line += (line ? " " : "") + word;
-          }
-          out.push(line);
-        }
-        return out;
-      }
-      const grad = c.createLinearGradient(0, 0, 744, 1040);
-      grad.addColorStop(0, m.cores[0]);
-      grad.addColorStop(1, m.cores[1]);
-      rect(0, 0, 744, 1040, "#111611");
-      rect(18, 18, 708, 1004, grad);
-      rect(42, 42, 660, 76, "#f4ead1", "#413828");
-      let titleFont = 36;
-      const titleWidth = 635 - 39 * m.mana.length;
-      while (titleFont > 17) {
-        c.font = `bold ${titleFont}px Georgia`;
-        if (c.measureText(m.nome).width < titleWidth) break;
-        titleFont--;
-      }
-      txt(m.nome, 54, 89, `bold ${titleFont}px Georgia`);
-      const manaColors = {
-        W: "#fff8d8",
-        U: "#99c8df",
-        B: "#aaa0b2",
-        R: "#e9a18a",
-        G: "#9bc8a5",
-      };
-      m.mana.forEach((x, j) => {
-        const xx = 675 - (m.mana.length - 1 - j) * 38;
-        c.beginPath();
-        c.arc(xx, 80, 17, 0, 2 * Math.PI);
-        c.fillStyle = manaColors[x] || "#c7c4b3";
-        c.fill();
-        c.strokeStyle = "#443d32";
-        c.stroke();
-        c.textAlign = "center";
-        txt(symbols[x] || x, xx, 86, "bold 19px system-ui");
-        c.textAlign = "left";
-      });
-      rect(42, 130, 660, 430, "#292e27", "#413828");
-      const scale = Math.max(660 / img.width, 430 / img.height),
-        sw = 660 / scale,
-        sh = 430 / scale;
-      c.drawImage(
-        img,
-        (img.width - sw) / 2,
-        (img.height - sh) * 0.38,
-        sw,
-        sh,
-        42,
-        130,
-        660,
-        430,
-      );
-      rect(42, 572, 660, 54, "#f4ead1", "#413828");
-      const type = spell ? m.tipo : "Criatura Lendária — " + m.tipo;
-      let ts = 26;
-      c.font = `bold ${ts}px Georgia`;
-      while (c.measureText(type).width > 630 && ts > 15) {
-        ts--;
-        c.font = `bold ${ts}px Georgia`;
-      }
-      txt(type, 55, 606, `bold ${ts}px Georgia`);
-      rect(42, 638, 660, 300, "#f4ead1", "#413828");
-      let fs = 27,
-        lines,
-        quote;
-      do {
-        lines = wrap(
-          m.habilidade
-            .replace(/\{T\}/g, "↷")
-            .replace(
-              /\{(\d+|[WUBRG])\}/g,
-              (_, symbol) => symbols[symbol] || "(" + symbol + ")",
-            ),
-          620,
-          `${fs}px Georgia`,
-        );
-        quote = m.frase
-          ? wrap("“" + m.frase + "”", 620, `italic ${fs - 2}px Georgia`)
-          : [];
-        if ((lines.length + quote.length) * (fs + 6) + 24 < 275 || fs <= 15)
-          break;
-        fs--;
-      } while (true);
-      let y = 675;
-      lines.forEach((l) => {
-        txt(l, 60, y, `${fs}px Georgia`);
-        y += fs + 6;
-      });
-      y += 15;
-      quote.forEach((l) => {
-        txt(l, 60, y, `italic ${fs - 2}px Georgia`);
-        y += fs + 6;
-      });
-      txt(
-        `SCB ${String(m.numero).padStart(3, "0")} · ${m.raridade.toUpperCase()} · NÃO OFICIAL`,
-        43,
-        982,
-        "bold 19px system-ui",
-        "#151a13",
-      );
-      const emblem = new Image();
-      emblem.src = "assets/edicao/simbolo.png";
-      if (location.protocol !== "file:") {
-        await emblem.decode();
-        c.drawImage(emblem, 650, 578, 43, 43);
-      }
-      if (m.poder || m.lealdade) {
-        rect(584, 949, 118, 58, "#f4ead1", "#413828");
-        c.textAlign = "center";
-        txt(m.poder || String(m.lealdade), 643, 988, "bold 32px Georgia");
-        c.textAlign = "left";
-      }
-      canvas.toBlob((blob) => {
-        if (!blob) {
-          toast("Não foi possível gerar a imagem.");
-          return;
-        }
-        const url = URL.createObjectURL(blob),
-          a = document.createElement("a");
-        a.href = url;
-        a.download = normalize(m.nome).replace(/[^a-z0-9]+/g, "-") + ".png";
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 5000);
-        toast("Imagem da carta gerada.");
-      }, "image/png");
-    } catch (err) {
-      toast("Não foi possível exportar a carta neste navegador.");
-    }
-  }
 }
 startGuild().catch((error) => {
   console.error(error);

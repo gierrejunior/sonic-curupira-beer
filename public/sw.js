@@ -1,0 +1,105 @@
+"use strict";
+// Generated revision and allowlist. Never cache API requests, credentials, personal media or downloads.
+const REVISION = '1ae08afc15966b77';
+const FILES = [
+  "index.html",
+  "style.css",
+  "data.js",
+  "commander.js",
+  "kingdoms.js",
+  "online-config.js",
+  "kingdoms-online.js",
+  "table-mode.js",
+  "draws.js",
+  "session-tools.js",
+  "tournaments.js",
+  "dice-3d.js",
+  "gallery19.js",
+  "app.js",
+  "ambient21.js",
+  "pwa.js",
+  "manifest.webmanifest",
+  "assets/edicao/arquiteta.webp",
+  "assets/edicao/bga-plataforma.webp",
+  "assets/edicao/brasao-capa.webp",
+  "assets/edicao/brasao.webp",
+  "assets/edicao/campea.webp",
+  "assets/edicao/cartas/SCB-013-hd.webp",
+  "assets/edicao/cartas/SCB-013.webp",
+  "assets/edicao/cartas/SCB-014-hd.webp",
+  "assets/edicao/cartas/SCB-014.webp",
+  "assets/edicao/cartas/SCB-015-hd.webp",
+  "assets/edicao/cartas/SCB-015.webp",
+  "assets/edicao/cartas/SCB-016-hd.webp",
+  "assets/edicao/cartas/SCB-016.webp",
+  "assets/edicao/cartas/SCB-017-hd.webp",
+  "assets/edicao/cartas/SCB-017.webp",
+  "assets/edicao/cartas/SCB-018-hd.webp",
+  "assets/edicao/cartas/SCB-018.webp",
+  "assets/edicao/cartas/SCB-019-hd.webp",
+  "assets/edicao/cartas/SCB-019.webp",
+  "assets/edicao/cartas/SCB-020-hd.webp",
+  "assets/edicao/cartas/SCB-020.webp",
+  "assets/edicao/cartas/SCB-021-hd.webp",
+  "assets/edicao/cartas/SCB-021.webp",
+  "assets/edicao/commander-tts.webp",
+  "assets/edicao/cronicas.webp",
+  "assets/edicao/cronista.webp",
+  "assets/edicao/estrategista.webp",
+  "assets/edicao/ferramentas.webp",
+  "assets/edicao/glink-avatar.webp",
+  "assets/edicao/glink.webp",
+  "assets/edicao/guardiao.webp",
+  "assets/edicao/kingdoms/bandido.webp",
+  "assets/edicao/kingdoms/bobo.webp",
+  "assets/edicao/kingdoms/cavaleiro.webp",
+  "assets/edicao/kingdoms/rei.webp",
+  "assets/edicao/kingdoms/usurpador.webp",
+  "assets/edicao/kingdoms/verso.webp",
+  "assets/edicao/link-dev.webp",
+  "assets/edicao/magic-partida-da-guilda.webp",
+  "assets/edicao/mesa.webp",
+  "assets/edicao/mestre.webp",
+  "assets/edicao/munchkin-caixa.webp",
+  "assets/edicao/pocket-batalha.webp",
+  "assets/edicao/ragnarok-captura.webp",
+  "assets/edicao/replay-foc.webp",
+  "assets/edicao/replay-fortnite.webp",
+  "assets/edicao/republic-referencia.webp",
+  "assets/edicao/rift-2014.webp",
+  "assets/edicao/robin-tritao.webp",
+  "assets/edicao/sea-of-thieves.webp",
+  "assets/edicao/simulator-partida.webp",
+  "assets/edicao/taverna-768.webp",
+  "assets/edicao/taverna-oficial.webp",
+  "assets/edicao/taverna.webp",
+  "assets/edicao/terraforming-mars.webp",
+  "assets/edicao/tormenta-livro.webp",
+  "assets/fonts/dm-sans-latin-wght-normal.woff2",
+  "assets/fonts/fraunces-latin-wght-italic.woff2",
+  "assets/fonts/fraunces-latin-wght-normal.woff2",
+  "assets/pwa/icon-180.png",
+  "assets/pwa/icon-192.png",
+  "assets/pwa/icon-512-maskable.png",
+  "assets/pwa/icon-512.png"
+];
+const SCOPE = new URL(self.registration.scope);
+const PREFIX = 'scb-shell:'+SCOPE.pathname+':';
+const CACHE = PREFIX+REVISION;
+const urls = new Set(FILES.map(p=>new URL(p,SCOPE).href));
+const index = new URL('index.html',SCOPE).href;
+self.addEventListener('install',event=>{
+  event.waitUntil((async()=>{const cache=await caches.open(CACHE);try{await cache.addAll([...urls].map(u=>new Request(u,{cache:'reload',credentials:'omit'})));}catch(err){await caches.delete(CACHE);throw err;}})());
+});
+self.addEventListener('activate',event=>{
+  event.waitUntil((async()=>{for(const name of await caches.keys())if(name.startsWith(PREFIX)&&name!==CACHE)await caches.delete(name);await self.clients.claim();})());
+});
+self.addEventListener('message',event=>{if(event.data?.type==='SCB_ACTIVATE')self.skipWaiting();});
+self.addEventListener('fetch',event=>{
+  const req=event.request,u=new URL(req.url);
+  if(req.method!=='GET'||u.origin!==SCOPE.origin||!u.pathname.startsWith(SCOPE.pathname)||u.search||req.headers.has('Authorization')||req.headers.has('Range'))return;
+  // Hash routes are not sent over HTTP. All public routes share the same cached HTML.
+  const shell=req.mode==='navigate'&&(u.href===SCOPE.href||u.href===index);
+  if(!shell&&!urls.has(u.href))return;
+  event.respondWith((async()=>{const cache=await caches.open(CACHE);const cached=await cache.match(shell?index:u.href);return cached||fetch(req);})());
+});

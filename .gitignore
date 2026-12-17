@@ -1,19 +1,55 @@
-# Only the reviewed public edition belongs in this repository.
+# Only the reviewed public edition and its tooling belong in this repository.
+# Private media (backend/private-gallery, backend/gift-portraits, site/assets/local, site/assets/arquivo),
+# databases, keys, ZIPs and personal notes stay out.
 /*
 !/.gitignore
 !/README.md
+!/LEIA-ME-1.0.md
+!/Dockerfile
+!/compose.yaml
 !/.github/
 !/.github/workflows/
 !/.github/workflows/pages.yml
+
+# Public edition published by GitHub Pages (built from site/; checked by the workflow)
+!/public/
+/public/**/*.zip
+/public/**/*.sqlite3
+/public/**/.env*
+
+# Backend code and tests (no media, no database)
+!/backend/
+/backend/*
+!/backend/server.py
+!/backend/test_*.py
+!/backend/test_*.cjs
+
+# Tools
+!/tools/
+/tools/*
+!/tools/*.py
+!/tools/sw-template.js
+!/tools/planeswalkers.json
+
+# Editable sources of the public edition (duplicate binaries live in public/)
 !/site/
 /site/*
 !/site/index.html
 !/site/style.css
 !/site/app.js
 !/site/commander.js
+!/site/kingdoms.js
 !/site/data.js
 !/site/README.md
 !/site/assets/
 /site/assets/*
 !/site/assets/edicao/
+/site/assets/edicao/cartas/
+/site/assets/edicao/kingdoms/
 !/site/assets/fonts/
+
+*.sqlite3
+*.db
+.env
+.env.*
+__pycache__/
