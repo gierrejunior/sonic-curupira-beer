@@ -1,0 +1,664 @@
+[
+  {
+    "id": "m000",
+    "titulo": "Um registro dos primeiros encontros",
+    "cat": "Encontros",
+    "ano": "2015",
+    "contain": false,
+    "album": "memorias",
+    "foto": "m000.webp"
+  },
+  {
+    "id": "m001",
+    "titulo": "Livros, fichas e dados",
+    "cat": "RPG",
+    "ano": "2017",
+    "contain": false,
+    "album": "memorias",
+    "foto": "m001.webp"
+  },
+  {
+    "id": "m002",
+    "titulo": "Material de campanha",
+    "cat": "RPG",
+    "ano": "2017",
+    "contain": false,
+    "album": "memorias",
+    "foto": "m002.webp"
+  },
+  {
+    "id": "m003",
+    "titulo": "Mesa de RPG",
+    "cat": "RPG",
+    "ano": "2017",
+    "contain": false,
+    "album": "memorias",
+    "foto": "m003.webp"
+  },
+  {
+    "id": "m004",
+    "titulo": "A galera na mesa",
+    "cat": "RPG",
+    "ano": "2017",
+    "contain": false,
+    "album": "memorias",
+    "foto": "m004.webp"
+  },
+  {
+    "id": "m005",
+    "titulo": "Mapa de combate I",
+    "cat": "RPG",
+    "ano": "2017",
+    "contain": true,
+    "album": "memorias",
+    "foto": "m005.webp"
+  },
+  {
+    "id": "m006",
+    "titulo": "Mapa de combate II",
+    "cat": "RPG",
+    "ano": "2017",
+    "contain": false,
+    "album": "memorias",
+    "foto": "m006.webp"
+  },
+  {
+    "id": "m007",
+    "titulo": "Mapa de combate III",
+    "cat": "RPG",
+    "ano": "2017",
+    "contain": false,
+    "album": "memorias",
+    "foto": "m007.webp"
+  },
+  {
+    "id": "m008",
+    "titulo": "Miniaturas de papel — duelo",
+    "cat": "RPG",
+    "ano": "2018",
+    "contain": false,
+    "album": "memorias",
+    "foto": "m008.webp"
+  },
+  {
+    "id": "m009",
+    "titulo": "Miniaturas de papel — elenco",
+    "cat": "RPG",
+    "ano": "2018",
+    "contain": false,
+    "album": "memorias",
+    "foto": "m009.webp"
+  },
+  {
+    "id": "m010",
+    "titulo": "Miniaturas de papel — foto original I",
+    "cat": "RPG",
+    "ano": "2018",
+    "contain": false,
+    "album": "memorias",
+    "foto": "m010.webp"
+  },
+  {
+    "id": "m011",
+    "titulo": "Miniaturas de papel — foto original II",
+    "cat": "RPG",
+    "ano": "2018",
+    "contain": false,
+    "album": "memorias",
+    "foto": "m011.webp"
+  },
+  {
+    "id": "m012",
+    "titulo": "Carta de Munchkin I",
+    "cat": "Munchkin",
+    "ano": "2019",
+    "contain": true,
+    "album": "memorias",
+    "foto": "m012.webp"
+  },
+  {
+    "id": "m013",
+    "titulo": "Carta de Munchkin II",
+    "cat": "Munchkin",
+    "ano": "2019",
+    "contain": true,
+    "album": "memorias",
+    "foto": "m013.webp"
+  },
+  {
+    "id": "m014",
+    "titulo": "Carta de Munchkin III",
+    "cat": "Munchkin",
+    "ano": "2019",
+    "contain": true,
+    "album": "memorias",
+    "foto": "m014.webp"
+  },
+  {
+    "id": "m015",
+    "titulo": "Carta de Munchkin IV",
+    "cat": "Munchkin",
+    "ano": "2019",
+    "contain": true,
+    "album": "memorias",
+    "foto": "m015.webp"
+  },
+  {
+    "id": "m016",
+    "titulo": "Encontro com jogos de mesa",
+    "cat": "Encontros",
+    "ano": "2019",
+    "contain": false,
+    "album": "memorias",
+    "foto": "m016.webp"
+  },
+  {
+    "id": "m017",
+    "titulo": "Fight of Characters — clipe I",
+    "cat": "Fight of Characters",
+    "ano": "2019",
+    "contain": false,
+    "album": "memorias",
+    "foto": "m017.webp",
+    "video": "m017-video.mp4"
+  },
+  {
+    "id": "m018",
+    "titulo": "Fight of Characters — clipe II",
+    "cat": "Fight of Characters",
+    "ano": "2019",
+    "contain": false,
+    "album": "memorias",
+    "foto": "m018.webp",
+    "video": "m018-video.mp4"
+  },
+  {
+    "id": "m019",
+    "titulo": "Fight of Characters — clipe III",
+    "cat": "Fight of Characters",
+    "ano": "2019",
+    "contain": false,
+    "album": "memorias",
+    "foto": "m019.webp",
+    "video": "m019-video.mp4"
+  },
+  {
+    "id": "m020",
+    "titulo": "Setup de League of Legends",
+    "cat": "League of Legends",
+    "ano": "2021",
+    "contain": false,
+    "album": "memorias",
+    "foto": "m020.webp"
+  },
+  {
+    "id": "m021",
+    "titulo": "Registro de Fortnite",
+    "cat": "Fortnite",
+    "ano": "2023",
+    "contain": false,
+    "album": "memorias",
+    "foto": "m021.webp"
+  },
+  {
+    "id": "m022",
+    "titulo": "Partida de League of Legends",
+    "cat": "League of Legends",
+    "ano": "2023",
+    "contain": false,
+    "album": "memorias",
+    "foto": "m022.webp"
+  },
+  {
+    "id": "m023",
+    "titulo": "Fortnite — partida gravada",
+    "cat": "Fortnite",
+    "ano": "2023",
+    "contain": false,
+    "album": "memorias",
+    "foto": "m023.webp",
+    "video": "m023-video.mp4"
+  },
+  {
+    "id": "m024",
+    "titulo": "Aventura em Ragnarok Online",
+    "cat": "Ragnarok",
+    "ano": "2024",
+    "contain": false,
+    "album": "memorias",
+    "foto": "m024.webp"
+  },
+  {
+    "id": "m025",
+    "titulo": "Interface de Ragnarok Online I",
+    "cat": "Ragnarok",
+    "ano": "2024",
+    "contain": false,
+    "album": "memorias",
+    "foto": "m025.webp"
+  },
+  {
+    "id": "m026",
+    "titulo": "Interface de Ragnarok Online II",
+    "cat": "Ragnarok",
+    "ano": "2024",
+    "contain": false,
+    "album": "memorias",
+    "foto": "m026.webp"
+  },
+  {
+    "id": "m027",
+    "titulo": "Pokémon no portátil I",
+    "cat": "Pokémon",
+    "ano": "2024",
+    "contain": true,
+    "album": "memorias",
+    "foto": "m027.webp"
+  },
+  {
+    "id": "m028",
+    "titulo": "Ditto no portátil",
+    "cat": "Pokémon",
+    "ano": "2024",
+    "contain": false,
+    "album": "memorias",
+    "foto": "m028.webp"
+  },
+  {
+    "id": "m029",
+    "titulo": "Terraforming Mars no navegador",
+    "cat": "Board Game Arena",
+    "ano": "2024",
+    "contain": false,
+    "album": "memorias",
+    "foto": "m029.webp"
+  },
+  {
+    "id": "m030",
+    "titulo": "Pokémon TCG Pocket — carta I",
+    "cat": "Pokémon",
+    "ano": "2024",
+    "contain": true,
+    "album": "memorias",
+    "foto": "m030.webp"
+  },
+  {
+    "id": "m031",
+    "titulo": "Pokémon TCG Pocket — coleção I",
+    "cat": "Pokémon",
+    "ano": "2024",
+    "contain": true,
+    "album": "memorias",
+    "foto": "m031.webp"
+  },
+  {
+    "id": "m032",
+    "titulo": "Pokémon TCG Pocket — pacotes",
+    "cat": "Pokémon",
+    "ano": "2024",
+    "contain": true,
+    "album": "memorias",
+    "foto": "m032.webp"
+  },
+  {
+    "id": "m033",
+    "titulo": "Pokémon TCG Pocket — coleção II",
+    "cat": "Pokémon",
+    "ano": "2024",
+    "contain": true,
+    "album": "memorias",
+    "foto": "m033.webp"
+  },
+  {
+    "id": "m034",
+    "titulo": "Pokémon TCG Pocket — carta II",
+    "cat": "Pokémon",
+    "ano": "2024",
+    "contain": true,
+    "album": "memorias",
+    "foto": "m034.webp"
+  },
+  {
+    "id": "m035",
+    "titulo": "Mesa de Magic",
+    "cat": "Magic",
+    "ano": "2025",
+    "contain": false,
+    "album": "memorias",
+    "foto": "m035.webp"
+  },
+  {
+    "id": "m036",
+    "titulo": "Deck de Commander",
+    "cat": "Magic",
+    "ano": "2025",
+    "contain": false,
+    "album": "memorias",
+    "foto": "m036.webp"
+  },
+  {
+    "id": "m037",
+    "titulo": "Deck boxes e coleção",
+    "cat": "Magic",
+    "ano": "2025",
+    "contain": false,
+    "album": "memorias",
+    "foto": "m037.webp"
+  },
+  {
+    "id": "m038",
+    "titulo": "Lobby de Fortnite",
+    "cat": "Fortnite",
+    "ano": "2025",
+    "contain": false,
+    "album": "memorias",
+    "foto": "m038.webp"
+  },
+  {
+    "id": "m039",
+    "titulo": "Encontro de jogos",
+    "cat": "Encontros",
+    "ano": "2025",
+    "contain": false,
+    "album": "memorias",
+    "foto": "m039.webp"
+  },
+  {
+    "id": "m040",
+    "titulo": "Encontro ao ar livre",
+    "cat": "Encontros",
+    "ano": "",
+    "contain": false,
+    "album": "memorias",
+    "foto": "m040.webp"
+  },
+  {
+    "id": "m041",
+    "titulo": "Bruno",
+    "cat": "Retrato",
+    "contain": true,
+    "album": "memorias",
+    "foto": "m041.webp"
+  },
+  {
+    "id": "m042",
+    "titulo": "GLink",
+    "cat": "Retrato",
+    "contain": true,
+    "album": "memorias",
+    "foto": "m042.webp"
+  },
+  {
+    "id": "m043",
+    "titulo": "Gabs",
+    "cat": "Retrato",
+    "contain": true,
+    "album": "memorias",
+    "foto": "m043.webp"
+  },
+  {
+    "id": "m044",
+    "titulo": "Robin",
+    "cat": "Retrato",
+    "contain": true,
+    "album": "memorias",
+    "foto": "m044.webp"
+  },
+  {
+    "id": "m045",
+    "titulo": "Sey",
+    "cat": "Retrato",
+    "contain": true,
+    "album": "memorias",
+    "foto": "m045.webp"
+  },
+  {
+    "id": "m046",
+    "titulo": "Leo",
+    "cat": "Retrato",
+    "contain": true,
+    "album": "memorias",
+    "foto": "m046.webp"
+  },
+  {
+    "id": "m047",
+    "titulo": "Bombom",
+    "cat": "Retrato",
+    "contain": true,
+    "album": "memorias",
+    "foto": "m047.webp"
+  },
+  {
+    "id": "m048",
+    "titulo": "Moyses (Yatogi)",
+    "cat": "Retrato",
+    "contain": true,
+    "album": "memorias",
+    "foto": "m048.webp"
+  },
+  {
+    "id": "m049",
+    "titulo": "Bruno",
+    "cat": "Ilustrações dos membros",
+    "contain": true,
+    "album": "personagens",
+    "foto": "m049.webp"
+  },
+  {
+    "id": "m050",
+    "titulo": "GLink",
+    "cat": "Ilustrações dos membros",
+    "contain": true,
+    "album": "personagens",
+    "foto": "m050.webp"
+  },
+  {
+    "id": "m051",
+    "titulo": "Gabs",
+    "cat": "Ilustrações dos membros",
+    "contain": true,
+    "album": "personagens",
+    "foto": "m051.webp"
+  },
+  {
+    "id": "m052",
+    "titulo": "Robin",
+    "cat": "Ilustrações dos membros",
+    "contain": true,
+    "album": "personagens",
+    "foto": "m052.webp"
+  },
+  {
+    "id": "m053",
+    "titulo": "Leo",
+    "cat": "Ilustrações dos membros",
+    "contain": true,
+    "album": "personagens",
+    "foto": "m053.webp"
+  },
+  {
+    "id": "m054",
+    "titulo": "Sey",
+    "cat": "Ilustrações dos membros",
+    "contain": true,
+    "album": "personagens",
+    "foto": "m054.webp"
+  },
+  {
+    "id": "m055",
+    "titulo": "Bombom",
+    "cat": "Ilustrações dos membros",
+    "contain": true,
+    "album": "personagens",
+    "foto": "m055.webp"
+  },
+  {
+    "id": "m056",
+    "titulo": "Moysés",
+    "cat": "Ilustrações dos membros",
+    "contain": true,
+    "album": "personagens",
+    "foto": "m056.webp"
+  },
+  {
+    "id": "m057",
+    "titulo": "Renam",
+    "cat": "Ilustrações dos membros",
+    "contain": true,
+    "album": "personagens",
+    "foto": "m057.webp"
+  },
+  {
+    "id": "m058",
+    "titulo": "Bruno · ilustração completa",
+    "cat": "Retratos da guilda",
+    "contain": true,
+    "album": "memorias",
+    "foto": "m058.webp"
+  },
+  {
+    "id": "m059",
+    "titulo": "GLink · ilustração completa",
+    "cat": "Retratos da guilda",
+    "contain": true,
+    "album": "memorias",
+    "foto": "m059.webp"
+  },
+  {
+    "id": "m060",
+    "titulo": "Gabs · ilustração completa",
+    "cat": "Retratos da guilda",
+    "contain": true,
+    "album": "memorias",
+    "foto": "m060.webp"
+  },
+  {
+    "id": "m061",
+    "titulo": "Robin · ilustração completa",
+    "cat": "Retratos da guilda",
+    "contain": true,
+    "album": "memorias",
+    "foto": "m061.webp"
+  },
+  {
+    "id": "m062",
+    "titulo": "Leo · ilustração completa",
+    "cat": "Retratos da guilda",
+    "contain": true,
+    "album": "memorias",
+    "foto": "m062.webp"
+  },
+  {
+    "id": "m063",
+    "titulo": "Sey · ilustração completa",
+    "cat": "Retratos da guilda",
+    "contain": true,
+    "album": "memorias",
+    "foto": "m063.webp"
+  },
+  {
+    "id": "m064",
+    "titulo": "Bombom · ilustração completa",
+    "cat": "Retratos da guilda",
+    "contain": true,
+    "album": "memorias",
+    "foto": "m064.webp"
+  },
+  {
+    "id": "m065",
+    "titulo": "Moysés · ilustração completa",
+    "cat": "Retratos da guilda",
+    "contain": true,
+    "album": "memorias",
+    "foto": "m065.webp"
+  },
+  {
+    "id": "m066",
+    "titulo": "Renam · ilustração completa",
+    "cat": "Retratos da guilda",
+    "contain": true,
+    "album": "memorias",
+    "foto": "m066.webp"
+  },
+  {
+    "id": "m067",
+    "titulo": "Bruno, Professor das Jogadas Safadas",
+    "cat": "Cartas Planeswalker",
+    "ano": "2026",
+    "contain": true,
+    "album": "memorias",
+    "foto": "m067.webp"
+  },
+  {
+    "id": "m068",
+    "titulo": "GLink, Desenvolvedor da Guilda",
+    "cat": "Cartas Planeswalker",
+    "ano": "2026",
+    "contain": true,
+    "album": "memorias",
+    "foto": "m068.webp"
+  },
+  {
+    "id": "m069",
+    "titulo": "Gabs, dos Rolês Aleatórios",
+    "cat": "Cartas Planeswalker",
+    "ano": "2026",
+    "contain": true,
+    "album": "memorias",
+    "foto": "m069.webp"
+  },
+  {
+    "id": "m070",
+    "titulo": "Robin, Tritão Aquático",
+    "cat": "Cartas Planeswalker",
+    "ano": "2026",
+    "contain": true,
+    "album": "memorias",
+    "foto": "m070.webp"
+  },
+  {
+    "id": "m071",
+    "titulo": "Sey, Guardião do Fôlego",
+    "cat": "Cartas Planeswalker",
+    "ano": "2026",
+    "contain": true,
+    "album": "memorias",
+    "foto": "m071.webp"
+  },
+  {
+    "id": "m072",
+    "titulo": "Leo, Engenheiro Simic",
+    "cat": "Cartas Planeswalker",
+    "ano": "2026",
+    "contain": true,
+    "album": "memorias",
+    "foto": "m072.webp"
+  },
+  {
+    "id": "m073",
+    "titulo": "Bombom, Viajante dos Primórdios",
+    "cat": "Cartas Planeswalker",
+    "ano": "2026",
+    "contain": true,
+    "album": "memorias",
+    "foto": "m073.webp"
+  },
+  {
+    "id": "m074",
+    "titulo": "Renam, Primeiro Fogo",
+    "cat": "Cartas Planeswalker",
+    "ano": "2026",
+    "contain": true,
+    "album": "memorias",
+    "foto": "m074.webp"
+  },
+  {
+    "id": "m075",
+    "titulo": "Moyses Yatogi, Estagiário dos Portais",
+    "cat": "Cartas Planeswalker",
+    "ano": "2026",
+    "contain": true,
+    "album": "memorias",
+    "foto": "m075.webp"
+  }
+]

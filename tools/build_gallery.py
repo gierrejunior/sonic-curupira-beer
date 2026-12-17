@@ -1,4 +1,4 @@
-"""Prepare the private album, never copy it into public/. Run after editing data-local.js."""
+"""Prepare the guild album (opened to the public by the members' decision) in backend/private-gallery and public/assets/galeria. Run after editing data-local.js."""
 from pathlib import Path
 import json, shutil
 root=Path(__file__).resolve().parents[1]; site=root/'site'; out=root/'backend/private-gallery';out.mkdir(exist_ok=True)
@@ -26,4 +26,10 @@ for i,g in enumerate(items):
     manifest.append(entry)
 for p in out.iterdir():
     if p.is_file() and p.name not in keep and p.name!='manifest.json':p.unlink()
-(out/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2));print(len(manifest),'itens privados')
+(out/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2));
+# 1.0: galeria aberta por decisão da guilda (dez/2026) — espelho público em public/assets/galeria
+pub=root/'public/assets/galeria';pub.mkdir(parents=True,exist_ok=True)
+for p in pub.iterdir():
+    if p.is_file() and p.name not in keep and p.name!='manifest.json':p.unlink()
+for name in sorted(keep)+['manifest.json']:shutil.copyfile(out/name,pub/name)
+print(len(manifest),'itens na galeria (backend/private-gallery e public/assets/galeria)')
