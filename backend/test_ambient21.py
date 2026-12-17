@@ -21,7 +21,7 @@ with sync_playwright() as p:
   c=b.new_context(viewport={'width':w,'height':h},service_workers='block',reduced_motion='no-preference');pg=c.new_page();pg.set_default_timeout(5000);errors=[];pg.on('pageerror',lambda e:errors.append(str(e)))
   pg.set_content(str(soup),wait_until='domcontentloaded')
   pg.evaluate("""assets=>{for(const name of ['localStorage','sessionStorage']){const m=new Map();Object.defineProperty(window,name,{value:{getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)}});}window.confirm=()=>true;const replace=()=>document.querySelectorAll('img[src]').forEach(el=>{const val=el.getAttribute('src');if(assets[val])el.src=assets[val]});new MutationObserver(replace).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['src']});replace();}""",assets)
-  for f in files:pg.add_script_tag(content=(pub/f).read_text())
+  for f in files:pg.add_script_tag(content=(pub/f.split('?')[0]).read_text())
   pg.locator('#room-map-title').wait_for()
   assert pg.locator('.guild-room-door').count()==6
   for route,name in ROUTES:

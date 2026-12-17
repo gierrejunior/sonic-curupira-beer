@@ -16,6 +16,8 @@ self.addEventListener('activate',event=>{
 self.addEventListener('message',event=>{if(event.data?.type==='SCB_ACTIVATE')self.skipWaiting();});
 self.addEventListener('fetch',event=>{
   const req=event.request,u=new URL(req.url);
+  // ?v=<hash> only busts the HTTP cache after a deploy; offline, the cached copy of the same file answers it.
+  const versioned=/^\?v=[0-9a-f]{8,}$/.test(u.search);if(versioned)u.search='';
   if(req.method!=='GET'||u.origin!==SCOPE.origin||!u.pathname.startsWith(SCOPE.pathname)||u.search||req.headers.has('Authorization')||req.headers.has('Range'))return;
   // Hash routes are not sent over HTTP. All public routes share the same cached HTML.
   const shell=req.mode==='navigate'&&(u.href===SCOPE.href||u.href===index);

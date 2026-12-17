@@ -13,7 +13,7 @@ style=soup.new_tag('style');style.string=(pub/'style.css').read_text();soup.head
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.environ.get('CHROMIUM','/usr/bin/chromium'),args=['--no-sandbox','--disable-dev-shm-usage']);page=b.new_page(viewport={'width':390,'height':844});errors=[];page.set_default_timeout(3500);page.on('pageerror',lambda e:errors.append(str(e)));page.set_content(str(soup),wait_until='domcontentloaded')
  page.evaluate('''()=>{for(const name of ['localStorage','sessionStorage']){const m=new Map();Object.defineProperty(window,name,{value:{getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)}});}window.confirm=()=>true;}''')
- for f in files:page.add_script_tag(content=(pub/f).read_text())
+ for f in files:page.add_script_tag(content=(pub/f.split('?')[0]).read_text())
  page.evaluate("location.hash='taverna'");page.locator('.tavern-jumps').wait_for();assert not page.locator('#life-grid').is_visible();assert not page.locator('#dice-title').is_visible()
  for target,selector in [('commander','#life-grid'),('dados','#dice-title'),('kingdoms','#kingdoms-host'),('sorteios','#draw-run')]:
   print("Testing",target,flush=True);page.locator(f'.tavern-jumps a[href="#taverna/{target}"]').click();page.locator(selector).wait_for();assert page.locator('.tavern-back').is_visible();assert not page.locator('.tavern-jumps').is_visible();assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),target
