@@ -1,6 +1,6 @@
 "use strict";
 // Generated revision and allowlist. Never cache API requests, credentials, personal media or downloads.
-const REVISION = '752c90af02904e61';
+const REVISION = 'bd894b8d2df7b5c9';
 const FILES = [
   "index.html",
   "style.css",
@@ -56,10 +56,13 @@ const FILES = [
   "assets/edicao/glink.webp",
   "assets/edicao/grimorio.webp",
   "assets/edicao/guardiao.webp",
+  "assets/edicao/guilda-cidade.webp",
   "assets/edicao/guilda-drift.webp",
   "assets/edicao/guilda-festa.webp",
   "assets/edicao/guilda-floresta.webp",
+  "assets/edicao/guilda-ixalan.webp",
   "assets/edicao/guilda-mural.webp",
+  "assets/edicao/guilda-natal.webp",
   "assets/edicao/guilda-ponte.webp",
   "assets/edicao/guilda-portal.webp",
   "assets/edicao/guilda-praca.webp",

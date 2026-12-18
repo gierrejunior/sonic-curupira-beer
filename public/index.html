@@ -24,7 +24,7 @@
     />
     <link rel="icon" href="assets/edicao/brasao.webp" />
     <link rel="stylesheet" href="style.css?v=5aff4e7092" />
-    <link rel="stylesheet" href="guild.css?v=af15332e9c" />
+    <link rel="stylesheet" href="guild.css?v=7e90481c6d" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="apple-touch-icon" href="assets/pwa/icon-180.png" />
   </head>
@@ -195,7 +195,9 @@
         <div class="pagehead pagehead-historia">
           <span class="eyebrow">BIBLIOTECA DA SEDE</span><h1>Crônicas da <em>guilda.</em></h1>
           <p>Foi no RPG que a gente começou. Tem história que a mesa inteira lembra até hoje.</p>
-          <div class="tale-index"><a href="#historia/cobra">A cobra que fazia drift</a><a href="#historia/lobo">O lobo de pedra</a><a href="#historia/festa">A festa do boticário</a><a href="#historia/ponte">A ponte do castelo</a></div>
+          <select class="tale-index" aria-label="Ir para uma história da mesa">
+            <option value="">Escolher uma história</option>
+          </select>
         </div>
         <article class="guild-tale" id="cobra" aria-labelledby="cobra-title">
           <button type="button" data-scene="drift" class="tale-art scene-zoom" aria-label="Ampliar cena da cobra">
@@ -212,7 +214,7 @@
         <article class="guild-tale" id="lobo" aria-labelledby="lobo-title">
           <button type="button" class="tale-art scene-zoom" data-scene="floresta" aria-label="Ampliar cena do lobo">
             <img loading="lazy" width="1344" height="756" src="assets/edicao/guilda-floresta.webp" alt="O samurai estende a mão para o lobo petrificado pela beholder. Ao fundo, o castelo.">
-            <img loading="lazy" width="1344" height="756" src="assets/edicao/guilda-praca.webp" alt="Na praça, os moradores reverenciam o lobo de pedra diante do samurai." hidden>
+            <img loading="lazy" width="1344" height="756" data-chapter="praca" src="assets/edicao/guilda-praca.webp" alt="Na praça, os moradores reverenciam o lobo de pedra diante do samurai." hidden>
           </button>
           <div class="tale-text">
             <span class="eyebrow">RPG de mesa · O samurai do Robin</span>
@@ -258,6 +260,45 @@
             <p>A galera juntou as cordas e jogou a ponta pro mago. Só que ninguém amarrou <strong>um peso na ponta</strong>. O vento levou a corda pro lado, longe da mão dele.</p>
             <p class="tale-end">E o mago caiu.</p>
             <a class="castle-link" href="#historia/lobo">Voltar à história do lobo de pedra →</a>
+          </div>
+        </article>
+        <article class="guild-tale" id="ixalan" aria-labelledby="ixalan-title">
+          <button type="button" data-scene="ixalan" class="tale-art scene-zoom" aria-label="Ampliar cena do porto de Ixalan">
+            <img loading="lazy" width="1344" height="756" src="assets/edicao/guilda-ixalan.webp" alt="O navio atracado ao lado de uma falésia, com o casco visível acima e abaixo da linha d’água.">
+          </button>
+          <div class="tale-text">
+            <span class="eyebrow">RPG de mesa · Desembarque</span>
+            <h2 id="ixalan-title" tabindex="-1">O porto de Ixalan</h2>
+            <p>A gente chegou a uma ilha de Ixalan. O navio atracou e o narrador resolveu dar uma noção do tamanho dele.</p>
+            <p>Da linha d’água pra cima, <strong>20 metros</strong>. Pra baixo, <strong>mais 20</strong>. Quarenta metros de navio, de alto a baixo.</p>
+            <p>O que assustou a mesa inteira foi imaginar o porto. Pra sair do convés direto pro cais, a gente ia desembarcar no alto de uma falésia. E ainda tinha que caber o resto daquele casco lá embaixo!</p>
+            <p class="tale-end">Era pra desembarcar ou fazer rapel?</p>
+          </div>
+        </article>
+        <article class="guild-tale" id="natal" aria-labelledby="natal-title">
+          <button type="button" data-scene="natal" class="tale-art scene-zoom" aria-label="Ampliar cena do novo Noel de Arton">
+            <img loading="lazy" width="1344" height="756" src="assets/edicao/guilda-natal.webp" alt="O personagem do Moyses veste o manto vermelho do novo Noel de Arton.">
+          </button>
+          <div class="tale-text">
+            <span class="eyebrow">RPG de mesa · A mesa de Natal</span>
+            <h2 id="natal-title" tabindex="-1">O novo Noel de Arton</h2>
+            <p>Era uma sessão de Natal. A gente matou o Papai Noel.</p>
+            <p>Só que, pra ter Natal em Arton, alguém precisava assumir o lugar dele. E o Moyses tinha acabado de criar um personagem.</p>
+            <p>Mal deu tempo de estrear o personagem e lá foi o Moyses se sacrificar. <strong>De novo.</strong> Pra salvar o Natal, o recém-chegado assumiu o posto.</p>
+            <p class="tale-end">Arton tinha um novo Noel.</p>
+          </div>
+        </article>
+        <article class="guild-tale" id="cidade" aria-labelledby="cidade-title">
+          <button type="button" data-scene="cidade" class="tale-art scene-zoom" aria-label="Ampliar cena da cidade">
+            <img loading="lazy" width="1344" height="756" src="assets/edicao/guilda-cidade.webp" alt="O personagem do Bruno entra numa casa enquanto uma explosão toma a cidade ao fundo.">
+          </button>
+          <div class="tale-text">
+            <span class="eyebrow">RPG de mesa · As primeiras mesas</span>
+            <h2 id="cidade-title" tabindex="-1">Do outro lado da cidade</h2>
+            <p>O grupo se dividiu e a aventura rendeu duas sessões. No fim de uma delas, a cidade estava virando um ponto de Tormenta e acabou explodindo.</p>
+            <p>O Bruno não sabia de nada. A sessão dele se passava ao mesmo tempo, só que do outro lado daquela mesma cidade. A última ação do personagem dele foi simples.</p>
+            <p class="tale-end">“Vou me esconder em uma casa.”</p>
+            <p>E foi assim que morreu o personagem do Bruno.</p>
           </div>
         </article>
         <div id="stories" class="section"></div>
@@ -608,24 +649,8 @@
         <section class="section guild-records" aria-label="Histórias e registros da Taverna">
           <div class="guild-lore">
             <h2>Histórias da mesa</h2>
-            <div class="lore-spread">
-              <a href="#historia/cobra">
-                <img loading="lazy" src="assets/edicao/guilda-drift.webp" width="1344" height="756" alt="">
-                <span>A cobra que fazia drift <svg class="glyph" aria-hidden="true"><use href="#i-arrow"/></svg></span>
-              </a>
-              <a href="#historia/lobo">
-                <img loading="lazy" src="assets/edicao/guilda-floresta.webp" width="1344" height="756" alt="">
-                <span>O lobo de pedra <svg class="glyph" aria-hidden="true"><use href="#i-arrow"/></svg></span>
-              </a>
-              <a href="#historia/festa">
-                <img loading="lazy" src="assets/edicao/guilda-festa.webp" width="1344" height="756" alt="">
-                <span>A festa do boticário <svg class="glyph" aria-hidden="true"><use href="#i-arrow"/></svg></span>
-              </a>
-              <a href="#historia/ponte">
-                <img loading="lazy" src="assets/edicao/guilda-ponte.webp" width="1344" height="756" alt="">
-                <span>A ponte do castelo <svg class="glyph" aria-hidden="true"><use href="#i-arrow"/></svg></span>
-              </a>
-            </div>
+            <div class="lore-spread"></div>
+            <div class="more-tales"></div>
           </div>
           <div class="record-shelf">
             <h2>Registros da guilda</h2>
@@ -762,7 +787,7 @@
     <script src="tournaments.js?v=65b9fb525c"></script>
     <script src="dice-3d.js?v=722a8ab29f"></script>
     <script src="gallery19.js?v=45af91a6e9"></script>
-    <script src="app.js?v=27fc69fb53"></script>
+    <script src="app.js?v=ef0ff417cd"></script>
     <script src="vivo.js?v=d0ba77c0ad"></script>
     <script src="ambient21.js?v=c30fe63caa"></script>
     <script src="pwa.js?v=253544378d" defer></script>

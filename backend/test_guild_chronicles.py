@@ -43,6 +43,13 @@ def check(browser, folder, width, motion, query=""):
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1"), path
 
         go("inicio")
+        assert find(".header").bounding_box()["height"] <= (51 if width <= 840 else 57)
+        if width <= 840:
+            find("#menu").tap()
+            assert find("#nav").is_visible()
+            find("#menu").tap()
+        else:
+            assert find("#nav a").first.bounding_box()["height"] >= 44
         for selector, photo in [(".hall .scene-zoom", "taverna-oficial.webp"),
                                 (".forest-hall .scene-zoom", "taverna.webp")]:
             find(selector).tap()
@@ -90,12 +97,24 @@ def check(browser, folder, width, motion, query=""):
         assert not find(".iceberg").count()
         assert not find("#add-entry").is_visible()
         assert find(".lore-spread a").count() == 4
-        find('.lore-spread a[href="#historia/festa"]').tap()
+        assert find(".guild-lore a").count() == 7
+        find('.guild-lore a[href="#historia/festa"]').tap()
         find("#festa-title").wait_for()
-        assert "Só anões" in find("#festa").inner_text()
+        for clue in ("Só anões", "desconto", "em segredo"):
+            assert clue in find("#festa").inner_text()
         find("#festa .tale-art").tap()
         assert "guilda-festa" in find("#viewer-body img").get_attribute("src")
         find("#close-viewer").tap()
+        for tale, words in [("ixalan", "mais 20"), ("natal", "novo Noel"), ("cidade", "esconder em uma casa")]:
+            go("historia")
+            find(".tale-index").select_option(tale)
+            page.wait_for_function("key => document.activeElement.id === key+'-title'", arg=tale)
+            article = find("#" + tale)
+            assert words in article.inner_text()
+            assert article.bounding_box()["y"] >= find(".header").bounding_box()["height"] - 1
+            article.locator(".tale-art").tap()
+            assert "guilda-" + tale in find("#viewer-body img").get_attribute("src")
+            find("#close-viewer").tap()
         go("taverna")
         find("#workshop summary").tap()
         assert find("#add-entry").is_visible()

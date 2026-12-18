@@ -96,6 +96,38 @@ async function startGuild() {
       : "O armazenamento local não está disponível. Exporte antes de fechar.";
     return ok;
   }
+  // O índice e os atalhos da Taverna seguem a mesma coleção de crônicas.
+  const taleIndex = $(".tale-index");
+  const tales = $$("#historia .guild-tale");
+  for (const tale of tales) {
+    const title = tale.querySelector("h2").textContent;
+    taleIndex.add(new Option(title, tale.id));
+  }
+  taleIndex.onchange = () => {
+    const target = taleIndex.value;
+    if (!target) return;
+    taleIndex.value = "";
+    if (location.hash === "#historia/" + target) goToTitle($("#" + target + "-title"));
+    else location.hash = "historia/" + target;
+  };
+  tales.slice().reverse().forEach((tale, index) => {
+    const link = document.createElement("a");
+    link.href = "#historia/" + tale.id;
+    const title = tale.querySelector("h2").textContent;
+    if (index < 4) {
+      const img = tale.querySelector(".tale-art img").cloneNode();
+      img.alt = "";
+      link.append(img);
+      const label = document.createElement("span");
+      label.textContent = title;
+      label.append($(".guild-room-door .glyph-arrow").cloneNode(true));
+      link.append(label);
+      $(".lore-spread").append(link);
+    } else {
+      link.textContent = title;
+      $(".more-tales").append(link);
+    }
+  });
   const pages = $$(".page").map((p) => p.id);
   let route = "inicio";
   function navigate(event) {
@@ -221,11 +253,14 @@ async function startGuild() {
     ["rio", "Os botos de luz", "Três aventureiros veem botos luminosos saltar ao lado do barco."],
     ["mural", "A próxima missão", "Três amigos com uma bússola mágica escolhem um mapa na taverna."],
     ["portal", "Do outro lado do portal", "Aventureiros e um pequeno dragão diante de uma cidade flutuante."],
-    ["drift", "A cobra que fazia drift", "O mago do Moyses e sua cobra derrapando na curva."],
-    ["floresta", "O lobo de pedra · Na floresta", "O samurai do Robin vê uma beholder petrificar seu lobo."],
-    ["praca", "O lobo de pedra · Sete anos depois", "Os moradores veneram o lobo no centro da praça."],
-    ["festa", "A festa do boticário", "O ladino do Bombom e o elfo boticário numa festa cheia de anões."],
-    ["ponte", "A ponte do castelo", "O vento desvia a corda que os aventureiros jogaram para o mago do Moyses."],
+    ...tales.flatMap(tale => {
+      const title = tale.querySelector("h2").textContent;
+      return Array.from(tale.querySelectorAll(".tale-art img"), img => {
+        const key = img.dataset.chapter || img.closest(".tale-art").dataset.scene;
+        const chapter = key === "floresta" ? " · Na floresta" : key === "praca" ? " · Sete anos depois" : "";
+        return [key, title + chapter, img.alt];
+      });
+    }),
   ].map(([key, titulo, alt]) => ({
     id: "cena-" + key, titulo, alt, cat: "Ilustrações da guilda",
     foto: `assets/edicao/${key === "sede" ? "taverna-oficial" : "guilda-" + key}.webp`,
