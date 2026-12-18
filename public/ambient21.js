@@ -48,7 +48,7 @@
   decorate(document.querySelector('#ponte .tale-art'),'wind');
 
   // Faíscas breves e locais. Um único efeito por vez, sem rastrear o cursor.
-  const targets = ".guild-room-door,.tool-door,.quest-link,.hall .btn,.quest-jump,#wolf-turn";
+  const targets = ".guild-room-door,.tool-door,.quest-link,.hall .btn,.quest-jump,.tale-turn";
   function sparks(host) {
     if (!allowed()) return;
     document.querySelector(".guild-sparks")?.remove();

@@ -105,16 +105,28 @@ def check(browser, folder, width, motion, query=""):
         find("#festa .tale-art").tap()
         assert "guilda-festa" in find("#viewer-body img").get_attribute("src")
         find("#close-viewer").tap()
-        for tale, words in [("ixalan", "mais 20"), ("natal", "novo Noel"), ("cidade", "esconder em uma casa")]:
+        for tale, words in [("ixalan", "mais 20"), ("natal", "Nicolau e Krampus eram a mesma pessoa"), ("cidade", "esconder em uma casa")]:
             go("historia")
             find(".tale-index").select_option(tale)
             page.wait_for_function("key => document.activeElement.id === key+'-title'", arg=tale)
             article = find("#" + tale)
             assert words in article.inner_text()
             assert article.bounding_box()["y"] >= find(".header").bounding_box()["height"] - 1
+            if tale == "natal":
+                assert "mil anos" in article.inner_text() and "se dispersariam" in article.inner_text()
+                article.locator(".tale-art").tap()
+                assert "guilda-krampus" in find("#viewer-body img").get_attribute("src")
+                find("#close-viewer").tap()
+                find("#natal-turn").tap()
+                assert "Moyses" in article.inner_text() and "novo Noel" in article.inner_text()
+            if tale == "cidade":
+                assert "o lich explodiu" in article.inner_text() and "Atingiu a casa" in article.inner_text()
             article.locator(".tale-art").tap()
             assert "guilda-" + tale in find("#viewer-body img").get_attribute("src")
             find("#close-viewer").tap()
+            if tale == "natal":
+                find("#natal-turn").tap()
+                assert "guilda-krampus" in article.locator("img:visible").get_attribute("src")
         go("taverna")
         find("#workshop summary").tap()
         assert find("#add-entry").is_visible()

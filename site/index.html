@@ -211,8 +211,8 @@
         </article>
         <article class="guild-tale" id="lobo" aria-labelledby="lobo-title">
           <button type="button" class="tale-art scene-zoom" data-scene="floresta" aria-label="Ampliar cena do lobo">
-            <img loading="lazy" width="1344" height="756" src="assets/edicao/guilda-floresta.webp" alt="O samurai estende a mão para o lobo petrificado pela beholder. Ao fundo, o castelo.">
-            <img loading="lazy" width="1344" height="756" data-chapter="praca" src="assets/edicao/guilda-praca.webp" alt="Na praça, os moradores reverenciam o lobo de pedra diante do samurai." hidden>
+            <img loading="lazy" width="1344" height="756" data-caption="Na floresta" src="assets/edicao/guilda-floresta.webp" alt="O samurai estende a mão para o lobo petrificado pela beholder. Ao fundo, o castelo.">
+            <img loading="lazy" width="1344" height="756" data-chapter="praca" data-caption="Sete anos depois" src="assets/edicao/guilda-praca.webp" alt="Na praça, os moradores reverenciam o lobo de pedra diante do samurai." hidden>
           </button>
           <div class="tale-text">
             <span class="eyebrow">RPG de mesa · O samurai do Robin</span>
@@ -229,7 +229,7 @@
               </div>
             </div>
             <a class="castle-link" href="#historia/ponte" hidden>O que aconteceu na ponte do castelo →</a>
-            <button id="wolf-turn" class="btn primary" type="button" aria-controls="wolf-story">Entrar no castelo →</button>
+            <button id="wolf-turn" class="btn primary tale-turn" data-back="← Voltar à floresta" type="button" aria-controls="wolf-story">Entrar no castelo →</button>
           </div>
         </article>
         <article class="guild-tale" id="festa" aria-labelledby="festa-title">
@@ -274,29 +274,40 @@
           </div>
         </article>
         <article class="guild-tale" id="natal" aria-labelledby="natal-title">
-          <button type="button" data-scene="natal" class="tale-art scene-zoom" aria-label="Ampliar cena do novo Noel de Arton">
-            <img loading="lazy" width="1344" height="756" src="assets/edicao/guilda-natal.webp" alt="O personagem do Moyses veste o manto vermelho do novo Noel de Arton.">
+          <button type="button" data-scene="krampus" class="tale-art scene-zoom" aria-label="Ampliar cena da mesa de Natal">
+            <img loading="lazy" width="1344" height="756" data-caption="A maldição de mil anos" src="assets/edicao/guilda-krampus.webp" alt="Krampus, ainda com o manto de Nicolau, rompe as correntes da maldição.">
+            <img loading="lazy" width="1344" height="756" data-chapter="natal" data-caption="O sucessor" src="assets/edicao/guilda-natal.webp" alt="O personagem do Moyses veste o manto vermelho do novo Noel de Arton." hidden>
           </button>
           <div class="tale-text">
             <span class="eyebrow">RPG de mesa · A mesa de Natal</span>
             <h2 id="natal-title" tabindex="-1">O novo Noel de Arton</h2>
-            <p>Era uma sessão de Natal. A gente matou o Papai Noel.</p>
-            <p>Só que, pra ter Natal em Arton, alguém precisava assumir o lugar dele. E o Moyses tinha acabado de criar um personagem.</p>
-            <p>Mal deu tempo de estrear o personagem e lá foi o Moyses se sacrificar. <strong>De novo.</strong> Pra salvar o Natal, o recém-chegado assumiu o posto.</p>
-            <p class="tale-end">Arton tinha um novo Noel.</p>
+            <div id="natal-story" aria-live="polite" aria-atomic="true">
+              <div>
+                <p><strong>Nicolau e Krampus eram a mesma pessoa.</strong> Durante mil anos, uma maldição obrigou Krampus a fazer o que mais odiava. Todo Natal, lá ia ele bancar o bom velhinho.</p>
+                <p>Quando se libertou, Krampus ia espalhar o caos por Arton. A gente derrotou o monstro e, com ele, morreu Nicolau.</p>
+                <p>O posto ficou vago. Se ninguém assumisse o lugar de Nicolau, todo o poder e toda a bondade do Natal se dispersariam.</p>
+              </div>
+              <div hidden>
+                <p>O Moyses tinha acabado de criar um personagem. Mal deu tempo de estrear e lá foi o coitado se sacrificar <strong>de novo.</strong></p>
+                <p>Pra que o poder e a bondade do Natal continuassem em Arton, o personagem dele assumiu o lugar de Nicolau.</p>
+                <p class="tale-end">Arton tinha um novo Noel.</p>
+              </div>
+            </div>
+            <button id="natal-turn" class="btn primary tale-turn" type="button" aria-controls="natal-story" data-back="← Voltar à maldição">Quem assumiu o manto? →</button>
           </div>
         </article>
         <article class="guild-tale" id="cidade" aria-labelledby="cidade-title">
           <button type="button" data-scene="cidade" class="tale-art scene-zoom" aria-label="Ampliar cena da cidade">
-            <img loading="lazy" width="1344" height="756" src="assets/edicao/guilda-cidade.webp" alt="O personagem do Bruno entra numa casa enquanto uma explosão toma a cidade ao fundo.">
+            <img loading="lazy" width="1344" height="756" src="assets/edicao/guilda-cidade.webp" alt="O lich explode no céu sobre os lefeu. A onda de choque destrói o telhado e a parede da casa onde o personagem do Bruno se esconde.">
           </button>
           <div class="tale-text">
             <span class="eyebrow">RPG de mesa · As primeiras mesas</span>
             <h2 id="cidade-title" tabindex="-1">Do outro lado da cidade</h2>
-            <p>O grupo se dividiu e a aventura rendeu duas sessões. No fim de uma delas, a cidade estava virando um ponto de Tormenta e acabou explodindo.</p>
-            <p>O Bruno não sabia de nada. A sessão dele se passava ao mesmo tempo, só que do outro lado daquela mesma cidade. A última ação do personagem dele foi simples.</p>
+            <p>O grupo se dividiu e a aventura rendeu duas sessões. As duas se passavam ao mesmo tempo, uma de cada lado da cidade.</p>
+            <p>Na primeira, a cidade estava virando um ponto de Tormenta. Os lefeu já tomavam as ruas quando, lá no alto, <strong>o lich explodiu.</strong></p>
+            <p>Do outro lado da cidade, o Bruno ainda não sabia como a primeira sessão tinha acabado. A última ação do personagem dele foi essa.</p>
             <p class="tale-end">“Vou me esconder em uma casa.”</p>
-            <p>E foi assim que morreu o personagem do Bruno.</p>
+            <p>A explosão varreu a cidade inteira. Atingiu a casa em cheio, com ele lá dentro. E foi assim que o Bruno perdeu o personagem.</p>
           </div>
         </article>
         <div id="stories" class="section"></div>

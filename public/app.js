@@ -257,7 +257,7 @@ async function startGuild() {
       const title = tale.querySelector("h2").textContent;
       return Array.from(tale.querySelectorAll(".tale-art img"), img => {
         const key = img.dataset.chapter || img.closest(".tale-art").dataset.scene;
-        const chapter = key === "floresta" ? " · Na floresta" : key === "praca" ? " · Sete anos depois" : "";
+        const chapter = img.dataset.caption ? " · " + img.dataset.caption : "";
         return [key, title + chapter, img.alt];
       });
     }),
@@ -702,22 +702,30 @@ async function startGuild() {
     }).join("");
   }
   drawAchievements();
-  const wolfArt = $("#lobo .tale-art");
-  $("#wolf-turn").addEventListener("click", (event) => {
-    const after = wolfArt.dataset.scene === "floresta";
-    wolfArt.dataset.scene = after ? "praca" : "floresta";
-    for (const pair of [wolfArt, $("#wolf-story")]) {
-      pair.children[0].hidden = after;
-      pair.children[1].hidden = !after;
-    }
-    event.currentTarget.textContent = after ? "← Voltar à floresta" : "Entrar no castelo →";
-    // Em telas pequenas a imagem pode ter saído do campo de visão durante a leitura.
-    if ($("#lobo").getBoundingClientRect().top < 0) {
-      $("#lobo").scrollIntoView({block:"start", behavior:"instant"});
-    }
-    $("#lobo .castle-link").hidden = !after;
-    if (after) unlock("time");
-  });
+  // O texto e a imagem ampliada acompanham o mesmo capítulo.
+  for (const turn of $$(".tale-turn")) {
+    const tale = turn.closest(".guild-tale");
+    const art = tale.querySelector(".tale-art");
+    const story = document.getElementById(turn.getAttribute("aria-controls"));
+    const firstScene = art.dataset.scene;
+    const forward = turn.textContent;
+    turn.addEventListener("click", () => {
+      const after = art.dataset.scene === firstScene;
+      art.dataset.scene = after ? art.children[1].dataset.chapter : firstScene;
+      for (const pair of [art, story]) {
+        pair.children[0].hidden = after;
+        pair.children[1].hidden = !after;
+      }
+      turn.textContent = after ? turn.dataset.back : forward;
+      if (tale.id === "lobo") {
+        tale.querySelector(".castle-link").hidden = !after;
+        if (after) unlock("time");
+      }
+      if (tale.getBoundingClientRect().top < 0) {
+        tale.scrollIntoView({ block: "start", behavior: "instant" });
+      }
+    });
+  }
   const challenges = [
     ["O bardo de plantão", "Escolham alguém pra narrar uma jogada como se fosse a final de um campeonato."],
     ["O conselho dos novatos", "Quem menos conhece o jogo escolhe a primeira estratégia. O resto da mesa banca a ideia."],

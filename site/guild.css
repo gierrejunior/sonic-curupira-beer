@@ -637,11 +637,12 @@ body .footer .footer-row p {margin:0;max-width:none;flex:1;order:0;line-height:1
 .tale-text .tale-end {color:var(--gold);font:italic 500 30px/1.25 var(--serif)}
 .guild-tale:nth-of-type(even) {grid-template-columns:1fr 56%}
 .guild-tale:nth-of-type(even) .tale-art {grid-column:2;grid-row:1}
-#wolf-turn {position:relative;margin-top:6px}
+.tale-turn {position:relative;margin-top:6px}
 @keyframes time-gate {from{filter:brightness(1.6) sepia(.45);clip-path:circle(0% at 43% 52%)}to{filter:none;clip-path:circle(85% at 43% 52%)}}
 @media(prefers-reduced-motion:no-preference) {
   body[data-ambient="on"] #lobo [data-scene="praca"] {background:url("assets/edicao/guilda-floresta.webp") center/cover}
-  body[data-ambient="on"] #lobo img+img:not([hidden]) {animation:time-gate 1.15s cubic-bezier(.3,0,.2,1) both}
+  body[data-ambient="on"] #natal [data-scene="natal"] {background:url("assets/edicao/guilda-krampus.webp") center/cover}
+  body[data-ambient="on"] .guild-tale img+img:not([hidden]) {animation:time-gate 1.15s cubic-bezier(.3,0,.2,1) both}
 }
 @media(max-width:1020px) {
   .guild-tale:nth-of-type(even),.guild-tale {grid-template-columns:1fr;max-width:760px;margin:26px auto;scroll-margin-top:60px}
