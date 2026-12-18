@@ -9,10 +9,10 @@ OUT=Path(os.environ.get('SCB_SCREENSHOTS','/tmp/scb-test-out'))
 ROUTES=[('inicio','Salão Principal'),('historia','Crônicas da Guilda'),('jogos','Multiverso'),('membros','Salão dos Planeswalkers'),('memorias','Relicário'),('galeria','Salão de Memórias'),('taverna','Taverna'),('taverna/commander','Mesa de Guerra'),('taverna/kingdoms','Sala do Trono'),('taverna/dados','Mesa dos Destinos'),('taverna/sorteios','Oráculo da Guilda'),('taverna/partidas','Crônicas da Mesa'),('taverna/torneios','Arena de Torneios')]
 pub=base/'public'
 soup=BeautifulSoup((pub/'index.html').read_text(),'html.parser')
-files=[e['src'] for e in soup.select('script[src]') if e['src']!='pwa.js']
+files=[e['src'] for e in soup.select('script[src]') if not e['src'].startswith('pwa.js')]
 for e in soup.select('script, link[rel=stylesheet], link[rel=manifest]'):e.decompose()
 assets={str(f.relative_to(pub)):f'data:{mimetypes.guess_type(f)[0] or "application/octet-stream"};base64,'+base64.b64encode(f.read_bytes()).decode() for f in (pub/'assets').rglob('*') if f.suffix in ['.webp','.woff2'] or (f.suffix=='.png' and 'pwa' in f.parts)}
-css=(pub/'style.css').read_text()
+css=((pub/'style.css').read_text()+'\n'+(pub/'guild.css').read_text())
 css=re.sub(r'url\([\"\']?(assets/[^\)\"\']+)[\"\']?\)',lambda m:'url("'+assets.get(m[1],m[1])+'")',css)
 style=soup.new_tag('style');style.string=css;soup.head.append(style)
 with sync_playwright() as p:

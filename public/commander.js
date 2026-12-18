@@ -415,6 +415,8 @@ function initCommander({ storage, escape, unlock }) {
   document.addEventListener('commander-swap',e=>{const a=Number(e.detail?.a),b=Number(e.detail?.b);if(!players[a]||!players[b]||a===b)return;
     [players[a],players[b]]=[players[b],players[a]];
     for(const t of players){const d=t.dano||(t.dano={});for(const [x,y] of [[a,b],[a+SECOND,b+SECOND]]){const vx=d[x],vy=d[y];if(vy===undefined)delete d[x];else d[x]=vy;if(vx===undefined)delete d[y];else d[y]=vx;}}
+    // Sincronize os dados das outras ferramentas antes de avaliar a rodada.
+    document.dispatchEvent(new CustomEvent("commander-swapped", { detail: { a, b } }));
     clearHistory();draw();save();announceRoster();announcement.textContent=`${displayName(null,b)} e ${displayName(null,a)} trocaram de lugar.`;});
   refreshHistory();draw();
   return {

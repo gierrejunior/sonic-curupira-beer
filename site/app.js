@@ -99,6 +99,7 @@ async function startGuild() {
   const pages = $$(".page").map((p) => p.id);
   let route = "inicio";
   function navigate(event) {
+    if (clips.open) clips.close();
     const [target, detail] = location.hash.slice(1).split("/");
     if (target === "main" && event) return;
     route =
@@ -134,12 +135,16 @@ async function startGuild() {
     const room=toolNames[activeTool]||roomNames[route]||roomNames.inicio;
     document.body.dataset.guildRoom=activeTool||route;
     $("#guild-trail").hidden=route==="inicio";
+    $("#guild-trail").classList.toggle("on-scene", !activeTool && !!document.getElementById(route).querySelector(".pagehead"));
     $("#guild-trail-parent").hidden=$("#guild-trail-divider").hidden=!activeTool;
     $("#guild-room-current").textContent=room;
     document.title=room+" · Sonic Curupira Beer";
     if (route === "memorias") drawGallery();
     memoryGallery.route(route);
     $$(".page[hidden] video[data-replay]").forEach((video) => video.pause());
+    if (route === "historia" && ["cobra", "lobo", "festa"].includes(detail)) {
+      goToTitle($("#" + detail + "-title"));
+    }
     if (route === "jogos" && detail) {
       const game = data.jogos.find((entry) => entry.id === detail);
       if (game) {
@@ -151,6 +156,10 @@ async function startGuild() {
     draws.route(route,detail);
     const onlineInvite = kingdomsOnline.route(route, detail);
     if (route === "kingdoms" && !onlineInvite) kingdoms.showInvite(detail);
+    if (route === "taverna" && detail === "missoes") {
+      $("#mission-title").focus({preventScroll:true});
+      $(".quest-board").scrollIntoView({block:"start",behavior:"instant"});
+    }
     if (route === "taverna" && detail === "kingdoms") goToTitle($("#kingdoms-title"), false);
     if (route === "taverna" && detail === "commander") goToTitle($("#life-counter-title"), false);
     if (route === "taverna" && detail === "sorteios") goToTitle($("#draw-title"), false);
@@ -163,7 +172,7 @@ async function startGuild() {
   function goToTitle(heading, scroll = true) {
     for(let parent=heading.closest("details");parent;parent=parent.parentElement?.closest("details"))parent.open=true;
     heading.focus({ preventScroll: true });
-    if (scroll) heading.scrollIntoView({ block: "start", behavior: "instant" });
+    if (scroll) (heading.closest(".game,.guild-tale") || heading).scrollIntoView({ block: "start", behavior: "instant" });
     else window.scrollTo({top:0,behavior:"instant"});
   }
   window.addEventListener("hashchange", navigate);
@@ -190,7 +199,6 @@ async function startGuild() {
   });
   function theme(v) {
     document.documentElement.dataset.theme = v;
-    $("#theme").textContent = v === "light" ? "☾" : "☀";
     $("#theme").setAttribute(
       "aria-label",
       v === "light" ? "Usar tema escuro" : "Usar tema claro",
@@ -208,7 +216,20 @@ async function startGuild() {
   const opt = (value, label = value) =>
     `<option value="${esc(value)}">${esc(label)}</option>`;
   const uniq = (a) => [...new Set(a)];
-  const archive = data.galeria;
+  const scenes = [
+    ["sede", "A guilda reunida", "Os aventureiros na taverna do Curupira."],
+    ["rio", "Os botos de luz", "Três aventureiros veem botos luminosos saltar ao lado do barco."],
+    ["mural", "A próxima missão", "Três amigos com uma bússola mágica escolhem um mapa na taverna."],
+    ["portal", "Do outro lado do portal", "Aventureiros e um pequeno dragão diante de uma cidade flutuante."],
+    ["drift", "A cobra que fazia drift", "O mago do Moyses e sua cobra derrapando na curva."],
+    ["floresta", "O lobo de pedra · Na floresta", "O samurai do Robin vê uma beholder petrificar seu lobo."],
+    ["praca", "O lobo de pedra · Sete anos depois", "Os moradores veneram o lobo no centro da praça."],
+    ["festa", "A festa do boticário", "O ladino do Bombom e o elfo boticário numa festa cheia de anões."],
+  ].map(([key, titulo, alt]) => ({
+    id: "cena-" + key, titulo, alt, cat: "Ilustrações da guilda",
+    foto: `assets/edicao/${key === "sede" ? "taverna-oficial" : "guilda-" + key}.webp`,
+  }));
+  const archive = [...data.galeria, ...scenes.filter(scene => !data.galeria.some(item => item.foto === scene.foto))];
   const galleryById = new Map(archive.map((item) => [item.id, item]));
   const assetUrl = (path) => window.SCB_ASSETS?.[path] || path;
   let localCardsAvailable = false;
@@ -349,10 +370,37 @@ async function startGuild() {
       <span class="eyebrow">${esc(game.grupo)}</span>
       <h3${home ? "" : ` tabindex="-1" id="game-${esc(game.id)}"`}>${heading}</h3>
       <p>${esc(game.desc)}</p>
+      ${game.id === "fortnite" && game.clipes?.length ? `<button class="clip-open" type="button" data-clips aria-haspopup="dialog"><span aria-hidden="true">▶</span> Ver ${game.clipes.length} clipes da galera</button>` : ""}
       <div class="game-links">${source}
       ${!home && game.cat ? `<button class="text-link" data-game="${esc(game.cat)}">Ver registros ↗</button>` : ""}</div>
     </div></article>`;
   }
+  // O player externo só existe enquanto a pessoa escolhe ver os clipes.
+  const clips = $("#fortnite-clips");
+  const highlights = window.GUILDA.jogos.find(game => game.id === "fortnite")?.clipes || [];
+  function pickClip(index) {
+    const clip = highlights[index];
+    if (!clip || !/^[a-zA-Z0-9_-]{11}$/.test(clip.id)) return;
+    const frame = document.createElement("iframe");
+    frame.src = "https://www.youtube-nocookie.com/embed/" + clip.id + "?rel=0&playsinline=1";
+    frame.title = "Fortnite · " + clip.titulo + " · GR-Dev";
+    frame.referrerPolicy = "strict-origin-when-cross-origin";
+    frame.allowFullscreen = true;
+    frame.allow = "encrypted-media; picture-in-picture";
+    $("#clip-screen").replaceChildren(frame);
+    $("#clip-source").href = "https://www.youtube.com/watch?v=" + clip.id;
+    $$("#clip-list button").forEach((button, i) => button.setAttribute("aria-pressed", String(index === i)));
+  }
+  highlights.forEach((clip, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.innerHTML = `<strong>${esc(clip.titulo)}</strong><small>${esc(clip.tempo)}</small>`;
+    button.onclick = () => pickClip(index);
+    $("#clip-list").append(button);
+  });
+  $("#clip-close").onclick = () => clips.close();
+  clips.addEventListener("close", () => $("#clip-screen").replaceChildren());
+  clips.addEventListener("click", e => { if (e.target === clips) clips.close(); });
   function setupReplay(container) {
     for (const button of container.querySelectorAll("[data-replay-target]")) {
       const video = document.getElementById(button.dataset.replayTarget);
@@ -565,14 +613,8 @@ async function startGuild() {
   });
   function drawEntries() {
     const map = {
-      historias: [
-        "stories",
-        "Ainda não há histórias de campanha registradas. Use a Oficina da guilda para incluir uma.",
-      ],
-      personagens: [
-        "characters",
-        "O bestiário está esperando os nomes e as histórias dos personagens de RPG.",
-      ],
+      historias: ["stories"],
+      personagens: ["characters"],
       decks: [
         "decks",
         "Os decks dos integrantes ainda precisam ser cadastrados.",
@@ -593,11 +635,12 @@ async function startGuild() {
   }
   drawEntries();
   const achievementInfo = {
-    relic: ["Arqueólogo", "Abrir uma foto ou vídeo."],
-    card: ["Planeswalker", "Inspecionar uma carta."],
-    dice: ["Crítico?", "Rolar um dado."],
-    life: ["Comandante", "Alterar a vida na mesa."],
-    fav: ["Colecionador", "Favoritar uma memória."],
+    time: ["Viajante do tempo", "Descubra o destino do lobo de pedra.", "historia/lobo", "book"],
+    relic: ["Arqueólogo", "Abra uma foto, ilustração ou vídeo.", "memorias", "gallery"],
+    card: ["Planeswalker", "Examine uma carta da guilda.", "membros", "cards"],
+    dice: ["Crítico?", "Role um dado na Taverna.", "taverna/dados", "die"],
+    life: ["Comandante", "Ajuste a vida de um jogador.", "taverna/commander", "swords"],
+    fav: ["Colecionador", "Marque uma relíquia como favorita.", "memorias", "star"],
   };
   function unlock(id) {
     if (!achievements.has(id)) {
@@ -608,14 +651,57 @@ async function startGuild() {
     }
   }
   function drawAchievements() {
-    $("#achievements").innerHTML = Object.entries(achievementInfo)
-      .map(
-        ([k, [name, desc]]) =>
-          `<div class="achievement ${achievements.has(k) ? "unlocked" : ""}"><span>${achievements.has(k) ? "✓ DESBLOQUEADA" : "○ A DESBLOQUEAR"}</span><strong>${esc(name)}</strong><p>${esc(desc)}</p></div>`,
-      )
-      .join("");
+    const missions = Object.entries(achievementInfo);
+    const completed = missions.filter(([key]) => achievements.has(key)).length;
+    $("#quest-progress").textContent = completed === missions.length
+      ? "Todos os selos conquistados!"
+      : `${completed} de ${missions.length} selos conquistados`;
+    $("#achievements").innerHTML = missions.map(([key, [name, desc, route, icon]]) => {
+      const done = achievements.has(key);
+      return `<a href="#${route}" class="quest-link${done ? " sealed" : ""}">
+        <span class="quest-seal"><svg class="glyph" aria-hidden="true"><use href="#i-${icon}"/></svg></span>
+        <span><strong>${esc(name)}</strong><small>${esc(desc)}</small></span>
+        <span class="quest-state" aria-label="${done ? "Concluída" : "Iniciar"}">${done ? "✓" : "→"}</span>
+      </a>`;
+    }).join("");
   }
   drawAchievements();
+  const wolfArt = $("#lobo .tale-art");
+  $("#wolf-turn").addEventListener("click", (event) => {
+    const after = wolfArt.dataset.scene === "floresta";
+    wolfArt.dataset.scene = after ? "praca" : "floresta";
+    for (const pair of [wolfArt, $("#wolf-story")]) {
+      pair.children[0].hidden = after;
+      pair.children[1].hidden = !after;
+    }
+    event.currentTarget.textContent = after ? "← Voltar à floresta" : "Entrar no castelo →";
+    // Em telas pequenas a imagem pode ter saído do campo de visão durante a leitura.
+    if ($("#lobo").getBoundingClientRect().top < 0) {
+      $("#lobo").scrollIntoView({block:"start", behavior:"instant"});
+    }
+    if (after) unlock("time");
+  });
+  const challenges = [
+    ["O bardo de plantão", "Escolham alguém pra narrar uma jogada como se fosse a final de um campeonato."],
+    ["O conselho dos novatos", "Quem menos conhece o jogo escolhe a primeira estratégia. O resto da mesa banca a ideia."],
+    ["Arqueologia da resenha", "Abram uma foto antiga. Cada um tenta lembrar o que aconteceu logo depois."],
+    ["A guilda às cegas", "Uma pessoa descreve um jogo sem dizer o nome. A primeira a acertar escolhe o próximo."],
+    ["O patrono do caos", "Antes da partida, cada um aposta qual vai ser o momento mais absurdo. Confiram no fim."],
+    ["Crônicas em uma frase", "No fim da partida, inventem juntos o título do capítulo de hoje."],
+    ["Aprendizes de cartógrafo", "Desenhem de memória um mapa que a galera conhece. Comparem com o original."],
+    ["Voto de silêncio", "Por uma rodada, tentem combinar uma estratégia usando só gestos ou emotes."],
+  ];
+  let challenge = storage.get("guild-night", 0);
+  function showChallenge(index) {
+    challenge = Number.isInteger(index) && challenges[index] ? index : 0;
+    const [title, text] = challenges[challenge];
+    $("#quest-prompt").innerHTML = `<h3>${esc(title)}</h3><p>${esc(text)}</p>`;
+  }
+  showChallenge(challenge);
+  $("#quest-roll").onclick = () => {
+    showChallenge((challenge + 1 + Math.floor(Math.random() * (challenges.length - 1))) % challenges.length);
+    storage.set("guild-night", challenge);
+  };
   let sides = 20,
     rolls = [];
   const diceSides = [4, 6, 8, 10, 12, 20, 100];
@@ -796,7 +882,14 @@ async function startGuild() {
     const b = e.target.closest("button");
     if (!b) return;
     const d = b.dataset;
-    if (d.media) {
+    if (d.scene) {
+      const scene = scenes.find(item => item.id === "cena-" + d.scene);
+      if (scene) showMedia(scene, scenes);
+    } else if (b.hasAttribute("data-clips")) {
+      $$("video[data-replay]").forEach(video => video.pause());
+      clips.showModal();
+      pickClip(0);
+    } else if (d.media) {
       const g = galleryById.get(d.media);
       if (g) {
         const list =

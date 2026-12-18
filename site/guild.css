@@ -1,0 +1,643 @@
+/* Sede do Curupira. O recuo também alinha os títulos dos panoramas com o conteúdo. */
+:root {
+  --bg: #091611;
+  --surface: #10221a;
+  --surface2: #193127;
+  --border: #465341;
+  --ink: #fff2d9;
+  --gold: #f2c679;
+  --muted: #c9cdbf;
+  --accent: #efba65;
+  --gutter: max(6.25vw, (100vw - 1480px)/2);
+  --brass: #c39754;
+}
+html[data-theme="light"] {
+  --bg: #f1e8d5;
+  --surface: #fff9eb;
+  --surface2: #ece5d4;
+  --border: #cfc0a3;
+  --gold: #844916;
+  --accent: #165137;
+}
+body {background: var(--bg); isolation:isolate}
+.shell {width:auto; margin-inline: var(--gutter); max-width:none}
+.guild-symbols {position:absolute}
+.glyph {width:1.35em;height:1.35em;stroke:currentColor;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.header {background:#081610f7;border-color:#be925985;color:#fff0ce;z-index:10}
+.header .navbar {min-height:78px;gap:10px}
+.header .brand {gap:12px;font:650 17px/1.14 var(--serif);letter-spacing:.045em}
+.header .brand img {width:56px;height:56px}
+.header .brand-sub {display:flex;align-items:center;gap:10px;font:700 11px/1.3 var(--sans);letter-spacing:.38em;color:#efc27c;margin-top:4px}
+.header .brand-sub::before,.header .brand-sub::after {content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,#cd9f55)}
+.header .brand-sub::after {scale:-1}
+.header :is(.icon-btn,.ambient-toggle) {background:#15251c;border-radius:50%;border:1px solid #c7995459;color:#f4d28e;width:44px;height:44px;flex:none}
+.header :is(.icon-btn,.ambient-toggle):hover {border-color:#f4d28e}
+.header .icon-btn .glyph {width:21px;height:21px}
+.header .ambient-toggle svg {color:#f9cd7d;width:22px;height:22px}
+html[data-theme="light"] .glyph-sun,html:not([data-theme="light"]) .glyph-moon {display:none}
+@media(min-width:841px) {
+  #nav {flex:1;gap:clamp(2px,1.1vw,22px);margin:0;background:none}
+  #nav>a {position:relative;padding:10px 7px;min-height:44px;display:flex;align-items:center;font-size:15px;color:#ebe5d8;font-weight:550}
+  #nav>a:first-child,.navbar .ambient-toggle {margin-left:auto}
+  #nav>a:is(:hover,[aria-current]) {background:none;color:#ffce7a;box-shadow:none}
+  #nav>a[aria-current]::before {content:"";height:1px;position:absolute;inset:auto 0 0;background:linear-gradient(90deg,transparent,#efc06c 25% 75%,transparent)}
+  #nav>a[aria-current]::after {content:"";width:7px;height:7px;position:absolute;bottom:-3px;left:calc(50% - 3.5px);background:#f4ca78;rotate:45deg;outline:3px solid #081610}
+}
+@media(min-width:841px) and (max-width:1070px) {
+  .header .brand {font-size:14px;gap:6px}
+  .header .brand img {width:42px;height:42px}
+  #nav {gap:2px}
+  #nav>a {font-size:13px;padding-inline:6px}
+}
+@media(max-width:1070px) {:root{--gutter:4vw}}
+@media(max-width:840px) {
+  .header .navbar {min-height:66px;gap:6px}
+  .header .brand {font-size:clamp(12px,3.6vw,16px);gap:7px}
+  .header .brand-sub {font-size:9px;display:flex}
+  .header .brand img {width:43px;height:43px}
+  #nav.open {background:var(--surface);gap:6px;padding:15px var(--gutter);border-bottom:1px solid var(--brass)}
+  #nav.open .ambient-toggle {display:flex;width:100%;border-radius:6px;grid-column:1/-1}
+}
+
+/* Laterais iluminadas atrás da área de leitura. */
+body::before,html[data-theme="light"] body::before {
+  background:linear-gradient(90deg,transparent,var(--bg) 27% 73%,transparent),var(--guild-room-art) center/cover;
+  opacity:.43;
+}
+html[data-theme="light"] body::before {opacity:.15}
+body[data-guild-room="historia"] {--guild-room-art:url("assets/edicao/sala-cronicas.webp")}
+body[data-guild-room="jogos"] {--guild-room-art:url("assets/edicao/sala-jogos.webp")}
+body[data-guild-room="membros"] {--guild-room-art:url("assets/edicao/sala-cartas.webp")}
+body[data-guild-room="dados"],body[data-guild-room="commander"] {--guild-room-art:url("assets/edicao/taverna.webp")}
+body[data-guild-room="sorteios"] {--guild-room-art:url("assets/edicao/grimorio.webp")}
+body[data-ambient="off"] .vivo-layer {display:none}
+#main {padding-top:0}
+
+.hall,#main .page>.pagehead {
+  position:relative;isolation:isolate;overflow:hidden;
+  margin:0 calc(-1 * var(--gutter));padding-inline:var(--gutter);
+  background:#081712;border:none;border-radius:0;box-shadow:none;
+  border-bottom:1px solid #bd8b4b99;
+}
+.hall {
+  display:grid;align-items:center;min-height:clamp(510px,39vw,685px);
+  padding-block:clamp(48px,4.1vw,84px);
+}
+.hall::before,#main .page>.pagehead::before {
+  content:"";display:block;position:absolute;inset:0;z-index:-2;
+  background:linear-gradient(90deg,#04120ff5,#06150fd9 23%,#06160f8a 39%,transparent 66%),
+    linear-gradient(0deg,#08150ff5,transparent 22%),url("assets/edicao/taverna.webp") center 64%/cover;
+}
+.hall-copy {color:#fff2d5;max-width:600px}
+.hall .eyebrow,#main .pagehead .eyebrow {
+  display:flex;align-items:center;gap:12px;color:#ffcf7b;
+  font-size:12px;line-height:1.4;letter-spacing:.22em;font-weight:700;
+}
+.hall .eyebrow::after,#main .pagehead .eyebrow::after {content:"";width:88px;height:1px;background:linear-gradient(90deg,#eba855,transparent)}
+.hall .glyph-die {width:29px;height:29px;stroke-width:1.25}
+.hall h1 {margin:18px 0 22px;font-size:clamp(76px,6.9vw,122px);letter-spacing:-.047em;line-height:.98;font-weight:500;text-shadow:0 3px 25px #0008}
+.hall h1 em {display:block;color:#ffcb71}
+.hall-intro {font-size:clamp(17px,1.28vw,21px);max-width:41ch;color:#f2ede0;line-height:1.55;text-wrap:pretty}
+.hall .actions {gap:14px;margin-top:30px}
+.hall .btn {font-size:15px;gap:10px;min-height:52px;padding:12px 23px;border-radius:7px}
+.hall .primary {background:linear-gradient(#ffcf7b,#edaa4a);border-color:#ffdc99;color:#231a0a;box-shadow:inset 0 0 0 2px #7d511e36,0 4px 20px #e58c1f24}
+.hall .secondary {background:#081711b8;border-color:#ceab67;color:#ffedcb}
+.hall .secondary .glyph {color:#f1c577}
+.hall .secondary:hover {background:#243723}
+/* Um estandarte, fora da coluna de texto. */
+.guild-standard {
+  position:absolute;top:0;right:var(--gutter);width:clamp(110px,9vw,158px);
+  aspect-ratio:.68;background:linear-gradient(90deg,#825321,#f6cc71,#966323);
+  clip-path:polygon(0 0,100% 0,100% 77%,50% 100%,0 77%);
+  display:grid;justify-items:center;align-items:center;padding-bottom:3%;
+}
+.guild-standard::before,.guild-standard::after {content:"";position:absolute;inset:0 2% 2%;clip-path:inherit;background:linear-gradient(90deg,#47140d,#952816 25%,#721e0e 66%,#420e06)}
+.guild-standard::after {inset:0 6% 6%;background:linear-gradient(90deg,#ffce6e99 1%,transparent 1% 99%,#ffce6e99 99%)}
+.guild-standard img {width:78%;height:auto;position:relative;z-index:1;filter:drop-shadow(0 3px 3px #240503b0)}
+#room-map-title {display:flex;align-items:center;justify-content:center;gap:24px;margin:0;padding:36px 0 28px;font-size:clamp(32px,3vw,48px);font-weight:470}
+#room-map-title span {height:1px;width:min(15vw,185px);position:relative;background:linear-gradient(90deg,transparent,var(--brass))}
+#room-map-title span:last-child {scale:-1}
+#room-map-title span::after {content:"";position:absolute;right:0;top:-4px;width:7px;height:7px;background:var(--brass);border:1px solid var(--bg);rotate:45deg;box-shadow:0 0 0 1px var(--brass)}
+.guild-room-grid {gap:clamp(16px,1.5vw,28px)}
+.guild-room-door {
+  min-height:clamp(220px,18vw,326px);padding:clamp(18px,1.8vw,32px);border-radius:12px;
+  border-color:#c99d57a8;box-shadow:0 10px 20px #0003
+}
+.guild-room-door::before {background:linear-gradient(0deg,#03100dfc 2%,#04100ee6 15%,#09150c06 68%),var(--door-art) center/cover}
+.room-historia,.match-door {--door-art:url("assets/edicao/sala-cronicas.webp")}
+.room-jogos {--door-art:url("assets/edicao/sala-jogos.webp")}
+.room-membros {--door-art:url("assets/edicao/sala-cartas.webp")}
+.room-galeria {--door-art:url("assets/edicao/taverna-oficial.webp")}
+.room-memorias {--door-art:url("assets/edicao/cronicas.webp")}
+.room-taverna {--door-art:url("assets/edicao/mesa.webp")}
+.door-content strong {font-size:clamp(24px,2.15vw,38px);font-weight:480;color:#fff2da;letter-spacing:-.03em}
+.door-content small {font-size:15px}
+.door-icon {position:absolute;top:16px;left:18px;display:grid;place-items:center;width:46px;height:46px;color:#ffd689;background:#071810da;border:1px solid #d8ae6d;border-radius:50%;box-shadow:0 2px 10px #0005}
+.door-icon svg {width:24px;height:24px}
+.guild-room-door .glyph-arrow {color:#ffcc76;align-self:flex-end;margin-bottom:4px}
+.guild-portrait {display:grid;grid-template-columns:1.45fr 1fr;align-items:center;gap:5%;background:linear-gradient(125deg,var(--surface),var(--bg));border:1px solid var(--guild-brass-soft);border-radius:12px;overflow:hidden}
+.guild-portrait h2 {margin:16px 0;font-size:clamp(36px,4vw,66px)}
+.guild-portrait em {color:var(--gold)}
+.guild-portrait a {display:inline-flex;align-items:center;gap:10px}
+
+/* Um panorama por sala. A trilha de navegação fica no topo da paisagem. */
+#guild-trail.on-scene {
+  position:absolute;top:auto;z-index:2;border:0;margin-top:10px;color:#e4dccc;
+  background:none;box-shadow:none;padding:0
+}
+.guild-trail {position:relative;inset:auto;margin:0;box-shadow:none;background:none;grid-template-columns:none;padding:5px 0;border:0;gap:12px}
+.guild-trail a {padding:0;font-size:13px}
+.guild-trail a img {display:none}
+.guild-trail a:hover {text-decoration:underline}
+#guild-trail.on-scene :is(a,span) {color:#f3dfb4}
+#main .page>.pagehead {padding-block:77px 46px;margin-bottom:28px;min-height:clamp(310px,23vw,390px)}
+#main .page>.pagehead::before {
+  background:linear-gradient(90deg,#06150ff7 5%,#081712 30%,#08151192 51%,transparent 80%),
+    linear-gradient(0deg,#031710bb,transparent 30%),var(--scene) right var(--focus,50%)/69% auto no-repeat;
+}
+#main .page>.pagehead::after {content:none}
+#main .pagehead .eyebrow {font-size:11px}
+#main .pagehead h1 {font-size:clamp(48px,4.8vw,86px);margin:12px 0 16px;line-height:1.03;font-weight:480}
+#main .pagehead p {max-width:min(51ch,53%);font-size:clamp(16px,1.2vw,19px);line-height:1.5}
+#historia {--scene:url("assets/edicao/sala-cronicas.webp");--focus:58%}
+#jogos {--scene:url("assets/edicao/sala-jogos.webp");--focus:43%}
+#membros {--scene:url("assets/edicao/sala-cartas.webp")}
+#memorias {--scene:url("assets/edicao/cronicas.webp");--focus:47%}
+#galeria {--scene:url("assets/edicao/taverna-oficial.webp");--focus:52%}
+#taverna {--scene:url("assets/edicao/mesa.webp")}
+#historia .era .era-copy {border:0;justify-content:center;padding:22px}
+#historia .era {grid-template-columns:32% 1fr;min-height:182px}
+#historia .era h3,.tile-copy h3 {font:520 1.36rem/1.18 var(--serif)}
+#historia .era-copy strong {font-size:.83rem;letter-spacing:.12em}
+#jogos .toolbar,#membros .filter-panel,#memorias .filter-panel,.memory-filters {border-radius:10px;padding:18px;gap:16px}
+#jogos .toolbar {display:flex;justify-content:flex-start;padding-block:12px}
+#game-count {margin-left:auto}
+#jogos .game,#inicio .game,#memorias .tile,#galeria .tile,#historia .era,#walker-cards .player-card {border-radius:12px}
+#edition-note {margin:0 0 18px;padding:0;background:none;border:0;color:var(--muted)}
+#memorias .archive-gallery-link {margin:0 0 18px}
+#memory-content>.section-title {margin-bottom:16px}
+#memory-content>.section-title h2 {font-size:clamp(27px,2.7vw,44px)}
+#memory-count {margin:16px 0}
+:is(.gallery,.games,.cards,.timeline,.memory-heroes) {gap:clamp(16px,1.5vw,26px);max-width:none}
+#walker-cards {margin-inline:auto}
+:is(.filter-panel,.toolbar,.memory-filters) :is(input,select) {border-radius:7px;background-color:var(--bg);min-height:46px}
+:is(.filter-panel,.toolbar,.memory-filters) label {font-size:.9rem;font-weight:580}
+#taverna[data-tool=""]>.tavern-optional {display:none}
+.tavern-jumps {grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.tavern-jumps .tool-door {border-radius:12px;min-height:168px;padding:22px;gap:15px;border-color:#b99255b5}
+.tavern-jumps .tool-door::before {background:linear-gradient(90deg,#06130ff7 0%,#07160ed9 38%,#05110a50),var(--door-art) center 49%/cover}
+.tavern-jumps .tool-door>span {background:#0c211a;border-radius:50%;width:48px;height:48px}
+.tavern-jumps .tool-door .glyph {width:25px;height:25px}
+.tavern-jumps .tool-door strong {font-size:clamp(24px,2vw,34px);line-height:1.25;letter-spacing:-.03em;font-weight:500}
+.tavern-jumps .tool-door small {font-size:.88rem;color:#efe9dc}
+.tavern-jumps .tool-door b {align-self:flex-start;font-size:1.2rem}
+.cup-door {--door-art:url("assets/edicao/kingdoms/cavaleiro.webp")}
+.war-door {--door-art:url("assets/edicao/sala-cartas.webp")}
+.oracle-door {--door-art:url("assets/edicao/grimorio.webp")}
+#taverna .panel:not(.table-expanded),.kingdom-ticket,.memory-lock {background-color:var(--surface);border-radius:12px;border-color:#b992557a;border-top:2px solid var(--brass)}
+#taverna .panel:not(.table-expanded) :is(.session-card,.draw-form,.draw-result-panel,.table-setup,.kingdom-panel) {border-radius:10px}
+#taverna .panel:not(.table-expanded)>h2,#taverna .table-heading h2 {font-weight:480;letter-spacing:-.035em}
+#taverna[data-tool]:not([data-tool=""]) {padding-top:6px}
+#taverna .guild-tools {margin-top:0}
+body:is([data-guild-room="dados"],[data-guild-room="torneios"],[data-guild-room="partidas"],[data-guild-room="kingdoms"],[data-guild-room="commander"],[data-guild-room="sorteios"])::before {
+  background:linear-gradient(90deg,#08161073,#071610f0 47%,#08161073),var(--guild-room-art) center/cover;
+  opacity:1
+}
+html[data-theme="light"] body[data-guild-room]::before {opacity:.14}
+#taverna .btn:not(.fs-start),.page .btn {border-radius:7px}
+#taverna .fs-start {border-radius:9px}
+#taverna .fs-start small {font-size:13px}
+.fs-table .fs-swap-hint {width:max-content;max-width:97vw;white-space:normal;text-align:center;font-size:.84rem;padding:3px 5px 3px 14px}
+.fs-table .fs-swap-hint button {height:44px;width:auto;flex:none}
+.fs-table .fs-icons:has(>span:not(.fs-swords)) {gap:7px;padding-inline:7px;flex-wrap:wrap;row-gap:2px}
+.fs-table .fs-icons>span {white-space:nowrap}
+.fs-table .fs-side:has(.fs-icons>span:not(.fs-swords)) {max-width:94%!important;height:auto}
+.fs-table .fs-side .fs-swords:has(b) {padding:0}
+.fs-table .fs-icons .fs-swords:only-child:has(b) {padding-inline:8px}
+.footer .footer-row {padding-block:12px}
+.footer .footer-row .brand img {width:40px;height:40px}
+.footer .footer-row p {line-height:1.5}
+@media(max-width:1140px) {
+  .tavern-jumps {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tavern-jumps .tool-door {min-height:136px}
+  .hall-intro {max-width:36ch}
+  #main .page>.pagehead::before {background-size:cover,cover,auto 130%}
+}
+@media(max-width:840px) {
+  .hall {min-height:440px}
+  .hall h1 {font-size:64px}
+  .hall .btn {font-size:14px;padding:10px 16px;min-height:48px}
+  .hall-intro {max-width:35ch;font-size:16px}
+  .guild-standard {width:90px}
+  .guild-room-door {min-height:195px}
+  #main .pagehead p {max-width:62%}
+  #main .page>.pagehead {padding-block:74px 32px;min-height:286px}
+  .guild-portrait {display:block}
+  .guild-portrait>div {padding:24px}
+  .guild-portrait h2 {margin:6px 0}
+  .guild-trail {display:flex;gap:7px;align-items:center}
+  .tavern-jumps {gap:14px}
+  .tavern-jumps .tool-door {padding:16px;gap:10px}
+  .tavern-jumps .tool-door>span {width:38px;height:38px}
+  .tavern-jumps .tool-door .glyph {width:20px;height:20px}
+}
+@media(max-width:680px) {
+  :root {--gutter:5vw}
+  body[data-guild-room="inicio"] {--guild-room-art:url("assets/edicao/taverna-768.webp")}
+  .hall {align-items:end;padding-block:190px 32px}
+  .hall::before {
+    background:linear-gradient(0deg,#05150f 0%,#06140ff2 19%,#06140fc4 45%,transparent 78%),
+      url("assets/edicao/taverna-768.webp") 78% top/auto max(75%,48vw) no-repeat;
+  }
+  .guild-standard {width:72px}
+  .hall h1 {font-size:clamp(52px,13.8vw,76px);line-height:1;margin:12px 0 16px}
+  .hall .eyebrow {font-size:10px}
+  .hall .glyph-die {width:24px;height:24px}
+  .hall-intro {max-width:42ch;font-size:16px}
+  .hall .actions {display:grid;grid-template-columns:1.12fr 1fr;gap:10px;margin-top:22px}
+  .hall .btn {padding:9px 4px;font-size:clamp(12px,3.4vw,15px);gap:7px;white-space:nowrap}
+  #room-map-title {gap:14px;font-size:clamp(26px,7.5vw,36px);padding:26px 0 20px}
+  #room-map-title span {width:10vw}
+  .guild-room-grid {gap:12px}
+  .guild-room-door {min-height:clamp(166px,42vw,232px);padding:12px}
+  .guild-room-door .glyph-arrow {display:none}
+  .door-icon {width:34px;height:34px;top:10px;left:10px}
+  .door-icon svg {width:18px;height:18px}
+  .door-content strong {font-size:clamp(18px,4.85vw,25px);overflow-wrap:anywhere}
+  .door-content small {font-size:13px}
+  .guild-room-door::before {background:linear-gradient(0deg,#03100d 0%,#04100ecc 31%,transparent 75%),var(--door-art) 59% center/cover}
+  #main .page>.pagehead {padding-block:120px 24px;margin-bottom:20px}
+  #main .page>.pagehead::before {
+    background:linear-gradient(0deg,#081611 0%,#081611d9 35%,#09161318 80%,#081611e6),var(--scene) 65% 37%/cover
+  }
+  #main .pagehead h1 {font-size:clamp(34px,9.5vw,48px);margin:10px 0}
+  #main .pagehead p {max-width:47ch;font-size:15px}
+  #main .pagehead .eyebrow {font-size:10px;max-width:100%;text-shadow:0 1px 5px #000}
+  #main .pagehead .eyebrow::after {width:40px}
+  .guild-trail a,.guild-trail [aria-current] {font-size:12px}
+  .tavern-jumps {grid-template-columns:1fr;gap:12px}
+  .tavern-jumps .tool-door {min-height:108px;gap:14px}
+  .tavern-jumps .tool-door>span {width:44px;height:44px}
+  .tavern-jumps .tool-door b {display:block;margin-left:auto}
+  #taverna .tavern-jumps .tool-door small {font-size:13px}
+  #taverna .tavern-jumps .tool-door .room-label {font-size:10px}
+  #historia .era {grid-template-columns:28% 1fr;min-height:140px}
+  #historia .era .era-copy {padding:14px;gap:5px}
+  #historia .era h3,.tile-copy h3 {font-size:18px}
+  #historia .era-copy p {font-size:13px}
+  #jogos .toolbar,#membros .filter-panel,#memorias .filter-panel,.memory-filters {padding:12px;gap:10px}
+  #jogos .toolbar {flex-wrap:wrap}
+  #jogos .toolbar label {position:absolute;clip-path:inset(50%)}
+  #game-type {width:auto;flex:1;min-width:0}
+  #taverna .fs-start small {font-size:12px}
+}
+@media(max-width:370px) {
+  .hall .btn .glyph {display:none}
+  .guild-room-grid {grid-template-columns:1fr}
+  .guild-room-door {min-height:150px}
+  .door-content strong {font-size:23px}
+}
+@media(prefers-reduced-motion:reduce) {
+  .hall *, .pagehead *, .tool-door, .guild-room-door {animation:none!important;transition:none!important}
+}
+/* Leitura e foco independem do estado das animações. */
+#main :is(.game h3,.pagehead h1,.section-title) {scroll-margin-top:100px}
+#main .guild-trail .tavern-back {display:inline-flex}
+#main .guild-trail a {min-height:44px}
+#main .guild-trail:not(.on-scene) {
+  background:linear-gradient(90deg,var(--bg),transparent 88%);
+  border-radius:6px;padding-inline:10px;width:fit-content;max-width:100%;
+}
+#main .guild-trail:not(.on-scene) [aria-current] {text-shadow:0 1px 4px var(--bg)}
+#main .pagehead :is(h1,p,.eyebrow) {text-shadow:0 2px 8px #030a07}
+#main .pagehead {text-wrap:pretty}
+#main .hall .ambient-glow {background:radial-gradient(ellipse 18% 36% at 60% 39%,#ffad4c55,transparent)}
+#main .hall .ambient-stage {mask-image:linear-gradient(90deg,transparent 31%,black 56%)}
+body[data-ambient="off"] :is(.guild-room-door,.tool-door,.tool-door>span,.tool-door>b,.guild-room-door::before,.tool-door::before) {
+  transform:none;translate:none;transition:none;animation:none
+}
+@media(max-width:680px) {
+  #main .hall .ambient-stage,#main .pagehead .ambient-stage {mask-image:linear-gradient(black 20%,transparent 57%)}
+  #main .pagehead::before {filter:brightness(.86)}
+  #main .games {grid-template-columns:1fr}
+  #main .card-filters {grid-template-columns:minmax(0,1fr)}
+  #main .card-filters p {grid-column:auto}
+  #game-type {max-width:70%}
+  #main .guild-trail {gap:6px}
+  #main .guild-trail:not(.on-scene) {background:var(--bg);margin-top:6px;padding-block:0}
+}
+
+/* Hierarquia do contador. A mesa expandida fica livre de ações externas. */
+#taverna .table-expanded .fs-start,.table-wake-status:empty {display:none}
+#taverna :not(.table-expanded)>.table-heading h2 {margin:6px 0 18px}
+#taverna .fs-start {min-height:74px}
+#taverna .fs-start small {opacity:1}
+.table-toolbar .life-actionbar {margin-left:auto}
+#historia .era:not(:has(img)) {min-height:0;border-inline-start:2px solid var(--brass)}
+#historia .era:not(:has(img)) .era-copy {padding-inline:26px}
+@media(min-width:900px) {
+  #taverna .panel:not(.table-expanded):has(>.fs-start) {
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,42%);
+    align-items:center;gap:12px 20px
+  }
+  #taverna .panel:not(.table-expanded):has(>.fs-start)>:not(.fs-start,.table-heading) {grid-column:1/-1}
+  #taverna .fs-start,#taverna .table-toolbar {margin:0}
+  #taverna .table-heading h2 {margin-bottom:4px}
+  #taverna .table-setup {padding-inline:8px}
+}
+@media(max-width:480px) {
+  #taverna .panel:not(.table-expanded)>.table-toolbar {gap:6px}
+  #taverna .table-toolbar .life-actionbar {margin:0}
+  #taverna .panel:not(.table-expanded)>.table-toolbar button {font-size:13px;padding-inline:12px}
+  #taverna .panel:not(.table-expanded)>.table-toolbar .life-actionbar {flex:1 1 100%}
+  #taverna .panel:not(.table-expanded)>.table-toolbar .life-actionbar button {width:100%}
+}
+
+/* Rodapé em uma faixa contínua, inclusive nos celulares. */
+#main>.page {padding-bottom:clamp(22px,2.5vw,40px)}
+body .footer {margin:0;padding:3px 0 calc(3px + env(safe-area-inset-bottom))!important}
+body .footer .footer-row {min-height:44px;padding:0;flex-wrap:nowrap;gap:16px!important}
+.footer-home {display:inline-flex;gap:8px;align-items:center;min-height:44px;color:var(--ink);font:570 14px var(--serif)}
+.footer-home img {object-fit:contain}
+body .footer .footer-row p {margin:0;max-width:none;flex:1;order:0;line-height:1.3}
+.footer .footer-row .text-link {font-size:13px;min-height:44px;display:flex;align-items:center}
+.footer .footer-row .ambient-toggle {min-height:44px;border:0;background:none;padding:0 6px}
+@media(max-width:840px){
+  .footer-home span,.footer .ambient-label {display:none}
+  .footer .footer-row .ambient-toggle {min-width:44px;justify-content:center}
+}
+@media(max-width:550px){
+  body .footer .footer-row {gap:8px!important}
+  .footer-home {width:40px;justify-content:center}
+  body .footer .footer-row p {font-size:11px!important}
+  .footer .footer-row .text-link {font-size:12px}
+}
+
+/* Fortnite */
+.clip-open {margin-top:6px;padding:10px 14px;min-height:44px;border-radius:7px;align-self:start;font:650 14px var(--sans);color:var(--gold);background:var(--bg);border:1px solid var(--guild-brass-soft)}
+.clip-open span {margin-right:6px;font-size:.8em}
+.clip-open:hover {border-color:var(--gold)}
+#fortnite-clips {padding:0;width:min(860px,95vw);max-height:94dvh;border-radius:14px;border-color:var(--brass)}
+#fortnite-clips .dialog-bar {position:static;margin:0;padding:10px 18px;display:flex;justify-content:space-between;align-items:center}
+#clip-title {font-size:clamp(22px,3vw,32px)}
+#clip-title em {color:var(--gold)}
+#clip-screen iframe {display:block;aspect-ratio:16/9;width:100%;max-height:59dvh;border:0;background:#050806}
+#clip-list {display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:14px 16px 0}
+#clip-list button {background:var(--bg);color:var(--ink);border:1px solid var(--border);padding:10px;border-radius:6px;display:flex;align-items:center;justify-content:space-between;gap:4px;font:500 14px var(--sans)}
+#clip-list button[aria-pressed=true] {background:var(--accent);color:var(--accent-ink)}
+.clip-credit {display:flex;align-items:center;justify-content:space-between;padding:6px 16px 12px;color:var(--muted);font-size:13px;flex-wrap:wrap}
+@media(max-width:580px) {
+  #clip-list {padding:10px 8px 0;gap:4px}
+  #clip-list button {flex-direction:column;font-size:12px;padding:8px 3px}
+  .clip-credit {font-size:11px;padding:6px 10px}
+  .clip-credit a {font-size:12px}
+}
+
+/* Mural da taverna */
+#main .game,.quest-board {scroll-margin-top:96px}
+.quest-jump {display:inline-flex;gap:10px;align-items:center;font:650 14px var(--sans);color:#ffda93;margin-top:16px;padding:0 16px;min-height:44px;background:#071810bb;border:1px solid #ba9959;border-radius:7px}
+.quest-jump:hover {background:#25351e}
+.quest-board {
+  display:grid;grid-template-columns:1fr 1fr;position:relative;isolation:isolate;
+  margin-top:36px;border:1px solid #b28a49;border-radius:14px;
+  overflow:hidden;box-shadow:0 12px 40px #0003;background:#07160f
+}
+.quest-scene {display:flex;flex-direction:column;position:relative;isolation:isolate;justify-content:end}
+.quest-art {
+  display:block;position:absolute;inset:0;width:100%;border:0;z-index:-1;cursor:zoom-in;
+  background:none;overflow:hidden
+}
+.quest-art::before {
+  content:"";position:absolute;top:0;left:0;width:100%;height:100%;max-height:clamp(332px,25vw,422px);
+  background:linear-gradient(0deg,#07160f,transparent 38%),url("assets/edicao/guilda-mural.webp") 36% 0/cover no-repeat
+}
+.quest-art:focus-visible {outline-offset:-5px}
+.quest-art::after,.scene-zoom::after {content:"⤢";position:absolute;top:14px;right:14px;color:#ffe5a6;background:#07160fca;border:1px solid #dbb461bb;border-radius:50%;font:24px/38px var(--sans);width:38px;height:38px}
+.quest-night {padding:24px clamp(20px,2.6vw,50px) 34px;margin-top:230px}
+.quest-night .eyebrow {color:#ffcf7b}
+.quest-night h3 {font:480 clamp(28px,2.6vw,44px)/1.1 var(--serif);letter-spacing:-.03em;margin:10px 0;color:#fff2d9}
+.quest-night p {font-size:16px;color:#f4eadc;max-width:48ch;line-height:1.55}
+.quest-night .btn {margin-top:18px;color:#ffd483;background:#14251ccc;border:1px solid #cb9b58}
+.quest-night .btn:hover {background:#253c28}
+.quest-sheet {
+  position:relative;padding:clamp(26px,2.7vw,52px);color:#312312;
+  background:radial-gradient(ellipse at 43% 27%,#fff6d6aa,transparent 74%),
+    repeating-linear-gradient(25deg,#80421406 0 1px,transparent 1px 4px),#ecd39f;
+  box-shadow:inset 0 0 45px #8b551e5c;
+}
+.quest-sheet::before {content:"";position:absolute;inset:10px;border:1px solid #98632b91;outline:1px solid #98632b59;outline-offset:3px;pointer-events:none}
+.quest-title {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.quest-title .eyebrow,#quest-progress,.quest-sheet .quest-note {color:#67421e}
+.quest-title h2 {font-size:clamp(32px,3.15vw,56px);font-weight:500;margin-top:4px}
+#mission-title:focus {outline:none}
+.quest-title img {object-fit:contain}
+#quest-progress {font-size:14px;margin:8px 0 14px;font-weight:650}
+.quest-link {display:flex;gap:14px;align-items:center;border-top:1px solid #92663359;min-height:70px;padding-block:10px}
+.quest-link strong,.quest-link small {display:block}
+.quest-link strong {font:600 20px/1.12 var(--serif)}
+.quest-link small {font-size:14px;line-height:1.35;margin-top:4px;color:#584128}
+.quest-link:focus-visible {outline-color:#69331d}
+.quest-seal {display:grid;place-items:center;background:#976f2e17;border:1px solid #a47740;color:#78411d;width:42px;height:42px;border-radius:50%;flex:none}
+.quest-state {margin-left:auto;font-size:22px;line-height:1;color:#774222}
+.quest-link.sealed .quest-seal {background:radial-gradient(#953823,#782613);box-shadow:inset 0 0 0 3px #65190b,0 2px 3px #62231450;color:#ffe3a2}
+.quest-link.sealed .quest-state {color:#245033}
+.quest-link:hover strong {text-decoration:underline;text-underline-offset:4px}
+.quest-sheet .quest-note {font-size:12px;line-height:1.4;border-top:1px solid #92663359;padding-top:12px}
+
+/* Crônicas e registros no fim da Taverna. */
+.guild-records {
+  display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);
+  gap:clamp(32px,5vw,92px);margin:clamp(28px,3vw,56px) 0 0;
+}
+.guild-records h2 {
+  display:flex;align-items:center;gap:18px;margin:0 0 20px;
+  font:500 clamp(28px,2.25vw,42px)/1.12 var(--serif);letter-spacing:-.035em;
+}
+.guild-records h2::after {content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--brass),transparent)}
+.lore-spread {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,1.4vw,28px)}
+.lore-spread img {display:block;width:100%;height:auto;border:1px solid var(--brass);border-radius:8px;box-shadow:0 8px 24px #0003}
+.lore-spread span {text-wrap:balance;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 0;font:500 clamp(18px,1.35vw,24px)/1.2 var(--serif);letter-spacing:-.025em}
+.lore-spread svg,.lore-spread a:hover {color:var(--gold)}
+@media(prefers-reduced-motion:no-preference) {
+  body[data-ambient="on"] .lore-spread :is(img,svg) {transition:filter .35s ease,translate .35s ease}
+  body[data-ambient="on"] .lore-spread a:is(:hover,:focus-visible) img {filter:brightness(1.1);translate:0 -3px}
+  body[data-ambient="on"] .lore-spread a:is(:hover,:focus-visible) svg {translate:3px 0}
+}
+.record-shelf {overflow-wrap:anywhere}
+.record-shelf .entry-grid {grid-template-columns:1fr}
+#workshop p {font-size:15px;line-height:1.55;color:var(--muted)}
+#workshop .actions {display:flex;flex-wrap:wrap;gap:8px}
+#workshop .btn {min-height:44px;padding:8px 14px;font-size:14px}
+#workshop #editor-status:not(:empty) {margin-top:12px}
+.guild-records details {margin:0;border:0;padding:0;background:transparent}
+.guild-records details+details {border-top:1px solid var(--guild-brass-soft)}
+.guild-records summary {display:flex;align-items:center;gap:14px;cursor:pointer;min-height:61px;font:500 21px var(--serif);list-style:none}
+.guild-records summary::-webkit-details-marker {display:none}
+.guild-records summary svg {color:var(--gold);width:22px;height:22px}
+.guild-records summary::after {content:"+";margin-left:auto;font:400 24px var(--sans);color:var(--gold)}
+.guild-records [open] summary::after {content:"−"}
+.guild-records [open] {padding-bottom:20px}
+.guild-records .empty {margin:0;padding:12px;text-align:left}
+.guild-records .actions {margin-top:14px}
+.record-games {display:flex;flex-wrap:wrap;gap:0 24px}
+.record-games a {display:flex;align-items:center;min-height:44px;color:var(--gold)}
+.record-games a:hover {text-decoration:underline}
+@media(max-width:1080px) {
+  .guild-records {grid-template-columns:minmax(0,1fr);gap:18px}
+  .guild-records h2 {margin-bottom:14px}
+  .record-shelf h2 {margin-bottom:6px}
+}
+@media(max-width:520px) {
+  .lore-spread {grid-template-columns:1fr}
+  .lore-spread a {display:grid;grid-template-columns:36% 1fr;align-items:center;gap:14px}
+  .lore-spread span {font-size:19px;padding:0}
+  .lore-spread svg {width:17px}
+  #workshop .btn {flex:1 1 124px;padding-inline:8px}
+  #workshop #add-entry {flex-basis:100%}
+}
+@media(max-width:960px) {
+  .quest-board {grid-template-columns:44fr 56fr}
+  .quest-title img {width:46px;height:46px}
+  .quest-night {margin-top:170px}
+  .quest-link {gap:10px}
+}
+@media(max-width:760px) {
+  .quest-board {grid-template-columns:1fr;margin-top:24px}
+  .quest-night {margin-top:clamp(150px,44vw,300px);padding:20px}
+  .quest-art::before {height:clamp(206px,52vw,370px)}
+  .quest-title h2 {font-size:clamp(26px,7vw,34px)}
+  .quest-title .eyebrow {font-size:10px}
+  .quest-title img {display:none}
+  .quest-link strong {font-size:18px}
+  .quest-link small {font-size:13px}
+  .quest-seal {height:36px;width:36px}
+  .quest-state {font-size:18px}
+  .guild-records summary {font-size:18px;min-height:54px}
+  .quest-night p {font-size:15px}
+}
+
+/* Cenas do grupo. As artes ficam inteiras no visualizador. */
+.official-hall .scene-zoom {display:block;position:relative;background:transparent;width:100%;padding:0;border:0;cursor:zoom-in}
+.official-hall .scene-zoom:focus-visible {outline-offset:-5px}
+.scene-strip {display:flex;gap:10px;width:90%;margin:24px 0 10px}
+.scene-strip button {padding:0;flex:1;border-radius:7px;border:1px solid #bd9655af;cursor:zoom-in;overflow:hidden;background:var(--bg)}
+.scene-strip button img {width:100%;height:auto;aspect-ratio:1.55;object-fit:cover}
+.scene-strip button:hover {border-color:var(--gold)}
+#jogos {--scene:url("assets/edicao/guilda-portal.webp");--focus:40%}
+#galeria {--scene:url("assets/edicao/guilda-rio.webp");--focus:40%}
+#main :is(#jogos,#galeria) .pagehead::before {
+  background:linear-gradient(90deg,#081712 0 40%,#081712e6 44%,transparent 62%),
+    linear-gradient(0deg,#08171299,transparent 33%),var(--scene) right var(--focus)/59% auto no-repeat
+}
+.pagehead .scene-zoom {position:absolute;inset:0 0 0 57%;border:0;background:transparent;cursor:zoom-in}
+.pagehead .scene-zoom::after {top:auto;bottom:18px;right:var(--gutter)}
+.pagehead .scene-zoom:focus-visible {outline-offset:-5px}
+@media(max-width:990px) {
+  #main :is(#jogos,#galeria) .pagehead::before {background-size:cover,cover,auto 109%}
+}
+@media(max-width:840px) {
+  .scene-strip {width:100%;margin-top:16px}
+}
+@media(max-width:760px) {
+  .quest-art {background-size:100% 100%,100% auto;background-image:linear-gradient(0deg,#07160f 0 48%,transparent 70%),var(--board-art)}
+}
+@media(max-width:680px) {
+  #main :is(#jogos,#galeria) .pagehead {padding-top:43vw}
+  #main :is(#jogos,#galeria) .pagehead::before {
+    background:linear-gradient(0deg,#081712 0 44%,transparent 67%,transparent 86%,#07110ee6),var(--scene) center top/100% auto no-repeat
+  }
+  .pagehead .scene-zoom {inset:0 0 auto auto;width:24%;height:40vw}
+  .pagehead .scene-zoom::after {bottom:auto;top:15px;right:12px}
+}
+
+/* Magia interativa, sem camada sobre a mesa nem captura de eventos. */
+:is(.quest-link,.hall .btn,.quest-jump,#quest-roll) {position:relative}
+.guild-sparks {position:absolute;width:0;height:0;pointer-events:none;z-index:2}
+.guild-sparks i {position:absolute;width:4px;height:4px;background:#ffeda1;box-shadow:0 0 5px #ffb933,0 0 10px #ffb933;rotate:45deg;opacity:0}
+.guild-sparks i:nth-child(3n) {background:#baffec;box-shadow:0 0 7px #3fffc6}
+.guild-sparks i:nth-child(4n) {width:7px;height:7px;clip-path:polygon(50% 0,65% 35%,100% 50%,65% 65%,50% 100%,35% 65%,0 50%,35% 35%)}
+@keyframes spark-spell {
+  0% {opacity:0;translate:0 0;scale:.2}
+  18% {opacity:1;scale:1.25}
+  54% {opacity:.95}
+  100% {opacity:0;translate:var(--dx) var(--dy);scale:.3}
+}
+@keyframes seal-spin {from {transform:rotate(-210deg) scale(.65)} 60% {transform:rotate(20deg) scale(1.2)} to {transform:none}}
+@keyframes seal-glow {0%,100% {opacity:.12;scale:.92} 50% {opacity:.85;scale:1.06}}
+@keyframes page-light {from {opacity:.68;filter:brightness(.7)} to {opacity:1;filter:brightness(1)}}
+@keyframes ink-glow {from{background-position:95% center} to{background-position:0% center}}
+@keyframes ember {0%,100% {opacity:.3;transform:translateY(0) scale(.94)} 35%{opacity:.72} 65%{opacity:.96;transform:translateY(-4px) scale(1.05)}}
+@media(prefers-reduced-motion:no-preference) {
+  body[data-ambient="on"] .guild-sparks i {animation:spark-spell .88s ease-out var(--delay) both}
+  body[data-ambient="on"] .quest-spin {animation:seal-spin .7s ease-out}
+  body[data-ambient="on"] .quest-link.sealed .quest-seal {position:relative}
+  body[data-ambient="on"] .quest-link.sealed .quest-seal::after {content:"";position:absolute;inset:-4px;border:1px solid #b5721c;border-radius:50%;box-shadow:0 0 10px #f9af3c;animation:seal-glow 3.5s infinite}
+  body[data-ambient="on"] #main .pagehead::before {animation:page-light .65s ease-out}
+  body[data-ambient="on"] .hall h1 em {
+    background:linear-gradient(110deg,#fac36a 32%,#fff3bd 46%,#fac36a 58%) 0% 50% / 260% auto;
+    background-clip:text;color:transparent;animation:ink-glow 2.8s ease-out both
+  }
+  body[data-ambient="on"] .hall .ambient-visible::after {
+    content:"";position:absolute;inset:0;background:radial-gradient(ellipse 12% 22% at 62% 37%,#ff931b50,transparent);
+    animation:ember 3s ease-in-out infinite;mix-blend-mode:screen
+  }
+  body[data-ambient="on"] .scene-strip img {transition:transform .45s ease,filter .45s ease}
+  body[data-ambient="on"] .scene-strip button:hover img {transform:scale(1.08);filter:brightness(1.16)}
+}
+@media(forced-colors:active) {body[data-ambient="on"] .hall h1 em {color:CanvasText;background:none}}
+
+/* Crônicas de mesa */
+#stories:empty,.extra-characters:has(#characters:empty) {display:none}
+.tale-index {display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:14px}
+.tale-index a {display:inline-flex;align-items:center;min-height:44px;gap:8px;color:#ffda93;font:650 15px var(--sans);text-decoration:underline;text-underline-offset:5px;text-decoration-color:#ba9959}
+.tale-index a:hover {color:#fff}
+.guild-tale {
+  display:grid;grid-template-columns:56% 1fr;align-items:center;gap:clamp(18px,3vw,58px);
+  scroll-margin-top:104px;margin:32px 0;padding-block:8px;
+}
+.guild-tale+.guild-tale {border-top:1px solid var(--border);padding-top:38px}
+.tale-art {
+  display:block;position:relative;isolation:isolate;cursor:zoom-in;overflow:hidden;
+  background:var(--surface);border:1px solid var(--brass);padding:0;border-radius:12px;
+  width:100%;aspect-ratio:16/9;box-shadow:0 12px 30px #0003;
+}
+.tale-art img {display:block;width:100%;height:100%;object-fit:cover}
+.tale-art::before {content:"";position:absolute;inset:6px;border:1px solid #ffe0a291;border-radius:7px;z-index:1}
+.tale-text .eyebrow {font-size:11px;letter-spacing:.12em;color:var(--gold)}
+.tale-text h2 {font:480 clamp(36px,3.1vw,58px)/1.07 var(--serif);letter-spacing:-.035em;margin:10px 0 18px;text-wrap:balance}
+.tale-text p {font-size:clamp(16px,1.16vw,19px);line-height:1.56;margin:12px 0;color:var(--muted);text-wrap:pretty}
+.tale-text strong {color:var(--ink)}
+.tale-text .tale-end {color:var(--gold);font:italic 500 30px/1.25 var(--serif)}
+#lobo {grid-template-columns:1fr 56%}
+#lobo .tale-art {grid-column:2;grid-row:1}
+#wolf-turn {position:relative;margin-top:6px}
+@keyframes time-gate {from{filter:brightness(1.6) sepia(.45);clip-path:circle(0% at 43% 52%)}to{filter:none;clip-path:circle(85% at 43% 52%)}}
+@media(prefers-reduced-motion:no-preference) {
+  body[data-ambient="on"] #lobo [data-scene="praca"] {background:url("assets/edicao/guilda-floresta.webp") center/cover}
+  body[data-ambient="on"] #lobo img+img:not([hidden]) {animation:time-gate 1.15s cubic-bezier(.3,0,.2,1) both}
+}
+@media(max-width:1020px) {
+  #lobo,.guild-tale {grid-template-columns:1fr;max-width:760px;margin:26px auto;scroll-margin-top:80px}
+  #lobo .tale-art {grid-column:auto;grid-row:auto}
+  .guild-tale+.guild-tale {padding-top:26px}
+  .tale-text h2 {margin-bottom:12px}
+  .tale-index {gap:0 16px}
+  .tale-index a {font-size:14px}
+}
+
+/* Confetes na chegada à festa. O observador de visibilidade reinicia a cena. */
+#festa .ambient-party {z-index:1}
+#festa .ambient-glow {display:none}
+@keyframes confete {
+  0% {top:-3%;opacity:0;transform:translateX(0) rotate(0)}
+  12%,68% {opacity:.95}
+  100% {top:95%;opacity:0;transform:translateX(var(--drift)) rotate(460deg) rotateX(270deg)}
+}
+@media(prefers-reduced-motion:no-preference) {
+  body[data-ambient="on"] #festa .ambient-visible .ambient-mote {
+    animation:confete 2.3s ease-out calc(var(--x-delay) * 1ms) both;
+    width:6px;height:10px;border-radius:1px;background:#ffd15c;box-shadow:none
+  }
+  body[data-ambient="on"] #festa .ambient-mote:nth-child(3n) {background:#ff7a58}
+  body[data-ambient="on"] #festa .ambient-mote:nth-child(3n+1) {background:#6ef9dc}
+}

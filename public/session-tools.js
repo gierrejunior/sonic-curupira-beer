@@ -13,6 +13,13 @@ function initSessionTools({storage,commander,kingdoms}){
  const royalSeat=()=>kingdoms?.firstSeat?.()??null;
  let first=storage.get('first-player',null);
  function paintFirst(){const king=royalSeat(),ns=roster();if(first?.signature!==signature())first=null;const seat=king??first?.seat;$('#turn-random').disabled=king!==null;$('#turn-player').textContent=Number.isInteger(seat)&&ns[seat]?ns[seat]:'Ainda não sorteado';$('#turn-rule').textContent=king!==null?'Kingdoms: o Rei começa.':'Commander: sorteie quem começa, se quiser.';}
+ document.addEventListener('commander-swapped', ({detail: {a,b}}) => {
+   if (!first) return;
+   if (first.seat === a) first.seat = b;
+   else if (first.seat === b) first.seat = a;
+   first.signature = signature();
+   save('first-player', first);
+ });
  function resetFirst(){first=null;save('first-player',null);paintFirst();}
  $('#turn-random').onclick=()=>{if(royalSeat()!==null)return;const alive=commander.state().players.filter(p=>!p.eliminado).map(p=>p.seat);if(!alive.length)return;first={signature:signature(),seat:scbShuffle(alive)[0]};save('first-player',first);paintFirst();};
  document.addEventListener('scb-kingdom-start',resetFirst);document.addEventListener('commander-reset',resetFirst);document.addEventListener('scb-new-match',resetFirst);document.addEventListener('commander-statechange',paintFirst);document.addEventListener('commander-roster',()=>{paintFirst();drawWinners();});paintFirst();

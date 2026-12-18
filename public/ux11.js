@@ -66,7 +66,7 @@
 
   // Entrada suave dos cartões
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-  const targets = ".tool-door,.guild-room-door,.game-card,.achievement,.iceberg>div,.pwa-panel,.session-card,.draw-form,.draw-result-panel,.member-card,.tile";
+  const targets = ".tool-door,.guild-room-door,.game-card,.lore-spread a,.pwa-panel,.session-card,.draw-form,.draw-result-panel,.member-card,.tile";
   if (!reduce.matches && "IntersectionObserver" in window) {
     document.documentElement.classList.add("ux-reveal");
     const io = new IntersectionObserver(entries => {

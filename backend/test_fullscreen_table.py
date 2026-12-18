@@ -41,6 +41,34 @@ with tempfile.TemporaryDirectory() as tmp:
    page.locator('.fs-bar>[data-fs="roll"]').click();assert page.locator('.fs-seat.winner').count()==1
    page.locator('.fs-bar>[data-fs="exit"]').click();page.reload();page.wait_for_selector('#life-grid [data-seat]')
    assert page.locator('#life-grid [data-seat="0"] [data-value=vida]').inner_text()=='41'
+   # A troca carrega marcadores nos dois sentidos, sem alterar a vida pelo toque de destino.
+   page.locator('#turn-random').click()
+   first=page.locator('#turn-player').text_content()
+   start.click()
+   def seat(i): return page.locator(f'.fs-seat[data-i="{i}"]')
+   def markers(i):
+    return tuple(seat(i).locator('.fs-'+name).text_content() for name in ['name-text','life','badges','icons'])
+   for i,keys in [(0,['energy','exp']),(1,['energy'])]:
+    seat(i).locator('.fs-name').tap()
+    for key in keys: seat(i).locator(f'[data-ex="{key}"][data-sd="1"]').tap()
+    if i==1: seat(i).locator('[data-toggle="initiative"]').tap()
+    seat(i).locator('[data-sheet-close]').tap()
+   expected=list(map(markers,range(4)))
+   for a,dest in [(0,1),(1,3)]:
+    seat(a).locator('.fs-name').tap()
+    seat(a).locator('[data-swap-start]').tap()
+    seat(dest).tap(position={'x':44,'y':55})
+    expected[a],expected[dest]=expected[dest],expected[a]
+    assert list(map(markers,range(4)))==expected
+   page.reload()
+   start.click()
+   assert list(map(markers,range(4)))==expected
+   assert page.locator('#turn-player').text_content()==first
+   assert page.locator('#life-grid [data-seat="3"] [data-value="dano-0"]').text_content()=='1'
+   seat(3).locator('.fs-name').tap()
+   seat(3).locator('[data-swap-start]').tap()
+   page.locator('[data-swap-cancel]').tap()
+   assert list(map(markers,range(4)))==expected
    assert not errors,errors;b.close()
  finally: proc.terminate();proc.wait()
 print('fullscreen table ok')

@@ -1,9 +1,10 @@
 "use strict";
 // Generated revision and allowlist. Never cache API requests, credentials, personal media or downloads.
-const REVISION = '87ba40ffbc916ddf';
+const REVISION = '516e97a9fec932ba';
 const FILES = [
   "index.html",
   "style.css",
+  "guild.css",
   "data.js",
   "commander.js",
   "kingdoms.js",
@@ -18,7 +19,6 @@ const FILES = [
   "app.js",
   "ambient21.js",
   "fullscreen-table.js",
-  "ux11.js",
   "vivo.js",
   "kingdoms-room.js",
   "share-sheet.js",
@@ -54,7 +54,15 @@ const FILES = [
   "assets/edicao/ferramentas.webp",
   "assets/edicao/glink-avatar.webp",
   "assets/edicao/glink.webp",
+  "assets/edicao/grimorio.webp",
   "assets/edicao/guardiao.webp",
+  "assets/edicao/guilda-drift.webp",
+  "assets/edicao/guilda-festa.webp",
+  "assets/edicao/guilda-floresta.webp",
+  "assets/edicao/guilda-mural.webp",
+  "assets/edicao/guilda-portal.webp",
+  "assets/edicao/guilda-praca.webp",
+  "assets/edicao/guilda-rio.webp",
   "assets/edicao/kingdoms/bandido.webp",
   "assets/edicao/kingdoms/bobo.webp",
   "assets/edicao/kingdoms/cavaleiro.webp",
@@ -73,6 +81,9 @@ const FILES = [
   "assets/edicao/republic-referencia.webp",
   "assets/edicao/rift-2014.webp",
   "assets/edicao/robin-tritao.webp",
+  "assets/edicao/sala-cartas.webp",
+  "assets/edicao/sala-cronicas.webp",
+  "assets/edicao/sala-jogos.webp",
   "assets/edicao/sea-of-thieves.webp",
   "assets/edicao/simulator-partida.webp",
   "assets/edicao/taverna-768.webp",

@@ -184,7 +184,12 @@ window.GUILDA = {
       "alt": "Personagem em terceira pessoa entre árvores e flores no Fortnite",
       "credito": "Gameplay da guilda · 2023",
       "fonte": null,
-      "replay": "assets/edicao/replay-fortnite.mp4"
+      "replay": "assets/edicao/replay-fortnite.mp4",
+      "clipes": [
+        {"id": "ti5s_G6lywg", "titulo": "Eliminação", "tempo": "0:27"},
+        {"id": "oQKQj-zBdjI", "titulo": "Baixa", "tempo": "0:21"},
+        {"id": "LiBMaLRwTzE", "titulo": "Eliminado", "tempo": "0:16"}
+      ]
     },
     {
       "nome": "Pokémon TCG Pocket",

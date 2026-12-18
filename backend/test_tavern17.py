@@ -7,9 +7,9 @@ root=Path(__file__).resolve().parents[1]; pub=root/'public'
 assert (pub/'assets/edicao/taverna-oficial.webp').read_bytes()==(root/'site/assets/edicao/taverna-oficial.webp').read_bytes()
 assert not (pub/'assets/local').exists()
 soup=BeautifulSoup((pub/'index.html').read_text(),'html.parser')
-files=[s['src'] for s in soup.select('script[src]') if s['src']!='pwa.js']
+files=[s['src'] for s in soup.select('script[src]') if not s['src'].startswith('pwa.js')]
 for s in soup.select('script, link[rel=stylesheet]'):s.decompose()
-style=soup.new_tag('style');style.string=(pub/'style.css').read_text();soup.head.append(style)
+style=soup.new_tag('style');style.string=((pub/'style.css').read_text()+'\n'+(pub/'guild.css').read_text());soup.head.append(style)
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.environ.get('CHROMIUM','/usr/bin/chromium'),args=['--no-sandbox','--disable-dev-shm-usage']);page=b.new_page(viewport={'width':390,'height':844});errors=[];page.set_default_timeout(3500);page.on('pageerror',lambda e:errors.append(str(e)));page.set_content(str(soup),wait_until='domcontentloaded')
  page.evaluate('''()=>{for(const name of ['localStorage','sessionStorage']){const m=new Map();Object.defineProperty(window,name,{value:{getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)}});}window.confirm=()=>true;}''')

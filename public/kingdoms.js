@@ -118,6 +118,15 @@ function initKingdoms({storage, commander}) {
     progress={...fresh(),...checkpoint.progress};save();if(dialog.open)dialog.close();render(commander.state());
     status.textContent="Último ajuste desfeito. Papéis já vistos não podem voltar a ser segredo.";
   });
+  document.addEventListener("commander-swapped", ({detail: {a, b}}) => {
+    if (!progress.active || !round || !round.players[a] || !round.players[b]) return;
+    const move = i => i === a ? b : i === b ? a : i;
+    [round.players[a], round.players[b]] = [round.players[b], round.players[a]];
+    progress.deadOrder = progress.deadOrder.map(move);
+    if (progress.victory) progress.victory.winners = progress.victory.winners.map(move);
+    save();
+    drawLinks();
+  });
   document.addEventListener("commander-statechange",e=>update(e.detail));
   document.addEventListener("commander-reset",()=>{progress=fresh();save();render(commander.state());status.textContent="Contador reiniciado. Aplique as vidas iniciais para começar a rodada.";});
   drawLinks();render(commander.state());

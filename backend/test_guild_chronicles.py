@@ -1,0 +1,113 @@
+"""Teste local das crônicas, mural e seleção dos clipes. Sem chamadas externas."""
+import os
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from threading import Thread
+
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+CLIPS = ["ti5s_G6lywg", "oQKQj-zBdjI", "LiBMaLRwTzE"]
+
+
+class Handler(SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+def check(browser, folder, width, motion, query=""):
+    with ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=str(ROOT / folder))) as server:
+        Thread(target=server.serve_forever, daemon=True).start()
+        base = f"http://127.0.0.1:{server.server_port}/"
+        page = browser.new_page(viewport={"width": width, "height": 900}, has_touch=True,
+                                service_workers="block", reduced_motion=motion)
+        errors, external = [], []
+
+        def route(request):
+            if request.request.url.startswith(base):
+                return request.continue_()
+            external.append(request.request.url)
+            request.fulfill(status=200, content_type="text/html", body="<p>Teste offline</p>")
+
+        page.route("**/*", route)
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
+        page.set_default_timeout(12000)
+        find = page.locator
+
+        def go(path):
+            page.goto(base + query + "#" + path)
+            find("#" + path.split("/")[0]).wait_for()
+            page.wait_for_function("document.body.dataset.guildRoom !== undefined")
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1"), path
+
+        go("historia/cobra")
+        assert find("#cobra-title").evaluate("el => el === document.activeElement")
+        find("#cobra .tale-art").tap()
+        assert "guilda-drift" in find("#viewer-body img").get_attribute("src")
+        page.keyboard.press("Escape")
+        go("taverna/missoes")
+        assert find(".footer").bounding_box()["height"] <= 62
+        assert find(".quest-link").count() == 6
+        prompt = find("#quest-prompt")
+        previous = prompt.inner_text()
+        find("#quest-roll").tap()
+        chosen = prompt.inner_text()
+        assert previous != chosen
+        find('.quest-link[href="#historia/lobo"]').tap()
+        find("#wolf-turn").wait_for()
+        assert "beholder" in find("#wolf-story").inner_text()
+        find("#wolf-turn").tap()
+        assert "sete anos" in find("#wolf-story").inner_text()
+        current = find("#lobo img:visible")
+        assert current.evaluate("el=>getComputedStyle(el).animationName") == (
+            "none" if motion == "reduce" else "time-gate"
+        )
+        find("#lobo .tale-art").tap()
+        assert "guilda-praca" in find("#viewer-body img").get_attribute("src")
+        find("#close-viewer").tap()
+        find("#wolf-turn").tap()
+        assert "floresta" in find("#lobo img:visible").get_attribute("src")
+        go("taverna/missoes")
+        page.reload()
+        find(".quest-link.sealed").first.wait_for()
+        assert prompt.inner_text() == chosen
+        assert find(".quest-link.sealed").count() == 2
+        assert not find(".iceberg").count()
+        assert not find("#add-entry").is_visible()
+        assert find(".lore-spread a").count() == 3
+        find('.lore-spread a[href="#historia/festa"]').tap()
+        find("#festa-title").wait_for()
+        assert "Só anões" in find("#festa").inner_text()
+        find("#festa .tale-art").tap()
+        assert "guilda-festa" in find("#viewer-body img").get_attribute("src")
+        find("#close-viewer").tap()
+        go("taverna")
+        find("#workshop summary").tap()
+        assert find("#add-entry").is_visible()
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
+        go("jogos/fortnite")
+        assert not external and not find("#clip-screen iframe").count()
+        find("#game-fortnite ~ [data-clips]").tap()
+        assert find("#clip-list button").count() == len(CLIPS)
+        for index, clip in enumerate(CLIPS):
+            find("#clip-list button").nth(index).tap()
+            url = find("#clip-screen iframe").get_attribute("src")
+            assert url.startswith("https://www.youtube-nocookie.com/embed/" + clip + "?")
+            assert find("#clip-source").get_attribute("href") == "https://www.youtube.com/watch?v=" + clip
+        find("#clip-close").tap()
+        find("#clip-screen iframe").wait_for(state="detached")
+        assert not errors, errors
+        page.close()
+        server.shutdown()
+        print("PASS", folder, query, width, motion, flush=True)
+
+
+if __name__ == "__main__":
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(executable_path=os.environ.get("CHROMIUM"))
+        check(browser, "site", 390, "reduce")
+        check(browser, "site", 1440, "no-preference", "?acervo=local")
+        check(browser, "public", 360, "no-preference")
+        browser.close()

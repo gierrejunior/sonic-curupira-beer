@@ -36,7 +36,14 @@
 /site/*
 !/site/index.html
 !/site/style.css
+!/site/guild.css
 !/site/app.js
+!/site/fullscreen-table.js
+!/site/table-mode.js
+!/site/session-tools.js
+!/site/vivo.js
+!/site/ambient21.js
+!/site/gallery19.js
 !/site/commander.js
 !/site/kingdoms.js
 !/site/data.js

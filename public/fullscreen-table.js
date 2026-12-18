@@ -26,17 +26,33 @@
   const freshExtras = () => ({ tax: {}, energy: {}, exp: {}, monarch: -1, initiative: -1 });
   let extras = (() => { try { return { ...freshExtras(), ...JSON.parse(localStorage.getItem(EXTRA_KEY) || "{}") }; } catch { return freshExtras(); } })();
   const saveExtras = () => { try { localStorage.setItem(EXTRA_KEY, JSON.stringify(extras)); } catch {} };
+  document.addEventListener("commander-swapped", ({ detail: { a, b } }) => {
+    for (const key of ["tax", "energy", "exp"]) {
+      const values = extras[key];
+      [values[a], values[b]] = [values[b] ?? 0, values[a] ?? 0];
+    }
+    for (const key of ["monarch", "initiative"]) {
+      if (extras[key] === a) extras[key] = b;
+      else if (extras[key] === b) extras[key] = a;
+    }
+    for (const i of [a, b]) {
+      clearTimeout(deltas.get(i)?.t);
+      deltas.delete(i);
+    }
+    saveExtras();
+  });
   let clock = (() => { try { return JSON.parse(localStorage.getItem(CLOCK_KEY)) || null; } catch { return null; } })();
   const saveClock = () => { try { localStorage.setItem(CLOCK_KEY, JSON.stringify(clock)); } catch {} };
   document.addEventListener("commander-reset", () => { extras = freshExtras(); saveExtras(); clock = null; saveClock(); if (overlay) { startClock(); sync(); } });
 
-  // Botão principal, antes de tudo no contador
+  // O título e a ação principal vêm antes dos controles secundários.
   const start = document.createElement("button");
   start.type = "button";
   start.className = "btn primary fs-start";
-  start.innerHTML = '<span aria-hidden="true">⛶</span> Jogar em tela cheia <small>tela sempre ligada · veneno, dano de comandante e arte no toque do nome</small>';
-  const anchor = $(".table-toolbar", panel) || $(".section-title", panel) || panel.firstElementChild;
-  anchor.parentNode.insertBefore(start, anchor);
+  start.innerHTML = '<span aria-hidden="true">⛶</span> Jogar em tela cheia <small>Toque no nome para ver os marcadores e trocar de lugar.</small>';
+  const heading = $(".table-heading", panel);
+  if (heading) panel.prepend(heading, start);
+  else panel.prepend(start);
 
   async function keepAwake() {
     wanted = true;
@@ -86,7 +102,7 @@
       <button type="button" data-fs="rotate" aria-label="Alternar lugares em volta da mesa ou todos de frente" title="Girar lugares"><span aria-hidden="true">⟳</span></button>
       <button type="button" data-fs="more" aria-expanded="false" aria-label="Mais opções" title="Mais"><span aria-hidden="true">⋯</span></button>
       <button type="button" data-fs="exit" aria-label="Sair da tela cheia" title="Sair"><span aria-hidden="true">✕</span></button>
-      <div class="fs-swap-hint" role="status" hidden>Toque no lugar para onde quer ir <button type="button" data-swap-cancel>Cancelar</button></div><div class="fs-menu" hidden><p class="fs-wake" role="status"></p><div class="fs-count" role="group" aria-label="Número de jogadores"><span>Jogadores</span><button type="button" data-fs="count-minus" aria-label="Menos um jogador">−</button><b data-count-label aria-live="polite"></b><button type="button" data-fs="count-plus" aria-label="Mais um jogador">+</button></div><button type="button" data-fs="head-menu" class="fs-head-item">Cabeceira (lugar largo): <b data-head-label>em cima</b></button><button type="button" data-fs="reset">Nova partida (vida 40)</button><button type="button" data-fs="details">Abrir contador completo</button><button type="button" data-fs="exit">Sair da tela cheia</button></div>
+      <div class="fs-swap-hint" role="status" hidden>Escolha o novo lugar <button type="button" data-swap-cancel>Cancelar</button></div><div class="fs-menu" hidden><p class="fs-wake" role="status"></p><div class="fs-count" role="group" aria-label="Número de jogadores"><span>Jogadores</span><button type="button" data-fs="count-minus" aria-label="Menos um jogador">−</button><b data-count-label aria-live="polite"></b><button type="button" data-fs="count-plus" aria-label="Mais um jogador">+</button></div><button type="button" data-fs="head-menu" class="fs-head-item">Cabeceira (lugar largo): <b data-head-label>em cima</b></button><button type="button" data-fs="reset">Nova partida (vida 40)</button><button type="button" data-fs="details">Abrir contador completo</button><button type="button" data-fs="exit">Sair da tela cheia</button></div>
     </nav>`;
 
   function build() {
@@ -320,8 +336,23 @@
     $('[data-fs="count-plus"]', box).disabled = n >= Math.max(...opts);
   }
   let swapFrom = null;
-  function startSwap(i) { swapFrom = i; overlay.classList.add("fs-swapping"); overlay.querySelector(`.fs-seat[data-i="${i}"]`)?.classList.add("fs-swap-from"); const h = $(".fs-swap-hint", overlay); h.hidden = false; }
-  function endSwap() { swapFrom = null; overlay?.classList.remove("fs-swapping"); overlay?.querySelectorAll(".fs-swap-from").forEach(x => x.classList.remove("fs-swap-from")); const h = overlay && $(".fs-swap-hint", overlay); if (h) h.hidden = true; }
+  function startSwap(i) {
+    swapFrom = i;
+    overlay.classList.add("fs-swapping");
+    overlay.querySelector(`.fs-seat[data-i="${i}"]`).classList.add("fs-swap-from");
+    const hint = $(".fs-swap-hint", overlay);
+    hint.hidden = false;
+    $("[data-swap-cancel]", hint).focus({ preventScroll: true });
+  }
+  function endSwap() {
+    if (swapFrom === null) return;
+    const from = $(".fs-swap-from", overlay);
+    swapFrom = null;
+    overlay.classList.remove("fs-swapping");
+    from?.classList.remove("fs-swap-from");
+    $(".fs-swap-hint", overlay).hidden = true;
+    from?.querySelector(".fs-name").focus({ preventScroll: true });
+  }
   function closeSheets() { overlay?.querySelectorAll(".fs-sheet").forEach(s => { s.hidden = true; s.closest(".fs-seat").classList.remove("sheet-open"); }); }
   function rename(e) {
     if (!e.target.matches(".fs-sheet-name")) return;
@@ -339,10 +370,12 @@
     if (swapFrom !== null && seatNode.classList.contains("fs-seat")) {
       if (i !== swapFrom) {
         document.dispatchEvent(new CustomEvent("commander-swap", { detail: { a: swapFrom, b: i } }));
-        for (const k of ["monarch", "initiative"]) extras[k] = extras[k] === swapFrom ? i : extras[k] === i ? swapFrom : extras[k];
-        saveExtras(); navigator.vibrate?.(25);
+        navigator.vibrate?.(25);
       }
-      endSwap(); requestAnimationFrame(render); return true;
+      endSwap();
+      render();
+      overlay.querySelector(`.fs-seat[data-i="${i}"] .fs-name`).focus({ preventScroll: true });
+      return true;
     }
     if (e.target.closest("[data-swap-start]")) { closeSheets(); startSwap(i); return true; }
     if (e.target.closest("[data-dmg-open]")) { openDmg(i); return true; }
@@ -407,7 +440,7 @@
     navigator.vibrate?.(Math.abs(d) > 1 ? 20 : 8);
   }
   function press(e) {
-    if (e.target.closest(".fs-seat.sheet-open")) return;
+    if (swapFrom !== null || e.target.closest(".fs-seat.sheet-open")) return;
     const zone = e.target.closest(".fs-zone");
     if (!zone) return;
     e.preventDefault();
@@ -499,6 +532,7 @@
   }
   function close() {
     if (!overlay) return;
+    endSwap();
     observer?.disconnect();
     clearInterval(clockTimer);
     overlay.remove();
