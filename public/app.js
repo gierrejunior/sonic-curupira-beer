@@ -142,7 +142,7 @@ async function startGuild() {
     if (route === "memorias") drawGallery();
     memoryGallery.route(route);
     $$(".page[hidden] video[data-replay]").forEach((video) => video.pause());
-    if (route === "historia" && ["cobra", "lobo", "festa"].includes(detail)) {
+    if (route === "historia" && document.getElementById(detail)?.matches("#historia .guild-tale")) {
       goToTitle($("#" + detail + "-title"));
     }
     if (route === "jogos" && detail) {
@@ -225,6 +225,7 @@ async function startGuild() {
     ["floresta", "O lobo de pedra · Na floresta", "O samurai do Robin vê uma beholder petrificar seu lobo."],
     ["praca", "O lobo de pedra · Sete anos depois", "Os moradores veneram o lobo no centro da praça."],
     ["festa", "A festa do boticário", "O ladino do Bombom e o elfo boticário numa festa cheia de anões."],
+    ["ponte", "A ponte do castelo", "O vento desvia a corda que os aventureiros jogaram para o mago do Moyses."],
   ].map(([key, titulo, alt]) => ({
     id: "cena-" + key, titulo, alt, cat: "Ilustrações da guilda",
     foto: `assets/edicao/${key === "sede" ? "taverna-oficial" : "guilda-" + key}.webp`,
@@ -679,6 +680,7 @@ async function startGuild() {
     if ($("#lobo").getBoundingClientRect().top < 0) {
       $("#lobo").scrollIntoView({block:"start", behavior:"instant"});
     }
+    $("#lobo .castle-link").hidden = !after;
     if (after) unlock("time");
   });
   const challenges = [

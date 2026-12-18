@@ -67,6 +67,13 @@ def check(browser, folder, width, motion, query=""):
         find("#lobo .tale-art").tap()
         assert "guilda-praca" in find("#viewer-body img").get_attribute("src")
         find("#close-viewer").tap()
+        find("#lobo .castle-link").tap()
+        find("#ponte-title").wait_for()
+        assert "E o mago caiu." in find("#ponte").inner_text()
+        find("#ponte .tale-art").tap()
+        assert "guilda-ponte" in find("#viewer-body img").get_attribute("src")
+        find("#close-viewer").tap()
+        find("#ponte .castle-link").tap()
         find("#wolf-turn").tap()
         assert "floresta" in find("#lobo img:visible").get_attribute("src")
         go("taverna/missoes")
@@ -76,7 +83,7 @@ def check(browser, folder, width, motion, query=""):
         assert find(".quest-link.sealed").count() == 2
         assert not find(".iceberg").count()
         assert not find("#add-entry").is_visible()
-        assert find(".lore-spread a").count() == 3
+        assert find(".lore-spread a").count() == 4
         find('.lore-spread a[href="#historia/festa"]').tap()
         find("#festa-title").wait_for()
         assert "Só anões" in find("#festa").inner_text()

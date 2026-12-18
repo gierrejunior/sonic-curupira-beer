@@ -32,7 +32,7 @@
       const dot=document.createElement('i');dot.className='ambient-mote';
       const pos=style==='frame'?(i%2?91+(i*7)%7:2+(i*5)%7):42+(i*19)%55;
       for(const [name,value] of Object.entries({x:pos+'%',y:(12+(i*23)%76)+'%',size:(2+(i*13)%4)+'px',duration:(7+(i*7)%9)+'s',delay:-(i*3.19)+'s',drift:((i%2?1:-1)*(8+(i*11)%29))+'px',rise:(-28-(i*13)%46)+'px'}))dot.style.setProperty('--'+name,value);
-      if(style==='party'){
+      if(style==='party'||style==='wind'){
         dot.style.setProperty('--x', (3 + i * 5) + '%');
         dot.style.setProperty('--x-delay', (i * 347) % 1150);
       }
@@ -45,6 +45,7 @@
   decorate(document.querySelector('.hall'),'room');
   decorate(document.querySelector('.official-hall'),'frame');
   decorate(document.querySelector('#festa .tale-art'),'party');
+  decorate(document.querySelector('#ponte .tale-art'),'wind');
 
   // Faíscas breves e locais. Um único efeito por vez, sem rastrear o cursor.
   const targets = ".guild-room-door,.tool-door,.quest-link,.hall .btn,.quest-jump,#wolf-turn";

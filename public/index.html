@@ -24,7 +24,7 @@
     />
     <link rel="icon" href="assets/edicao/brasao.webp" />
     <link rel="stylesheet" href="style.css?v=5aff4e7092" />
-    <link rel="stylesheet" href="guild.css?v=432d73cd14" />
+    <link rel="stylesheet" href="guild.css?v=b335e6e7ad" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="apple-touch-icon" href="assets/pwa/icon-180.png" />
   </head>
@@ -197,7 +197,7 @@
         <div class="pagehead pagehead-historia">
           <span class="eyebrow">BIBLIOTECA DA SEDE</span><h1>Crônicas da <em>guilda.</em></h1>
           <p>Foi no RPG que a gente começou. Tem história que a mesa inteira lembra até hoje.</p>
-          <div class="tale-index"><a href="#historia/cobra">A cobra que fazia drift</a><a href="#historia/lobo">O lobo de pedra</a><a href="#historia/festa">A festa do boticário</a></div>
+          <div class="tale-index"><a href="#historia/cobra">A cobra que fazia drift</a><a href="#historia/lobo">O lobo de pedra</a><a href="#historia/festa">A festa do boticário</a><a href="#historia/ponte">A ponte do castelo</a></div>
         </div>
         <article class="guild-tale" id="cobra" aria-labelledby="cobra-title">
           <button type="button" data-scene="drift" class="tale-art scene-zoom" aria-label="Ampliar cena da cobra">
@@ -230,6 +230,7 @@
                 <p>Os moradores o adoravam. Acreditavam que ele os tinha salvado dos monstros da floresta. E ali, no meio deles, estavam os aventureiros que tinham feito isso. Ninguém fazia ideia.</p>
               </div>
             </div>
+            <a class="castle-link" href="#historia/ponte" hidden>O que aconteceu na ponte do castelo →</a>
             <button id="wolf-turn" class="btn primary" type="button" aria-controls="wolf-story">Entrar no castelo →</button>
           </div>
         </article>
@@ -244,6 +245,20 @@
             <p>Ele convenceu um elfo boticário a dar uma festa na própria casa. A lista de convidados? <strong>Só anões.</strong></p>
             <p>Dezenas de anões, a casa uma loucura e, no meio da folia, o elfo numa fantasia de Carnaval pra lá de espalhafatosa. O boticário ainda foi agradecer ao ladino.</p>
             <p class="tale-end">Tinha sido a melhor festa da vida dele.</p>
+          </div>
+        </article>
+        <article class="guild-tale" id="ponte" aria-labelledby="ponte-title">
+          <button type="button" data-scene="ponte" class="tale-art scene-zoom" aria-label="Ampliar cena da ponte do castelo">
+            <img loading="lazy" width="1344" height="756" src="assets/edicao/guilda-ponte.webp" alt="Entre duas torres, o mago cai da ponte de madeira enquanto o vento leva a corda para longe da mão dele.">
+          </button>
+          <div class="tale-text">
+            <span class="eyebrow">RPG de mesa · O mago do Moyses</span>
+            <h2 id="ponte-title" tabindex="-1">A ponte do castelo</h2>
+            <p>No castelo onde o tempo corria diferente, o caminho de uma torre pra outra passava por fora, numa ponte de madeira e corda. Ventava tanto que até hoje ninguém sabe se tinha magia no meio.</p>
+            <p>Rola Atletismo. Rola Acrobacia. Mais um teste. Quase todo mundo conseguiu chegar do outro lado, por um triz. Só faltava o mago do Moyses, aquele da <a href="#historia/cobra">cobra que fazia drift</a>. E ele já estava por um fio.</p>
+            <p>A galera juntou as cordas e jogou a ponta pro mago. Só que ninguém amarrou <strong>um peso na ponta</strong>. O vento levou a corda pro lado, longe da mão dele.</p>
+            <p class="tale-end">E o mago caiu.</p>
+            <a class="castle-link" href="#historia/lobo">Voltar à história do lobo de pedra →</a>
           </div>
         </article>
         <div id="stories" class="section"></div>
@@ -607,6 +622,10 @@
                 <img loading="lazy" src="assets/edicao/guilda-festa.webp" width="1344" height="756" alt="">
                 <span>A festa do boticário <svg class="glyph" aria-hidden="true"><use href="#i-arrow"/></svg></span>
               </a>
+              <a href="#historia/ponte">
+                <img loading="lazy" src="assets/edicao/guilda-ponte.webp" width="1344" height="756" alt="">
+                <span>A ponte do castelo <svg class="glyph" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+              </a>
             </div>
           </div>
           <div class="record-shelf">
@@ -744,9 +763,9 @@
     <script src="tournaments.js?v=65b9fb525c"></script>
     <script src="dice-3d.js?v=722a8ab29f"></script>
     <script src="gallery19.js?v=45af91a6e9"></script>
-    <script src="app.js?v=be91d515fc"></script>
+    <script src="app.js?v=27fc69fb53"></script>
     <script src="vivo.js?v=d0ba77c0ad"></script>
-    <script src="ambient21.js?v=fc8f8ebb2e"></script>
+    <script src="ambient21.js?v=c30fe63caa"></script>
     <script src="pwa.js?v=253544378d" defer></script>
   </body>
 </html>
