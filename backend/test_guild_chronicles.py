@@ -42,6 +42,12 @@ def check(browser, folder, width, motion, query=""):
             page.wait_for_function("document.body.dataset.guildRoom !== undefined")
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1"), path
 
+        go("inicio")
+        for selector, photo in [(".hall .scene-zoom", "taverna-oficial.webp"),
+                                (".forest-hall .scene-zoom", "taverna.webp")]:
+            find(selector).tap()
+            assert find("#viewer-body img").get_attribute("src").endswith(photo)
+            find("#close-viewer").tap()
         go("historia/cobra")
         assert find("#cobra-title").evaluate("el => el === document.activeElement")
         find("#cobra .tale-art").tap()

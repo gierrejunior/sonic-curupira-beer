@@ -80,40 +80,65 @@ body[data-ambient="off"] .vivo-layer {display:none}
   border-bottom:1px solid #bd8b4b99;
 }
 .hall {
-  display:grid;align-items:center;min-height:clamp(510px,39vw,685px);
-  padding-block:clamp(48px,4.1vw,84px);
+  display:grid;align-items:center;grid-template-columns:minmax(0,1fr) min(64vw,1536px);
+  padding:0 max(0px,(100vw - 2400px)/2) 0 max(5vw,(100vw - 2000px)/2);
 }
 .hall::before,#main .page>.pagehead::before {
   content:"";display:block;position:absolute;inset:0;z-index:-2;
-  background:linear-gradient(90deg,#04120ff5,#06150fd9 23%,#06160f8a 39%,transparent 66%),
-    linear-gradient(0deg,#08150ff5,transparent 22%),url("assets/edicao/taverna.webp") center 64%/cover;
+  background:linear-gradient(90deg,#061510b8,#061510e0 28%,#061510 67%),
+    url("assets/edicao/taverna.webp") left center/cover;
 }
-.hall-copy {color:#fff2d5;max-width:600px}
+.hall-copy {color:#fff2d5;position:relative;z-index:2;padding-block:34px;width:calc(100% + 1.5vw);max-width:570px}
+.hall .official-hall {
+  position:relative;isolation:isolate;background:transparent;
+  mask-image:linear-gradient(90deg,transparent,#000b 7%,black 13%);
+}
+.hall .official-hall:focus-within {mask-image:none}
+.hall .official-hall .scene-zoom::after {top:auto;bottom:16px;right:18px}
+.hall .official-hall .scene-zoom:focus-visible {outline:3px solid #ffdb89}
 .hall .eyebrow,#main .pagehead .eyebrow {
   display:flex;align-items:center;gap:12px;color:#ffcf7b;
   font-size:12px;line-height:1.4;letter-spacing:.22em;font-weight:700;
 }
 .hall .eyebrow::after,#main .pagehead .eyebrow::after {content:"";width:88px;height:1px;background:linear-gradient(90deg,#eba855,transparent)}
 .hall .glyph-die {width:29px;height:29px;stroke-width:1.25}
-.hall h1 {margin:18px 0 22px;font-size:clamp(76px,6.9vw,122px);letter-spacing:-.047em;line-height:.98;font-weight:500;text-shadow:0 3px 25px #0008}
+.hall h1 {margin:18px 0 22px;font-size:clamp(56px,5.7vw,118px);letter-spacing:-.047em;line-height:.98;font-weight:500;text-shadow:0 3px 25px #0008}
 .hall h1 em {display:block;color:#ffcb71}
-.hall-intro {font-size:clamp(17px,1.28vw,21px);max-width:41ch;color:#f2ede0;line-height:1.55;text-wrap:pretty}
+.hall-intro {font-size:clamp(16px,1.22vw,21px);max-width:min(35ch,95%);color:#f2ede0;line-height:1.55;text-wrap:pretty}
 .hall .actions {gap:14px;margin-top:30px}
 .hall .btn {font-size:15px;gap:10px;min-height:52px;padding:12px 23px;border-radius:7px}
 .hall .primary {background:linear-gradient(#ffcf7b,#edaa4a);border-color:#ffdc99;color:#231a0a;box-shadow:inset 0 0 0 2px #7d511e36,0 4px 20px #e58c1f24}
 .hall .secondary {background:#081711b8;border-color:#ceab67;color:#ffedcb}
 .hall .secondary .glyph {color:#f1c577}
 .hall .secondary:hover {background:#243723}
-/* Um estandarte, fora da coluna de texto. */
-.guild-standard {
-  position:absolute;top:0;right:var(--gutter);width:clamp(110px,9vw,158px);
-  aspect-ratio:.68;background:linear-gradient(90deg,#825321,#f6cc71,#966323);
-  clip-path:polygon(0 0,100% 0,100% 77%,50% 100%,0 77%);
-  display:grid;justify-items:center;align-items:center;padding-bottom:3%;
+@media(min-width:2401px) {
+  .hall .official-hall {mask-image:linear-gradient(90deg,transparent,black 12% 94%,transparent)}
+  .hall .official-hall .scene-zoom::after {right:7%}
 }
-.guild-standard::before,.guild-standard::after {content:"";position:absolute;inset:0 2% 2%;clip-path:inherit;background:linear-gradient(90deg,#47140d,#952816 25%,#721e0e 66%,#420e06)}
-.guild-standard::after {inset:0 6% 6%;background:linear-gradient(90deg,#ffce6e99 1%,transparent 1% 99%,#ffce6e99 99%)}
-.guild-standard img {width:78%;height:auto;position:relative;z-index:1;filter:drop-shadow(0 3px 3px #240503b0)}
+@media(max-width:1450px) {
+  .hall .btn {font-size:14px;padding-inline:15px;min-height:48px}
+  .hall .actions {gap:10px}
+}
+@media(max-width:1240px) {
+  .hall .btn {font-size:13px;padding-inline:11px;gap:6px;min-height:46px}
+  .hall h1 {margin-block:12px 16px}
+  .hall .actions {margin-top:18px}
+  .hall-copy {padding-block:24px}
+}
+@media(max-width:1080px) {
+  .hall {grid-template-columns:minmax(0,1fr) 61vw;padding-left:3.5vw}
+  .hall .btn {padding-inline:9px}
+}
+@media(max-width:940px) {
+  .hall {grid-template-columns:1fr;padding:0}
+  .hall .official-hall {grid-area:1/1;mask-image:linear-gradient(black 74%,transparent)}
+  .hall .official-hall .scene-zoom::after {right:10px;bottom:13%;font-size:20px;width:32px;height:32px;line-height:32px}
+  .hall-copy {width:100%;max-width:none;grid-area:2/1;margin-top:-5vw;padding:0 var(--gutter) 32px}
+  .hall::before {background:linear-gradient(#061510 52%,#061510d9),url("assets/edicao/taverna-768.webp") center bottom/cover}
+  .hall h1 {font-size:clamp(48px,8.5vw,70px)}
+  .hall h1 em {display:inline}
+  .hall .hall-intro {max-width:52ch}
+}
 #room-map-title {display:flex;align-items:center;justify-content:center;gap:24px;margin:0;padding:36px 0 28px;font-size:clamp(32px,3vw,48px);font-weight:470}
 #room-map-title span {height:1px;width:min(15vw,185px);position:relative;background:linear-gradient(90deg,transparent,var(--brass))}
 #room-map-title span:last-child {scale:-1}
@@ -127,7 +152,7 @@ body[data-ambient="off"] .vivo-layer {display:none}
 .room-historia,.match-door {--door-art:url("assets/edicao/sala-cronicas.webp")}
 .room-jogos {--door-art:url("assets/edicao/sala-jogos.webp")}
 .room-membros {--door-art:url("assets/edicao/sala-cartas.webp")}
-.room-galeria {--door-art:url("assets/edicao/taverna-oficial.webp")}
+.room-galeria {--door-art:url("assets/edicao/guilda-rio.webp")}
 .room-memorias {--door-art:url("assets/edicao/cronicas.webp")}
 .room-taverna {--door-art:url("assets/edicao/mesa.webp")}
 .door-content strong {font-size:clamp(24px,2.15vw,38px);font-weight:480;color:#fff2da;letter-spacing:-.03em}
@@ -224,11 +249,8 @@ html[data-theme="light"] body[data-guild-room]::before {opacity:.14}
   #main .page>.pagehead::before {background-size:cover,cover,auto 130%}
 }
 @media(max-width:840px) {
-  .hall {min-height:440px}
-  .hall h1 {font-size:64px}
   .hall .btn {font-size:14px;padding:10px 16px;min-height:48px}
   .hall-intro {max-width:35ch;font-size:16px}
-  .guild-standard {width:90px}
   .guild-room-door {min-height:195px}
   #main .pagehead p {max-width:62%}
   #main .page>.pagehead {padding-block:74px 32px;min-height:286px}
@@ -244,12 +266,7 @@ html[data-theme="light"] body[data-guild-room]::before {opacity:.14}
 @media(max-width:680px) {
   :root {--gutter:5vw}
   body[data-guild-room="inicio"] {--guild-room-art:url("assets/edicao/taverna-768.webp")}
-  .hall {align-items:end;padding-block:190px 32px}
-  .hall::before {
-    background:linear-gradient(0deg,#05150f 0%,#06140ff2 19%,#06140fc4 45%,transparent 78%),
-      url("assets/edicao/taverna-768.webp") 78% top/auto max(75%,48vw) no-repeat;
-  }
-  .guild-standard {width:72px}
+  .hall h1 em {display:block}
   .hall h1 {font-size:clamp(52px,13.8vw,76px);line-height:1;margin:12px 0 16px}
   .hall .eyebrow {font-size:10px}
   .hall .glyph-die {width:24px;height:24px}
@@ -520,8 +537,10 @@ body .footer .footer-row p {margin:0;max-width:none;flex:1;order:0;line-height:1
 }
 
 /* Cenas do grupo. As artes ficam inteiras no visualizador. */
-.official-hall .scene-zoom {display:block;position:relative;background:transparent;width:100%;padding:0;border:0;cursor:zoom-in}
-.official-hall .scene-zoom:focus-visible {outline-offset:-5px}
+:is(.official-hall,.forest-hall) .scene-zoom {display:block;position:relative;background:transparent;width:100%;padding:0;border:0;cursor:zoom-in}
+:is(.official-hall,.forest-hall) .scene-zoom:focus-visible {outline-offset:-5px}
+.forest-hall {margin:0}
+.forest-hall img {display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:center 65%}
 .scene-strip {display:flex;gap:10px;width:90%;margin:24px 0 10px}
 .scene-strip button {padding:0;flex:1;border-radius:7px;border:1px solid #bd9655af;cursor:zoom-in;overflow:hidden;background:var(--bg)}
 .scene-strip button img {width:100%;height:auto;aspect-ratio:1.55;object-fit:cover}
