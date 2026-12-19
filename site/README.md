@@ -173,3 +173,5 @@ Versões WebP em `site/assets/edicao/` e `public/assets/edicao/`. Pedidos de ilu
 Em Commander e Kingdoms, escolha a quantidade de jogadores e use **Abrir mesa**. Toque no nome para editar cada jogador, nas espadas para registrar dano e em ⋯ para mudar o número de lugares ou reiniciar. Ações de sorteio e histórico continuam disponíveis antes de abrir a mesa. A interface em lista foi retirada porque repetia os controles durante a partida. A grade interna conecta o estado salvo às ferramentas da Taverna. As salas online continuam com seus próprios controles.
 
 A edição pública foi verificada em Chromium com larguras de 390, 850, 1024 e 1440 px, incluindo a mesa de 2 a 8 lugares e a reabertura offline no celular simulado. O bloqueio de repouso depende de suporte do navegador.
+
+Com 10 de vida ou menos, os cantos do quadro ficam cada vez mais vermelhos. O número mantém o contraste. O efeito fica estático com movimento reduzido, com os efeitos de ambiente desligados ou ao chegar a zero.

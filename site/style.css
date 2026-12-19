@@ -2363,7 +2363,7 @@ body.fs-table-open{overflow:hidden}
 .fs-zone:active{background:#ffffff14}.fs-zone:focus-visible{outline:3px solid var(--gold);outline-offset:-6px}
 .fs-delta{position:absolute;top:22%;right:8%;z-index:2;pointer-events:none;font:800 clamp(1.2rem,12cqmin,2.6rem)/1 var(--sans);opacity:0;transition:opacity .15s}
 .fs-delta.show{opacity:1}.fs-delta[data-sign="neg"]{color:#ff8a7a}.fs-delta[data-sign="pos"]{color:#9be7a6}
-.fs-seat[data-out="true"]{filter:grayscale(1) brightness(.55)}
+.fs-seat[data-out="true"] .fs-art{filter:grayscale(1) brightness(.55)}
 .fs-hub{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;display:grid;justify-items:center}
 .fs-seats[data-count="5"]~.fs-hub,.fs-seats[data-count="6"]~.fs-hub{top:calc(100%/3)}
 .fs-hub-btn{width:58px;height:58px;border-radius:50%;border:2px solid var(--gold,#d6b06a);background:#0b1510;box-shadow:0 0 0 4px #050a08,0 4px 16px #000c;padding:5px;cursor:pointer}
@@ -2821,12 +2821,30 @@ body[data-ambient="on"] :is(.btn.primary,.tool-door,.guild-room-door):hover{box-
 .fs-swords{display:inline-flex;align-items:center;justify-content:center;gap:4px;line-height:1;min-width:30px;min-height:30px}
 .fs-swords-icon{display:block;flex:none}
 .fs-swords b{font-weight:800}
-/* Vida baixa: pisca em vermelho; zerada: vermelho fixo */
-.fs-low .fs-life{color:#ff5a4a;animation:fs-low-blink 1s ease-in-out infinite;text-shadow:0 0 18px #ff3b2f88}
-.fs-low{box-shadow:inset 0 0 0 2px #ff5a4a66}
-.fs-dead .fs-life{color:#ff5a4a;opacity:.8}
-@keyframes fs-low-blink{0%,100%{opacity:1}50%{opacity:.35}}
-@media (prefers-reduced-motion:reduce){.fs-low .fs-life{animation:none}}
+.fs-seat[data-out="true"] {
+  border-color: #7e6b72 !important;
+  background: #1c1b23 !important;
+}
+/* Vinheta atrás dos controles. A vida continua branca, sem piscar. */
+.fs-low .fs-inner::before,
+.fs-dead .fs-inner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center,
+    transparent 42%, rgb(152 0 8 / 28%) 67%, #e21120 98%);
+  box-shadow: inset 0 0 0 2px #ff3945, inset 0 0 24px 1px #e000187a;
+  opacity: var(--danger, 1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(:has([data-ambient-toggle][aria-pressed="false"])) .fs-low .fs-inner::before {
+    animation: fs-vignette 2.2s ease-in-out infinite;
+  }
+}
+@keyframes fs-vignette {
+  50% { opacity: calc(var(--danger) * .63); }
+}
 .draw-results li .share-icon{width:44px;height:44px;min-height:44px}
 /* Rodapé enxuto: uma linha só, sem o brasão repetido em cima */
 .footer{padding:10px 0!important;margin-top:24px}

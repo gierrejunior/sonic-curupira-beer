@@ -69,6 +69,16 @@ with tempfile.TemporaryDirectory() as tmp:
    seat(3).locator('[data-swap-start]').tap()
    page.locator('[data-swap-cancel]').tap()
    assert list(map(markers,range(4)))==expected
+   # Testa o alerta no quadro sem piscar o valor.
+   page.evaluate("""() => {
+     const current=Number(document.querySelector('.fs-life').textContent);
+     for(let i=0;i<current-10;i++) document.querySelector('#life-grid [data-seat="0"] [data-counter="vida"][data-delta="-1"]').click()
+   }""")
+   page.wait_for_selector('.fs-seat[data-i="0"].fs-low')
+   assert seat(0).locator('.fs-life').evaluate("e=>getComputedStyle(e).animationName==='none' && getComputedStyle(e).opacity==='1'")
+   assert seat(0).locator('.fs-inner').evaluate("e=>getComputedStyle(e,'::before').animationName==='fs-vignette'")
+   page.emulate_media(reduced_motion="reduce")
+   assert seat(0).locator('.fs-inner').evaluate("e=>getComputedStyle(e,'::before').animationName==='none'")
    assert not errors,errors;b.close()
  finally: proc.terminate();proc.wait()
 print('fullscreen table ok')

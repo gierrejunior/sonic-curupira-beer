@@ -225,10 +225,13 @@
       // com o maior dano recebido; tocar abre a tela de dano com a mesa inteira.
       $(".fs-map", seat).innerHTML = "";
       $(".fs-icons", seat).innerHTML = (n > 1 ? `<span class="fs-swords ${worst >= 15 ? "hot" : ""}">${SWORDS}${worst ? "<b>" + worst + "</b>" : ""}</span>` : "") + iconsHTML(i, el);
-      // Vida baixa: o número pisca em vermelho (perto de morrer); zerado, fica vermelho fixo.
-      const life = Number(el.querySelector('[data-value="vida"]')?.textContent);
-      seat.classList.toggle("fs-low", Number.isFinite(life) && life > 0 && life <= LOW_LIFE);
-      seat.classList.toggle("fs-dead", Number.isFinite(life) && life <= 0);
+      // De 10 a 1, intensifica só os cantos do quadro. Em zero a vinheta é fixa.
+      const life = Number($(".fs-life", seat).textContent);
+      const low = life > 0 && life <= LOW_LIFE;
+      seat.classList.toggle("fs-low", low);
+      seat.classList.toggle("fs-dead", life <= 0);
+      if (low) seat.style.setProperty("--danger", String(1 - .65 * (life - 1) / (LOW_LIFE - 1)));
+      else seat.style.removeProperty("--danger");
       $(".fs-side", seat).hidden = n < 2 && !$(".fs-icons", seat).innerHTML;
       const art = el.querySelector(".seat-art img")?.getAttribute("src") || "", img = $(".fs-art", seat);
       // A arte fica dentro de .fs-inner, que gira com o lugar: a imagem acompanha a posição dos números.
