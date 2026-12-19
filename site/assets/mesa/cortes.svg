@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1000 600" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="blade" x2=".8" y2="1">
+      <stop stop-color="#fc6607"/>
+      <stop offset=".55" stop-color="#fffbb6"/>
+      <stop offset="1" stop-color="#ff9515"/>
+    </linearGradient>
+    <filter id="flare" x="-25%" y="-25%" width="150%" height="160%">
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
+    <g id="cuts">
+      <path d="M55 610Q232 550 365 378Q286 500 210 541L221 539Q136 595 93 611Z"/>
+      <path d="M155 614Q232 567 302 492L272 535L277 534Q252 565 193 612Z"/>
+      <path d="M30 574Q131 537 216 462Q136 545 30 574Z"/>
+    </g>
+    <g id="edge">
+      <use xlink:href="#cuts" fill="#ff6100" stroke="#ff7100" stroke-width="16" filter="url(#flare)"/>
+      <use xlink:href="#cuts" fill="#3d0c02" stroke="url(#blade)" stroke-width="3"/>
+      <path fill="#fff6ab" d="M105 599Q282 503 346 404Q238 531 105 599ZM36 573Q147 530 194 482Q143 537 36 573ZM161 612L268 530L201 586Z"/>
+      <path fill="#ffe48e" d="M264 453l6 20 28 3-28 4-5 23-3-22-28-4 27-4ZM102 519l3 9 10 3-10 1-2 12-2-11-12-2 11-3Z"/>
+      <path fill="#ffba26" d="M212 507l26-21-12 16ZM241 558l33-18-20 16ZM150 518l7-11-23 17ZM301 487l16-16-8 13Z"/>
+    </g>
+  </defs>
+  <use xlink:href="#edge"/>
+  <use xlink:href="#edge" transform="translate(1000 0) scale(-1 1)"/>
+</svg>

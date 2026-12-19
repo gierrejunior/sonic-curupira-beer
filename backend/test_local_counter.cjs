@@ -15,6 +15,16 @@ function boot(){const doc=new El();doc.createElement=()=>new El();const ctx={doc
 let b=boot();assert.equal(b.players()[0].vida,50);b.adjust(1,'dano-2',1);assert.equal(b.players()[1].vida,39);assert.equal(b.players()[1].dano[2],1);b.undo();assert.equal(b.players()[1].vida,40);assert.equal(b.players()[1].dano[2],undefined);
 b.adjust(1,'veneno',1);b.adjust(1,'vida',-5);assert.equal(b.players()[1].vida,35);b=boot();b.undo();assert.equal(b.players()[1].vida,40);assert.equal(b.players()[1].veneno,1);b.undo();assert.equal(b.players()[1].veneno,0);
 for(let i=0;i<8;i++)b.adjust(3,'vida',-5);assert.equal(b.kingdom().victory.key,'bobo-primeiro');assert.equal(b.kingdom().deadOrder[0],3);assert(b.doc.querySelector('#kingdom-victory').open);b.undo();assert.equal(b.players()[3].vida,5);assert.equal(b.kingdom().victory,null);assert.equal(b.kingdom().deadOrder.length,0);assert(!b.doc.querySelector('#kingdom-victory').open);
+b.adjust(3,'veneno',10);
+b.doc.dispatchEvent({type:'commander-toggle-protection',detail:3});
+assert.equal(b.players()[3].eliminado,false);
+assert.equal(b.players()[3].veneno,10);
+assert.equal(b.kingdom().victory,null);
+assert.deepEqual(b.kingdom().deadOrder,[]);
+b.undo();
+assert.equal(b.kingdom().victory.key,'bobo-primeiro');
+b.undo();
+assert.equal(b.players()[3].veneno,0);
 for(let i=0;i<35;i++)b.adjust(0,'vida',1);assert.equal(state.get('commander').history.length,30);for(let i=0;i<30;i++)b.undo();assert.equal(b.players()[0].vida,55);assert(b.doc.querySelector('#undo-life').disabled);b.adjust(2,'veneno',-1);assert.equal(state.get('commander').history.length,0);
 b.adjust(1,'vida',1);b.doc.querySelector('#reset-life').onclick();assert.equal(state.get('commander').history.length,0);assert.equal(b.kingdom().active,false);
 console.log('PASS: local counter damage and life restored together, poison, persisted history, undo Bobo elimination/victory and dialog, 30-step cap, no-op and reset (simulated DOM).');

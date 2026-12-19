@@ -1,7 +1,7 @@
 """Mesa em tela cheia (1.0). Requires Playwright with Chromium."""
 import os, socket, subprocess, sys, tempfile, time, urllib.request
 from pathlib import Path
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 root=Path(__file__).resolve().parents[1]
 with tempfile.TemporaryDirectory() as tmp:
  with socket.socket() as s:
@@ -77,6 +77,7 @@ with tempfile.TemporaryDirectory() as tmp:
    page.wait_for_selector('.fs-seat[data-i="0"].fs-low')
    assert seat(0).locator('.fs-life').evaluate("e=>getComputedStyle(e).animationName==='none' && getComputedStyle(e).opacity==='1'")
    assert seat(0).locator('.fs-inner').evaluate("e=>getComputedStyle(e,'::before').animationName==='fs-vignette'")
+   assert seat(0).locator('.fs-inner').evaluate("e=>getComputedStyle(e,'::after').animationName==='fs-vignette'")
    page.emulate_media(reduced_motion="reduce")
    assert seat(0).locator('.fs-inner').evaluate("e=>getComputedStyle(e,'::before').animationName==='none'")
    assert seat(0).locator('.fs-inner').evaluate("e=>getComputedStyle(e,'::after').backgroundImage.includes('veias.svg')")
@@ -86,6 +87,30 @@ with tempfile.TemporaryDirectory() as tmp:
    page.locator('.fs-bar>[data-fs="undo"]').click()
    page.wait_for_selector('.fs-seat[data-i="0"].fs-low')
    assert seat(0).locator('.fs-life').evaluate("e=>getComputedStyle(e,'::before').content==='none'")
+   page.emulate_media(reduced_motion="no-preference")
+   page.evaluate("""() => {
+     const add = key => document.querySelector('#life-grid [data-seat="0"] [data-counter="'+key+'"][data-delta="1"]').click()
+     add('dano-1'); add('dano-2'); add('veneno')
+   }""")
+   page.wait_for_selector('.fs-seat[data-i="0"].fs-low.fs-wounded.fs-poisoned')
+   assert seat(0).evaluate("s=>Number(s.style.getPropertyValue('--wound'))===1/20")
+   assert seat(0).locator('.fs-ailments').evaluate("""e=>getComputedStyle(e,'::before').animationName==='fs-venom'
+      && getComputedStyle(e,'::after').animationName==='fs-strike'""")
+   page.evaluate("""document.querySelector('#life-grid [data-seat="0"] [data-counter="vida"][data-delta="-10"]').click()""")
+   shield=seat(0).locator('.fs-stay')
+   shield.tap()
+   expect(seat(0)).to_have_attribute('data-out','false')
+   expect(seat(0).locator('.fs-life')).to_have_text('-2')
+   page.reload();start.click()
+   expect(shield).to_have_attribute('aria-pressed','true')
+   shield.tap()
+   expect(seat(0)).to_have_attribute('data-out','true')
+   page.locator('.fs-bar>[data-fs="undo"]').click()
+   expect(seat(0)).to_have_attribute('data-out','false')
+   for _ in range(3): seat(0).locator('.fs-plus').tap()
+   expect(shield).to_be_hidden()
+   seat(0).locator('.fs-minus').tap()
+   expect(seat(0)).to_have_attribute('data-out','true')
    assert not errors,errors;b.close()
  finally: proc.terminate();proc.wait()
 print('fullscreen table ok')

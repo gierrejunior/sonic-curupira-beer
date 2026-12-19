@@ -12,6 +12,7 @@ function initCommander({ storage, escape, unlock }) {
   const newPlayer = (seat) => ({
     nome: "Jogador " + (seat + 1),
     vida: 40,
+    protegido: false,
     veneno: 0,
     dano: {},
     cor: ["#a77a36","#326aab","#347b54","#b34e48","#7956a4","#268487"][seat],
@@ -160,7 +161,7 @@ function initCommander({ storage, escape, unlock }) {
   const visible = () => players.slice(0, Number(select.value));
   const displayName = (_, seat) =>
     players[seat].nome.trim() || newPlayer(seat).nome;
-  const eliminationReason = (player) =>
+  const lethalReason = (player) =>
     player.vida <= 0
       ? "Vida zerada"
       : player.veneno >= 10
@@ -168,6 +169,7 @@ function initCommander({ storage, escape, unlock }) {
         : Object.values(player.dano).some((amount) => amount >= 21)
           ? "21 ou mais de dano do mesmo comandante"
           : "";
+  const eliminationReason = (player) => player.protegido ? "" : lethalReason(player);
   const currentState = () => ({
     count: Number(select.value),
     players: visible().map((player, seat) => ({
@@ -179,6 +181,7 @@ function initCommander({ storage, escape, unlock }) {
       membro: memberFor(player.membro)?.id||"",
       cor: color(player,seat),
       comandantes: profile(player,seat).comandantes,
+      protegido: Boolean(player.protegido),
       eliminado: Boolean(eliminationReason(player)),
       motivo: eliminationReason(player),
     })),
@@ -202,11 +205,24 @@ function initCommander({ storage, escape, unlock }) {
       ${steps.map(delta => `<button type="button" data-counter="${key}" data-delta="${delta}"></button>`).join("")}
     </div>`;
   function updateStatus(seat) {
-    const reason = eliminationReason(players[seat]);
+    const player = players[seat];
+    // A exceção vale só enquanto houver uma condição de derrota.
+    if (!lethalReason(player)) player.protegido = false;
+    const reason = eliminationReason(player);
     const element = grid.querySelector(`[data-seat="${seat}"]`);
+    element.dataset.protected = String(player.protegido === true);
     element.dataset.eliminated = String(Boolean(reason));
     element.querySelector(".life-status").textContent = reason;
   }
+  document.addEventListener("commander-toggle-protection", ({ detail: seat }) => {
+    const player = visible()[seat];
+    if (!player || !lethalReason(player)) return;
+    const action = player.protegido ? "derrota marcada" : "continua em jogo";
+    remember(`${displayName(null, seat)}: ${action}`);
+    player.protegido = !player.protegido;
+    updateStatus(seat);
+    save();
+  });
   function draw() {
     const roster = visible();
     grid.dataset.count = select.value;

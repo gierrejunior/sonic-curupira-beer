@@ -127,13 +127,22 @@
     });
     render();
     observer = new MutationObserver(() => requestAnimationFrame(sync));
-    observer.observe(grid, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["data-eliminated", "style", "src"] });
+    observer.observe(grid, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["data-eliminated", "data-protected", "style", "src"] });
   }
 
   function seatHTML(el, i, angle) {
     return `<section class="fs-seat" data-i="${i}" data-angle="${angle}" style="--seat-color:${el.style.getPropertyValue("--seat-color") || "#c8a05a"}">
       <div class="fs-inner">
+        <div class="fs-ailments" aria-hidden="true"></div>
         <button type="button" class="fs-name" data-sheet><span class="fs-badges" aria-hidden="true"></span><span class="fs-name-text"></span></button>
+        <button type="button" class="fs-stay" hidden>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2 3.5 5.5V11Q4 18 12 22Q20 18 20.5 11V5.5Z"/>
+            <path class="fs-check" d="m8 12 3 3 5-6"/>
+            <path class="fs-cross" d="M8 12h8m-4-4v8"/>
+          </svg>
+          <span><span class="fs-stay-prefix">Ainda </span>em jogo</span>
+        </button>
         <button type="button" class="fs-zone fs-minus" data-d="-1"><span aria-hidden="true">−</span></button>
         <div class="fs-life" aria-live="polite"></div>
         <button type="button" class="fs-zone fs-plus" data-d="1"><span aria-hidden="true">+</span></button>
@@ -195,9 +204,9 @@
     }
     return `<span class="fs-map-grid" style="--cols:${sh.cols}">${cells.join("")}</span>`;
   }
-  function iconsHTML(i, el) {
-    const poison = num(el, "veneno"), list = [];
-    if (poison) list.push(`<span class="${poison >= 8 ? "hot" : ""}">☠ ${poison}</span>`);
+  function iconsHTML(i, poison) {
+    const list = [];
+    if (poison) list.push(`<span class="fs-poison ${poison >= 8 ? "hot" : ""}">☠ ${poison}</span>`);
     if (extras.tax[i]) list.push(`<span>⛁ ${extras.tax[i]}</span>`);
     if (extras.energy[i]) list.push(`<span>⚡ ${extras.energy[i]}</span>`);
     if (extras.exp[i]) list.push(`<span>✦ ${extras.exp[i]}</span>`);
@@ -221,19 +230,31 @@
       $(".fs-plus", seat).setAttribute("aria-label", `Adicionar 1 de vida de ${name} (segure para 10)`);
       // Lugar pequeno: sem mini-mapa (cobriria a vida); só um selo com o maior dano de comandante, quando houver.
       const small = seat.classList.contains("fs-small");
+      const poison = num(el, "veneno");
       const worst = Math.max(0, ...[...el.querySelectorAll('[data-value^="dano-"]')].map(x => Number(x.textContent || 0)));
       // O mini-mapa ficava ilegível no celular (parecia uma tesoura): agora é um ícone de espadas centralizado
       // com o maior dano recebido; tocar abre a tela de dano com a mesa inteira.
       $(".fs-map", seat).innerHTML = "";
-      $(".fs-icons", seat).innerHTML = (n > 1 ? `<span class="fs-swords ${worst >= 15 ? "hot" : ""}">${SWORDS}${worst ? "<b>" + worst + "</b>" : ""}</span>` : "") + iconsHTML(i, el);
-      // Veneno e dano de comandante também encerram o pulso, mesmo com vida positiva.
+      $(".fs-icons", seat).innerHTML = (n > 1 ? `<span class="fs-swords ${worst >= 15 ? "hot" : ""}">${SWORDS}${worst ? "<b>" + worst + "</b>" : ""}</span>` : "") + iconsHTML(i, poison);
+      // A eliminação pausa os alertas. O escudo preserva todos os contadores.
       const life = Number($(".fs-life", seat).textContent);
       const out = el.dataset.eliminated === "true";
-      const low = !out && life > 0 && life <= LOW_LIFE;
+      const protectedPlayer = el.dataset.protected === "true";
+      const stay = $(".fs-stay", seat);
+      stay.hidden = !out && !protectedPlayer;
+      stay.setAttribute("aria-pressed", String(protectedPlayer));
+      stay.setAttribute("aria-label", `${name} ainda em jogo`);
+      stay.title = protectedPlayer ? "Encerrar o efeito e marcar derrota" : "Continuar em jogo sem alterar os pontos";
+      const low = !out && life <= LOW_LIFE;
       seat.dataset.out = String(out);
       seat.classList.toggle("fs-low", low);
-      if (low) seat.style.setProperty("--danger", String(1 - .65 * (life - 1) / (LOW_LIFE - 1)));
+      if (low) seat.style.setProperty("--danger", String(1 - .65 * (Math.max(1, life) - 1) / (LOW_LIFE - 1)));
       else seat.style.removeProperty("--danger");
+      // Só conta o maior dano de uma fonte. Os três alertas podem coexistir.
+      seat.classList.toggle("fs-poisoned", !out && poison > 0);
+      seat.classList.toggle("fs-wounded", !out && worst > 0);
+      seat.style.setProperty("--poison", String(Math.min(poison / 9, 1)));
+      seat.style.setProperty("--wound", String(Math.min(worst / 20, 1)));
       $(".fs-side", seat).hidden = n < 2 && !$(".fs-icons", seat).innerHTML;
       const art = el.querySelector(".seat-art img")?.getAttribute("src") || "", img = $(".fs-art", seat);
       // A arte fica dentro de .fs-inner, que gira com o lugar: a imagem acompanha a posição dos números.
@@ -379,6 +400,10 @@
       endSwap();
       render();
       overlay.querySelector(`.fs-seat[data-i="${i}"] .fs-name`).focus({ preventScroll: true });
+      return true;
+    }
+    if (e.target.closest(".fs-stay")) {
+      document.dispatchEvent(new CustomEvent("commander-toggle-protection", { detail: i }));
       return true;
     }
     if (e.target.closest("[data-swap-start]")) { closeSheets(); startSwap(i); return true; }

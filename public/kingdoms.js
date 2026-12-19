@@ -74,6 +74,14 @@ function initKingdoms({storage, commander}) {
   function update(state){
     if(!round||!progress.active||suppress)return;
     if(state.count!==round.players.length){render(state);return;}
+    // Uma carta pode anular uma eliminação que já entrou na ordem de quedas.
+    if(progress.deadOrder.some(i=>state.players[i]?.protegido)){
+      progress.deadOrder=progress.deadOrder.filter(i=>!state.players[i]?.protegido);
+      progress.victory=null;
+      progress.pending=false;
+      if(state.players[seat("rei")]?.protegido)progress.rejected=false;
+      if(dialog.open)dialog.close();
+    }
     if(!progress.victory&&!progress.pending){
       for(const p of state.players)if(p.eliminado&&!progress.deadOrder.includes(p.seat))progress.deadOrder.push(p.seat);
       const v=evaluate(state);if(v){progress.victory=v;save();render(state);victory(v);return;}

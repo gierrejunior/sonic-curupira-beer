@@ -2821,11 +2821,67 @@ body[data-ambient="on"] :is(.btn.primary,.tool-door,.guild-room-door):hover{box-
 .fs-swords{display:inline-flex;align-items:center;justify-content:center;gap:4px;line-height:1;min-width:30px;min-height:30px}
 .fs-swords-icon{display:block;flex:none}
 .fs-swords b{font-weight:800}
+/* O escudo ocupa o canto do jogador, fora do número e das espadas. */
+.fs-stay:not([hidden]) {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 10px;
+  min-height: 40px;
+  border: 1px solid #fffc;
+  border-radius: 12px;
+  background: #111a25ee;
+  box-shadow: 0 2px 9px #0008;
+  color: #fff;
+  font: 700 13px/1.1 var(--sans);
+  cursor: pointer;
+}
+.fs-stay[aria-pressed="true"] {
+  color: #afffe6;
+  background: #063a31;
+  border-color: #67e6c3;
+}
+.fs-stay[hidden], .fs-stay[aria-pressed="true"] .fs-cross,
+.fs-stay[aria-pressed="false"] .fs-check, .fs-seat.rolled .fs-stay:not([hidden]) {
+  display: none;
+}
+.fs-inner:has(.fs-stay:not([hidden])) .fs-name {
+  max-width: calc(100% - 320px);
+}
+@container (width < 480px) {
+  .fs-inner:has(.fs-stay:not([hidden])) .fs-name {
+    justify-self: start;
+    margin: 0 0 0 6px;
+    max-width: calc(100% - 165px);
+  }
+}
+@container (width < 295px) {
+  .fs-stay-prefix { display: none; }
+  .fs-stay > span::first-letter { text-transform: uppercase; }
+  .fs-stay:not([hidden]) { padding: 0 6px; gap: 3px; font-size: 12px; }
+  .fs-inner:has(.fs-stay:not([hidden])) .fs-name {
+    max-width: calc(100% - 102px);
+    padding: 4px 6px;
+    gap: 2px;
+  }
+}
+@container (width < 200px) {
+  .fs-stay:not([hidden]) { flex-direction: column; font-size: 10px; gap: 1px; }
+  .fs-inner:has(.fs-stay:not([hidden])) .fs-name { max-width: calc(100% - 70px); }
+}
 /* O pulso e as veias ficam sobre a arte, atrás do número e das zonas de toque. */
-.fs-low .fs-zone span {
+.fs-low .fs-zone span, .fs-poisoned .fs-zone span {
   color: #fff;
   text-shadow: 0 0 3px #100, 0 2px 7px #100, 0 0 12px #000;
 }
+.fs-ailments,
+.fs-poisoned .fs-ailments::before,
+.fs-wounded .fs-ailments::after,
 .fs-low .fs-inner::before,
 .fs-low .fs-inner::after,
 .fs-seat[data-out="true"] .fs-inner::before {
@@ -2838,13 +2894,37 @@ body[data-ambient="on"] :is(.btn.primary,.tool-door,.guild-room-door):hover{box-
   background: radial-gradient(ellipse at center,
     transparent 39%, rgb(120 0 6 / 37%) 61%, #e41220 88%, #570007);
   box-shadow: inset 0 0 0 3px #fa393e, inset 0 0 26px 3px #cd0014aa;
-  opacity: var(--danger);
+  --peak: var(--danger);
+  opacity: var(--peak);
 }
 .fs-low .fs-inner::after {
   background: url("assets/mesa/veias.svg") center / 100% 100% no-repeat;
   --reach: calc(83% - var(--danger) * 49%);
   mask-image: radial-gradient(ellipse, transparent var(--reach), #000 calc(var(--reach) + 17%));
-  opacity: calc(.35 + var(--danger) * .65);
+  --peak: calc(.35 + var(--danger) * .65);
+  --expand: .045;
+  opacity: var(--peak);
+}
+/* O veneno sobe nas laterais e as lâminas cruzam a borda inferior. */
+.fs-icons span.fs-poison { color: #c5ff86; padding: 0 5px; }
+.fs-icons .fs-swords:has(b) { color: #ffda87; }
+.fs-icons .fs-poison.hot, .fs-icons .fs-swords.hot { text-decoration: underline; }
+.fs-poisoned .fs-ailments::before {
+  background:
+    url("assets/mesa/veneno.svg") center / 100% 100% no-repeat,
+    linear-gradient(90deg, #82ef00, #32970088 8%, transparent 26% 74%, #32970088 92%, #82ef00);
+  mask-image: linear-gradient(transparent 6%, #000 36% 65%, transparent 95%);
+  --strength: calc(.34 + .66 * var(--poison));
+  opacity: var(--strength);
+  transform-origin: bottom;
+  transform: scaleY(calc(.72 + .28 * var(--poison)));
+}
+.fs-wounded .fs-ailments::after {
+  background: url("assets/mesa/cortes.svg") center / 100% 100% no-repeat;
+  --strength: calc(.35 + .65 * var(--wound));
+  opacity: var(--strength);
+  transform-origin: bottom;
+  transform: scaleY(calc(.54 + .46 * var(--wound)));
 }
 .fs-seat[data-out="true"] {
   border-color: #898989 !important;
@@ -2872,21 +2952,37 @@ body[data-ambient="on"] :is(.btn.primary,.tool-door,.guild-room-door):hover{box-
   font-size: min(30cqh, 20cqw) !important;
 }
 @media (prefers-reduced-motion: no-preference) {
-  body:not(:has([data-ambient-toggle][aria-pressed="false"])) .fs-low .fs-inner::before {
-    animation: fs-vignette calc(2.6s - var(--danger) * 1.35s) ease-in-out infinite;
+  body:not(:has([data-ambient-toggle][aria-pressed="false"])) .fs-poisoned .fs-ailments::before {
+    animation: fs-venom calc(4s - var(--poison) * 2s) ease-in-out infinite;
   }
+  body:not(:has([data-ambient-toggle][aria-pressed="false"])) .fs-wounded .fs-ailments::after {
+    animation: fs-strike calc(5s - var(--wound) * 2.4s) ease-out infinite;
+  }
+  body:not(:has([data-ambient-toggle][aria-pressed="false"])) .fs-low .fs-inner::before,
   body:not(:has([data-ambient-toggle][aria-pressed="false"])) .fs-low .fs-inner::after {
-    transition: opacity .3s;
+    animation: fs-vignette calc(2.6s - var(--danger) * 1.35s) ease-in-out infinite;
   }
   body:not(:has([data-ambient-toggle][aria-pressed="false"])) .fs-seat[data-out="true"] .fs-life::before {
     animation: fs-skull .45s ease-out;
   }
 }
+@keyframes fs-venom {
+  0%, 100% { opacity: calc(.65 * var(--strength)); translate: 0 4%; }
+  52% { opacity: var(--strength); translate: 0 -4%; }
+}
+@keyframes fs-strike {
+  0%, 100% { opacity: calc(.52 * var(--strength)); translate: 0 7%; }
+  8% { opacity: var(--strength); translate: 0 0; }
+  14% { opacity: calc(.8 * var(--strength)); translate: 0 2%; }
+  20% { opacity: var(--strength); translate: 0 0; }
+  72% { opacity: calc(.72 * var(--strength)); translate: 0 0; }
+}
+/* Uma batida dupla para as duas camadas. Só os vasos avançam para dentro. */
 @keyframes fs-vignette {
-  0%, 100% { opacity: calc(var(--danger) * .45); }
-  14% { opacity: var(--danger); }
-  29% { opacity: calc(var(--danger) * .64); }
-  41% { opacity: calc(var(--danger) * .86); }
+  0%, 100% { opacity: calc(var(--peak) * .45); transform: scale(calc(1 + var(--expand, 0))); }
+  14% { opacity: var(--peak); transform: scale(1); }
+  29% { opacity: calc(var(--peak) * .64); transform: scale(calc(1 + var(--expand, 0) * .7)); }
+  41% { opacity: calc(var(--peak) * .86); transform: scale(calc(1 + var(--expand, 0) * .2)); }
 }
 @keyframes fs-skull {
   from { opacity: .2; transform: scale(.75) rotate(-8deg); }
