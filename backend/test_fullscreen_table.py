@@ -78,9 +78,20 @@ with tempfile.TemporaryDirectory() as tmp:
    assert seat(0).locator('.fs-life').evaluate("e=>getComputedStyle(e).animationName==='none' && getComputedStyle(e).opacity==='1'")
    assert seat(0).locator('.fs-inner').evaluate("e=>getComputedStyle(e,'::before').animationName==='fs-vignette'")
    assert seat(0).locator('.fs-inner').evaluate("e=>getComputedStyle(e,'::after').animationName==='fs-vignette'")
+   blood = seat(0).locator('.fs-blood')
+   expect(blood).to_be_visible()
+   assert blood.evaluate('''e => {
+       const edge = getComputedStyle(e.closest('.fs-inner'), '::before')
+       return getComputedStyle(e).animationDuration === edge.animationDuration
+           && e.querySelector('.fs-current').getBBox().width > 0
+   }''')
+   initial_beat = blood.evaluate("e=>getComputedStyle(e).getPropertyValue('--fs-beat-distance')")
+   page.wait_for_function('''start=>getComputedStyle(document.querySelector(".fs-blood"))
+       .getPropertyValue('--fs-beat-distance') !== start''', arg=initial_beat)
    page.emulate_media(reduced_motion="reduce")
    assert seat(0).locator('.fs-inner').evaluate("e=>getComputedStyle(e,'::before').animationName==='none'")
    assert seat(0).locator('.fs-inner').evaluate("e=>getComputedStyle(e,'::after').backgroundImage.includes('veias.svg')")
+   expect(blood).to_be_hidden()
    page.evaluate("""document.querySelector('#life-grid [data-seat="0"] [data-counter="vida"][data-delta="-10"]').click()""")
    page.wait_for_selector('.fs-seat[data-i="0"][data-out="true"]')
    assert seat(0).locator('.fs-life').evaluate("e=>getComputedStyle(e,'::before').backgroundImage.includes('caveira.svg')")
@@ -101,6 +112,14 @@ with tempfile.TemporaryDirectory() as tmp:
    page.locator('.fs-dmg-layer [data-dk="1"][data-dd="1"]').tap()
    page.locator('.fs-dmg-done').tap()
    expect(seat(0).locator('.fs-hit-total b')).to_have_text('+1')
+   # A centelha acompanha o dano de cada carta e se projeta para fora da fenda.
+   assert seat(0).evaluate('''seat => {
+       const rays = k => seat.querySelector('[data-wound="'+k+'"] .fs-leak')
+       const beam = rays(1).querySelector('.fs-ray')
+       return rays(1).querySelectorAll('.fs-ray').length === 3 &&
+           parseFloat(getComputedStyle(beam).width) > parseFloat(getComputedStyle(rays(2).querySelector('.fs-ray')).width) &&
+           getComputedStyle(beam, '::before').backgroundImage.includes('conic-gradient')
+   }''')
    expect(seat(0).locator('.fs-blade')).to_have_css('animation-name','fs-strike')
    expect(seat(0).locator('.fs-blade')).to_be_hidden()
    page.locator('.fs-bar>[data-fs="undo"]').click()

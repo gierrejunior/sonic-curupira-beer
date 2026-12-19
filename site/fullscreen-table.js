@@ -159,6 +159,14 @@
     <g class="fs-drop">${veinFlow(0)}</g><g class="fs-return">${veinFlow(1)}</g>
   </svg>`;
 
+  // As duas ondas percorrem a rede a partir dos cantos. Os tempos de cada
+  // ramificação estão no próprio SVG, medidos desde a origem do vaso principal.
+  const blood = `<svg class="fs-blood" viewBox="0 0 1000 600" preserveAspectRatio="none" focusable="false">
+    <use class="fs-wall" href="assets/mesa/veias.svg#batida"/>
+    <use class="fs-current" href="assets/mesa/veias.svg#batida"/>
+    <use class="fs-reflex" href="assets/mesa/veias.svg#batida"/>
+  </svg>`;
+
   // Coordenadas vistas por quem está lendo o placar, inclusive na cabeceira.
   function tableView(i, n) {
     const sh = shape(n), angle = angles(n)[i];
@@ -228,7 +236,13 @@
           if (marks.every(m => Math.hypot(m.left-left, m.top-top) >= 8)) break;
         }
         marks.push({left, top});
-        return `<div class="fs-wound" data-wound="${k}" style="left:${left}%;top:${top}%;--from:${angle+Math.PI/2}rad;--spin:${k*49}deg;--severity:${Math.min(1,value/20)};--source:${esc(color)}"></div>`;
+        const tilt = left < 50 ? 12 : -12;
+        const cast = top < 50 ? 180 - tilt : tilt;
+        return `<div class="fs-wound" data-wound="${k}" style="left:${left}%;top:${top}%;--from:${angle+Math.PI/2}rad;--spin:${k*49}deg;--severity:${Math.min(1,value/20)};--source:${esc(color)}">
+          <span class="fs-leak" style="--cast:${cast}deg">
+            ${'<span class="fs-ray"><i></i><i></i></span>'.repeat(3)}
+          </span>
+        </div>`;
       }).join("");
     }
     seat.classList.toggle("fs-wounded", !out && damage.length > 0);
@@ -240,14 +254,14 @@
     const cell = $(`[data-source="${wound.dataset.wound}"]`, wound.closest(".fs-seat"));
     cell.style.setProperty("--delay", wound.style.getPropertyValue("--delay"));
     cell.classList.add("struck-cell");
-    wound.innerHTML = `<div class="fs-impact">
+    wound.insertAdjacentHTML("beforeend", `<div class="fs-impact">
       <div class="fs-swing"><span class="fs-blade"></span></div>
       <span class="fs-flash"></span>
       <span class="fs-sparks">
         ${[-78, -51, -22, 12, 40, 67, 104, 149].map(a => `<i style="--angle:${a}deg"></i>`).join("")}
       </span>
       <span class="fs-hit-total">${SWORDS}<b>+${value}</b></span>
-    </div>`;
+    </div>`);
   }
 
   function seatHTML(el, i, angle) {
@@ -353,6 +367,9 @@
       seat.classList.toggle("fs-low", low);
       if (low) seat.style.setProperty("--danger", String(1 - .65 * (Math.max(1, life) - 1) / (LOW_LIFE - 1)));
       else seat.style.removeProperty("--danger");
+      const pulse = $(".fs-blood", seat);
+      if (low && !pulse) $(".fs-wounds", seat).insertAdjacentHTML("beforebegin", blood);
+      if (!low) pulse?.remove();
       damageMap(seat, i, el, n, name, out);
       const poisoned = !out && poison > 0;
       seat.classList.toggle("fs-poisoned", poisoned);
@@ -421,7 +438,7 @@
     for (const cell of seat.querySelectorAll(".struck-cell")) cell.classList.remove("struck-cell");
     for (const wound of seat.querySelectorAll(".fs-wound")) {
       wound.classList.remove("struck");
-      wound.replaceChildren();
+      $(".fs-impact", wound)?.remove();
     }
     return () => {
       if (!seat.isConnected || player()?.dataset.eliminated !== "false") return;
