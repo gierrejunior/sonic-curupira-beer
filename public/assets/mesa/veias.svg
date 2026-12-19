@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 500 300" preserveAspectRatio="none">
+  <defs>
+    <!-- Ramificações de espessura decrescente. Cada canto recebe uma inclinação diferente. -->
+    <g id="root">
+      <path d="M-8 0Q15 28 43 34T82 64Q96 83 116 85Q134 87 150 107Q135 84 117 82Q98 80 86 61Q70 33 46 28Q16 21 7 -9Z"/>
+      <path d="M42 32Q62 51 52 76T69 125Q46 100 56 79T50 34Z M81 62Q98 63 113 55Q127 47 153 55Q130 44 112 52Q95 60 78 57Z M21 25Q35 44 24 63T25 101Q17 83 28 64T27 28Z"/>
+      <path d="M46 30Q80 35 90 19T134 -4L121 -6Q97 -1 87 15T42 27Z M-6 78Q24 89 29 119T69 164Q38 144 34 117T-5 69Z"/>
+      <g fill="none" stroke="currentColor" stroke-linecap="round">
+        <path stroke-width="2.5" d="M14 16Q37 20 47 9T71 -5M26 48Q38 46 46 59L54 77M57 70Q72 85 68 96T92 127M88 70Q78 92 95 105T108 130M104 82L123 75Q134 75 142 65T169 60M31 116Q40 117 51 137L55 143M-5 127Q16 122 31 133M-2 34Q12 40 26 71M87 16Q102 10 122 23T166 26M177 -3Q163 12 176 27T173 54"/>
+        <path stroke-width="1.3" d="M7 43L9 62L18 77M32 18Q39 30 68 20L78 24M52 7L52 20L62 30M104 15L110 34Q109 49 136 52M121 22Q134 10 140 16T159 11M120 52L137 35L147 28M152 54Q174 44 201 63M145 64Q150 75 166 77T196 102M131 87Q149 97 157 89L171 94M109 83Q126 93 120 108L127 118M94 105L85 106L75 116M87 91L75 88L65 77M52 84L44 88L34 101M28 62L44 76L47 86M69 100L59 102L58 113M69 123Q82 123 89 140M56 146Q76 145 88 159M29 119L21 139Q22 149 34 161M40 133L43 152L63 169M13 124Q6 102 0 102M27 101L28 88L16 75M173 22L188 27Q210 26 220 42M180 36Q197 48 203 42L215 47M105 14L130 8L143 -2"/>
+      </g>
+    </g>
+    <g id="net">
+      <use xlink:href="#root"/>
+      <use xlink:href="#root" transform="translate(500 -8) scale(-.92 1.12) skewX(8)"/>
+      <use xlink:href="#root" transform="translate(-4 304) scale(.94 -1.04) skewX(-7)"/>
+      <use xlink:href="#root" transform="translate(508 305) scale(-1.16 -.93)"/>
+    </g>
+  </defs>
+  <use xlink:href="#net" color="#ff513c" fill="#ff513c" opacity=".86" transform="translate(1.4 1.6)"/>
+  <use xlink:href="#net" color="#39000a" fill="#350009"/>
+</svg>

@@ -213,7 +213,8 @@
       const name = el.querySelector("[data-player]")?.value || `Jogador ${i + 1}`;
       $(".fs-name-text", seat).textContent = name;
       $(".fs-badges", seat).textContent = (extras.monarch === i ? "♛" : "") + (extras.initiative === i ? "⚑" : "");
-      $(".fs-name", seat).setAttribute("aria-label", `${name}: abrir veneno, dano de comandante e opções`);
+      const reason = $(".life-status", el)?.textContent;
+      $(".fs-name", seat).setAttribute("aria-label", `${name}${reason ? ", " + reason : ""}: abrir veneno, dano de comandante e opções`);
       $(".fs-side", seat).setAttribute("aria-label", `Dano de comandante recebido por ${name}: abrir a mesa e tocar em quem causou`);
       $(".fs-life", seat).textContent = el.querySelector('[data-value="vida"]')?.textContent ?? "";
       $(".fs-minus", seat).setAttribute("aria-label", `Remover 1 de vida de ${name} (segure para 10)`);
@@ -225,11 +226,12 @@
       // com o maior dano recebido; tocar abre a tela de dano com a mesa inteira.
       $(".fs-map", seat).innerHTML = "";
       $(".fs-icons", seat).innerHTML = (n > 1 ? `<span class="fs-swords ${worst >= 15 ? "hot" : ""}">${SWORDS}${worst ? "<b>" + worst + "</b>" : ""}</span>` : "") + iconsHTML(i, el);
-      // De 10 a 1, intensifica só os cantos do quadro. Em zero a vinheta é fixa.
+      // Veneno e dano de comandante também encerram o pulso, mesmo com vida positiva.
       const life = Number($(".fs-life", seat).textContent);
-      const low = life > 0 && life <= LOW_LIFE;
+      const out = el.dataset.eliminated === "true";
+      const low = !out && life > 0 && life <= LOW_LIFE;
+      seat.dataset.out = String(out);
       seat.classList.toggle("fs-low", low);
-      seat.classList.toggle("fs-dead", life <= 0);
       if (low) seat.style.setProperty("--danger", String(1 - .65 * (life - 1) / (LOW_LIFE - 1)));
       else seat.style.removeProperty("--danger");
       $(".fs-side", seat).hidden = n < 2 && !$(".fs-icons", seat).innerHTML;
@@ -241,7 +243,6 @@
       seat.classList.toggle("has-art", Boolean(art));
       const color = el.style.getPropertyValue("--seat-color");
       if (color) seat.style.setProperty("--seat-color", color);
-      seat.dataset.out = el.dataset.eliminated === "true" ? "true" : "false";
       if (!$(".fs-sheet", seat).hidden) fillSheet(i, true);
       if (dmgSeat === i) fillDmg(i);
     });

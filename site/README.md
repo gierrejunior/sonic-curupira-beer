@@ -174,4 +174,4 @@ Em Commander e Kingdoms, escolha a quantidade de jogadores e use **Abrir mesa**.
 
 A edição pública foi verificada em Chromium com larguras de 390, 850, 1024 e 1440 px, incluindo a mesa de 2 a 8 lugares e a reabertura offline no celular simulado. O bloqueio de repouso depende de suporte do navegador.
 
-Com 10 de vida ou menos, os cantos do quadro ficam cada vez mais vermelhos. O número mantém o contraste. O efeito fica estático com movimento reduzido, com os efeitos de ambiente desligados ou ao chegar a zero.
+De 10 a 1 ponto de vida, as veias avançam pelos cantos do quadro e o pulso vermelho acelera. O número continua branco. Com movimento reduzido ou ambiente estático, o alerta mantém apenas a intensidade e a extensão das veias. Quando o jogador é eliminado por vida, veneno ou dano de comandante, a área fica em preto e branco e uma caveira com ossos cruzados aparece ao lado da vida. Desfazer a eliminação restaura a cor. As duas ilustrações em SVG ficam disponíveis offline.

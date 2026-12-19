@@ -1,6 +1,6 @@
 "use strict";
 // Generated revision and allowlist. Never cache API requests, credentials, personal media or downloads.
-const REVISION = '8c7afcaac0c60785';
+const REVISION = 'a440be42eb0366bf';
 const FILES = [
   "index.html",
   "style.css",
@@ -99,6 +99,8 @@ const FILES = [
   "assets/fonts/dm-sans-latin-wght-normal.woff2",
   "assets/fonts/fraunces-latin-wght-italic.woff2",
   "assets/fonts/fraunces-latin-wght-normal.woff2",
+  "assets/mesa/caveira.svg",
+  "assets/mesa/veias.svg",
   "assets/pwa/icon-180.png",
   "assets/pwa/icon-192.png",
   "assets/pwa/icon-512-maskable.png",

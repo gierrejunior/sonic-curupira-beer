@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 128 120">
+  <defs>
+    <linearGradient id="ivory" x2=".3" y2="1">
+      <stop stop-color="#fff"/><stop offset=".55" stop-color="#eaeaea"/><stop offset="1" stop-color="#adadad"/>
+    </linearGradient>
+    <path id="bone" d="M18 58C9 58 4 54 5 48Q6 41 13 41Q10 33 17 30C24 27 29 34 28 42L107 93Q121 90 123 100Q123 107 116 107C116 118 101 116 101 104Z"/>
+    <path id="eye" d="M58 52Q57 69 44 65C36 63 35 48 42 45Q48 44 58 52Z"/>
+  </defs>
+  <g stroke="#090909" stroke-width="4" stroke-linejoin="round" fill="url(#ivory)">
+    <g transform="translate(0 17) scale(1 .89)">
+      <use xlink:href="#bone"/>
+      <use xlink:href="#bone" transform="translate(128) scale(-1 1)"/>
+    </g>
+    <path transform="translate(8) scale(.875)" d="M64 3C39 3 22 18 24 39Q24 48 30 56L27 65Q27 72 43 75L46 86L51 89L53 95Q64 100 75 95L77 89L82 86L85 75Q101 72 101 65L98 56Q104 48 104 39C106 18 89 3 64 3Z"/>
+  </g>
+  <g fill="#111" transform="translate(8) scale(.875)">
+    <use xlink:href="#eye"/><use xlink:href="#eye" transform="translate(128) scale(-1 1)"/>
+    <path d="M64 59Q60 62 57 73Q58 78 64 73Q70 78 71 73Q68 62 64 59Z"/>
+    <path d="M42 38Q53 41 61 49L60 53L42 45Z M86 38Q75 41 67 49L68 53L86 45Z"/>
+    <path d="M48 6L60 21L55 22L63 35L50 20L55 19L44 8Z M54 19L41 16L52 21Z M89 18L78 26L78 31L67 42L75 30L74 25Z"/>
+    <path d="M43 72L52 73L50 76L53 88L56 81L58 92L61 82L64 95L67 82L70 92L72 81L75 88L78 76L76 73L85 72L80 85L76 90L74 95L54 95L52 90L48 85Z"/>
+    <path d="M26 38Q32 42 34 51L33 59L38 68L29 64L32 55Z M102 38Q96 42 94 51L95 59L90 68L99 64L96 55Z"/>
+  </g>
+</svg>

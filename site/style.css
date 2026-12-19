@@ -2821,29 +2821,76 @@ body[data-ambient="on"] :is(.btn.primary,.tool-door,.guild-room-door):hover{box-
 .fs-swords{display:inline-flex;align-items:center;justify-content:center;gap:4px;line-height:1;min-width:30px;min-height:30px}
 .fs-swords-icon{display:block;flex:none}
 .fs-swords b{font-weight:800}
-.fs-seat[data-out="true"] {
-  border-color: #7e6b72 !important;
-  background: #1c1b23 !important;
+/* O pulso e as veias ficam sobre a arte, atrás do número e das zonas de toque. */
+.fs-low .fs-zone span {
+  color: #fff;
+  text-shadow: 0 0 3px #100, 0 2px 7px #100, 0 0 12px #000;
 }
-/* Vinheta atrás dos controles. A vida continua branca, sem piscar. */
 .fs-low .fs-inner::before,
-.fs-dead .fs-inner::before {
+.fs-low .fs-inner::after,
+.fs-seat[data-out="true"] .fs-inner::before {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
+}
+.fs-low .fs-inner::before {
   background: radial-gradient(ellipse at center,
-    transparent 42%, rgb(152 0 8 / 28%) 67%, #e21120 98%);
-  box-shadow: inset 0 0 0 2px #ff3945, inset 0 0 24px 1px #e000187a;
-  opacity: var(--danger, 1);
+    transparent 39%, rgb(120 0 6 / 37%) 61%, #e41220 88%, #570007);
+  box-shadow: inset 0 0 0 3px #fa393e, inset 0 0 26px 3px #cd0014aa;
+  opacity: var(--danger);
+}
+.fs-low .fs-inner::after {
+  background: url("assets/mesa/veias.svg") center / 100% 100% no-repeat;
+  --reach: calc(83% - var(--danger) * 49%);
+  mask-image: radial-gradient(ellipse, transparent var(--reach), #000 calc(var(--reach) + 17%));
+  opacity: calc(.35 + var(--danger) * .65);
+}
+.fs-seat[data-out="true"] {
+  border-color: #898989 !important;
+  background: radial-gradient(ellipse, #393939, #080808 81%) !important;
+  filter: grayscale(1);
+}
+.fs-seat[data-out="true"] .fs-inner::before {
+  background: radial-gradient(ellipse, #0003 25%, #000d);
+}
+.fs-seat[data-out="true"] .fs-life {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .14em;
+  font-size: min(37cqh, 21cqw) !important;
+}
+.fs-seat[data-out="true"] .fs-life::before {
+  content: "";
+  width: 1.08em;
+  height: 1em;
+  background: url("assets/mesa/caveira.svg") center / contain no-repeat;
+  filter: drop-shadow(0 2px 4px #000c);
+}
+.fs-seat.fs-small[data-out="true"] .fs-life {
+  font-size: min(30cqh, 20cqw) !important;
 }
 @media (prefers-reduced-motion: no-preference) {
   body:not(:has([data-ambient-toggle][aria-pressed="false"])) .fs-low .fs-inner::before {
-    animation: fs-vignette 2.2s ease-in-out infinite;
+    animation: fs-vignette calc(2.6s - var(--danger) * 1.35s) ease-in-out infinite;
+  }
+  body:not(:has([data-ambient-toggle][aria-pressed="false"])) .fs-low .fs-inner::after {
+    transition: opacity .3s;
+  }
+  body:not(:has([data-ambient-toggle][aria-pressed="false"])) .fs-seat[data-out="true"] .fs-life::before {
+    animation: fs-skull .45s ease-out;
   }
 }
 @keyframes fs-vignette {
-  50% { opacity: calc(var(--danger) * .63); }
+  0%, 100% { opacity: calc(var(--danger) * .45); }
+  14% { opacity: var(--danger); }
+  29% { opacity: calc(var(--danger) * .64); }
+  41% { opacity: calc(var(--danger) * .86); }
+}
+@keyframes fs-skull {
+  from { opacity: .2; transform: scale(.75) rotate(-8deg); }
+  60% { transform: scale(1.05); }
 }
 .draw-results li .share-icon{width:44px;height:44px;min-height:44px}
 /* Rodapé enxuto: uma linha só, sem o brasão repetido em cima */
