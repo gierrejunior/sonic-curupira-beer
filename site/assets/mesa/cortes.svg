@@ -1,20 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1000 600" preserveAspectRatio="none">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-150 -150 300 300">
   <defs>
-    <!-- Impacto em 18% da largura e 80% da altura do quadro. -->
-    <g id="fendas" fill="none" stroke-linejoin="bevel">
-      <path stroke-width="8" d="M-8 549 51 533 64 507 99 512 124 491 180 480 149 525 147 545 98 570 72 611M180 480 205 504 249 520 249 542 305 565 323 589 390 612"/>
-      <path stroke-width="5" d="M-8 410 20 429 61 421 109 456 159 461 180 480 225 465 246 434 299 436 310 410 362 392M180 480 169 426 127 409 121 375 90 369 60 311 25 290M180 480 197 541 172 573 168 610"/>
-      <path stroke-width="2.6" d="M64 507 33 495 0 500M109 456 83 467 49 454 12 459M127 409 93 397 61 421M121 375 139 357 121 320 135 285M90 369 40 354 -7 309M149 525 128 521 85 558 53 561M147 545 172 573M249 520 287 512 318 542 388 539 475 604M246 434 239 401 271 367M225 465 253 483 295 458 345 471 393 451M305 565 318 542M249 542 231 587 249 603M99 512 83 467M51 533 18 576"/>
-    </g>
-    <filter id="brasas" x="-15%" y="-15%" width="130%" height="130%"><feGaussianBlur stdDeviation="6"/></filter>
-    <radialGradient id="fogo" gradientUnits="userSpaceOnUse" cx="180" cy="480" r="285">
-      <stop stop-color="#fffbc1"/><stop offset=".25" stop-color="#ffbc40"/>
-      <stop offset=".6" stop-color="#ff5c12"/><stop offset="1" stop-color="#731708"/>
-    </radialGradient>
+    <path id="break" d="M0 0 -14 -31 -8 -45 -19 -70 -17 -115 -13 -77 -3 -45 -8 -31 Z
+      M-5 -42 24 -63 32 -82 26 -60 Z M-16 -73 -38 -97 -15 -78 Z
+      M0 0 21 -17 35 -13 66 -49 91 -51 129 -81 94 -48 67 -45 37 -8 23 -11 Z
+      M63 -43 76 -14 94 -5 74 -11 Z M33 -11 37 -31 55 -62 40 -29 Z
+      M0 0 34 5 50 24 77 24 134 49 78 28 48 29 31 11 Z M47 26 63 57 88 70 61 59 Z
+      M0 0 19 39 16 57 36 73 40 129 32 75 10 57 13 43 Z M13 55 4 79 -11 90 2 78 Z
+      M0 0 -28 26 -41 23 -68 61 -96 75 -67 55 -44 18 -29 20 Z
+      M-42 21 -78 11 -100 21 -79 8 Z M-30 22 -32 55 -54 97 -28 57 Z
+      M0 0 -35 -6 -49 -25 -78 -24 -134 -49 -80 -28 -44 -30 -32 -12 Z M-75 -26 -82 -53 -71 -25 Z
+      M-11 -10 -2 -18 6 -6 17 -5 9 8 1 15 -14 8 Z"/>
   </defs>
-  <use xlink:href="#fendas" stroke="#ff5900" filter="url(#brasas)"/>
-  <use xlink:href="#fendas" stroke="#23060a"/>
-  <use xlink:href="#fendas" stroke="url(#fogo)" transform="translate(-2 -3)"/>
-  <path fill="#ffdd67" d="M180 450 187 473 227 465 193 486 204 505 178 490 154 516 167 486 132 491 167 475Z"/>
-  <path fill="#3b120c" d="M180 461 187 480 200 478 184 490 165 483Z"/>
+  <use xlink:href="#break" fill="#140806" stroke="#150804" stroke-width="3"/>
+  <use xlink:href="#break" fill="#310c05" stroke="#ffae58" stroke-width="1.8"/>
+  <path fill="#ffedc7" d="M-8 -30 -4 -12 -1 -8Z M8 -5 22 -15 33 -12 23 -13Z M9 3 34 7 44 19 33 9Z M-9 7 -23 20 -34 30 -25 17Z M9 17 16 42 9 29Z M-14 -1 -36 -7 -24 -4Z"/>
 </svg>

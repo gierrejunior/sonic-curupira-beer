@@ -5,6 +5,34 @@ function commanderHistory(initial = []) {
   const entries = Array.isArray(initial) ? initial.filter(x=>x && Array.isArray(x.players) && x.players.length===8 && Number.isInteger(x.count) && x.count>=2 && x.count<=8 && x.players.every(p=>p && typeof p.nome==='string' && Number.isFinite(p.vida) && Number.isFinite(p.veneno) && p.dano && typeof p.dano==='object') && typeof x.label==='string').slice(-30) : [];
   return {push(x){entries.push(JSON.parse(JSON.stringify(x)));if(entries.length>30)entries.shift();},pop(){return entries.pop();},clear(){entries.length=0;},list(){return entries.slice();}};
 }
+// A prévia e a mesa usam as mesmas coordenadas, relativas à ilustração, mesmo após girar.
+function commanderCrop(crop) {
+  const bound = (v, min, max, fallback) => Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : fallback;
+  return { x: bound(crop?.x, -45, 45, 0), y: bound(crop?.y, -45, 45, 0), zoom: bound(crop?.zoom, 50, 250, 100) };
+}
+
+function applyCommanderCrop(frame, crop) {
+  frame.style.setProperty("--art-x", crop.x + "%");
+  frame.style.setProperty("--art-y", crop.y + "%");
+  frame.style.setProperty("--art-scale", crop.zoom / 100);
+  frame.classList.toggle("art-shifted", !!(crop.x || crop.y || crop.zoom < 100));
+}
+
+function commanderFrame(src, crop, index, count) {
+  const frame = document.createElement("div"), img = new Image();
+  frame.className = "art-frame " + (count > 1 ? "art-half-" + index : "art-solo");
+  img.className = "fs-art" + (count > 1 ? " fs-partner-" + index : "");
+  img.alt = "";
+  img.draggable = false;
+  img.referrerPolicy = "no-referrer";
+  img.onload = () => frame.style.setProperty("--art-ratio", img.naturalWidth / img.naturalHeight);
+  img.src = src;
+  frame.style.setProperty("--art-backdrop", "url(" + JSON.stringify(src) + ")");
+  frame.append(img);
+  applyCommanderCrop(frame, crop);
+  return frame;
+}
+
 function initCommander({ storage, escape, unlock }) {
   const select = document.querySelector("#player-count");
   const grid = document.querySelector("#life-grid");
@@ -51,7 +79,7 @@ function initCommander({ storage, escape, unlock }) {
   const cardAt = (source) => players[source%SECOND]?.comandantes?.[source>=SECOND?1:0];
   const labelFor = source => {const card=cardAt(source),split=players[source%SECOND]?.dividido||cardAt(source%SECOND+SECOND);return displayName(null,source%SECOND)+' · '+(card?.name|| (source>=SECOND?'2º comandante':split?'1º comandante':'Comandante'));};
   // A full card scan is never a fallback for artwork, including old saved profiles.
-  function seatArt(p){const cards=(p.comandantes||[]).filter(Boolean);const portrait=memberArt(p.membro);if(!cards.length&&portrait)return `<div class="seat-art seat-art-member" aria-hidden="true"><img src="${escape(portrait)}" alt="" decoding="async"></div>`;return `<div class="seat-art ${cards.length>1?'seat-art-pair':''}" aria-hidden="true">${cards.map(c=>safeArt(c.art)?`<img src="${escape(safeArt(c.art))}" alt="" referrerpolicy="no-referrer" decoding="async">`:'<span class="seat-art-empty"></span>').join('')}</div>`;}
+  function seatArt(p){const cards=(p.comandantes||[]).filter(Boolean);const portrait=memberArt(p.membro);if(!cards.length&&portrait)return `<div class="seat-art seat-art-member" aria-hidden="true"><img src="${escape(portrait)}" alt="" decoding="async"></div>`;return `<div class="seat-art ${cards.length>1?'seat-art-pair':''}" aria-hidden="true">${cards.map(c=>safeArt(c.art)?`<img src="${escape(safeArt(c.art))}" data-crop="${escape(JSON.stringify(commanderCrop(c.crop)))}" alt="" referrerpolicy="no-referrer" decoding="async">`:'<span class="seat-art-empty"></span>').join('')}</div>`;}
   const profile = (p,seat) => ({membro:memberFor(p?.membro)?.id||"",cor:color(p||{},seat),comandantes:JSON.parse(JSON.stringify(p?.comandantes||[null,null]))});
   const profiles = () => players.map((p,i)=>({...profile(p,i),nome:p.nome}));
   const recentKey='scb-recent-commanders-v1';
@@ -67,6 +95,111 @@ function initCommander({ storage, escape, unlock }) {
     let draft=profile(p,seat).comandantes; const recent=recentCards();let pendingNames=[draft[0]?.name||"",draft[1]?.name||""]; let selectedMember=memberFor(p.membro)?.id||"";
     body.innerHTML=`<div data-slots></div><fieldset class="guild-member-field"><legend>Membro da guilda (opcional)</legend><div class="guild-member-picker">${guildMembers.map(m=>`<button type="button" class="guild-member-choice" data-member="${m.id}" aria-pressed="${m.id===selectedMember}">${faceHTML(m.id)}<span>${escape(m.name)}</span></button>`).join("")}</div><div class="actions"><button type="button" class="btn secondary" data-member-clear>Sem membro</button></div><p class="muted">O retrato identifica o jogador; a arte do comandante continua em destaque. Fora de uma rodada de Kingdoms, escolher um membro também preenche seu nome.</p></fieldset><label>Cor do assento <input type="color" value="${color(p,seat)}" data-color></label><div class="color-swatches">${palette.map(c=>`<button type="button" style="--swatch:${c}" data-color-value="${c}" aria-label="Cor ${c}"></button>`).join('')}</div><p class="muted" role="status" data-msg></p><button type="button" class="btn primary" data-save>Salvar jogador</button>`;
     const slots=body.querySelector('[data-slots]'), msg=body.querySelector('[data-msg]');
+    function adjustArt(i) {
+      cancelSearch();
+      const card = draft[i], editor = modal("Ajustar arte");
+      editor.classList.add("crop-dialog");
+      const panel = editor.querySelector(".commander-dialog-body");
+      panel.innerHTML = `<strong class="crop-title">${escape(card.name)}</strong>
+        <p class="muted" id="crop-help">Arraste a arte para tirar o rosto de trás do número. Use dois dedos ou a barra para mudar o zoom.</p>
+        <div class="crop-stage" tabindex="0" role="group" aria-label="Posição da arte. Use as setas para mover." aria-describedby="crop-help">
+          <div class="crop-preview" aria-hidden="true" inert><div class="fs-inner"></div></div>
+        </div>
+        <label class="crop-control">Zoom <input data-crop-key="zoom" type="range" min="50" max="250"><output></output></label>
+        <details class="crop-position"><summary>Ajuste fino da posição</summary>
+          <label class="crop-control">Horizontal <input data-crop-key="x" type="range" min="-45" max="45"><output></output></label>
+          <label class="crop-control">Vertical <input data-crop-key="y" type="range" min="-45" max="45"><output></output></label>
+        </details>
+        <div class="crop-actions">
+          <button type="button" class="btn secondary" data-crop-reset>Restaurar</button>
+          <button type="button" class="btn primary" data-crop-apply>Aplicar</button>
+        </div>`;
+      const stage = panel.querySelector(".crop-stage"), preview = stage.querySelector(".crop-preview");
+      const inner = stage.querySelector(".fs-inner");
+      const visibleArt = draft.filter(c => safeArt(c?.art));
+      const frames = visibleArt.map((c, k) => commanderFrame(safeArt(c.art), commanderCrop(c.crop), k, visibleArt.length));
+      const selected = frames[visibleArt.indexOf(card)];
+      inner.append(...frames);
+      if (frames.length > 1) selected.classList.add("crop-active");
+      const live = () => document.querySelector(`.fs-seat[data-i="${seat}"] .fs-inner`);
+      // Reproduza o tamanho e a posição reais dos controles na orientação do jogador.
+      for (const item of live()?.querySelectorAll(":scope > .fs-name, :scope > .fs-life, :scope > .fs-side, :scope > .fs-zone") || []) {
+        inner.append(item.cloneNode(true));
+      }
+      if (!inner.querySelector(".fs-life")) {
+        inner.insertAdjacentHTML("beforeend", `<span></span><span class="fs-life">${Number(p.vida)}</span><span></span>`);
+      }
+      function resize() {
+        const source = live();
+        const w = source?.offsetWidth || 400, h = source?.offsetHeight || 220;
+        const scale = Math.min((panel.clientWidth - 2 * parseFloat(getComputedStyle(panel).paddingLeft)) / w, innerHeight * .43 / h, 2);
+        preview.classList.toggle("fs-small", Math.min(w,h) < 230);
+        stage.style.width = w * scale + "px";
+        stage.style.height = h * scale + "px";
+        preview.style.width = w + "px";
+        preview.style.height = h + "px";
+        preview.style.transform = `scale(${scale})`;
+      }
+      let crop = commanderCrop(card.crop);
+      function update(values) {
+        crop = commanderCrop(values);
+        applyCommanderCrop(selected, crop);
+        for (const input of panel.querySelectorAll("[data-crop-key]")) {
+          const value = Math.round(crop[input.dataset.cropKey]);
+          input.value = value;
+          input.nextElementSibling.textContent = value + "%";
+        }
+      }
+      panel.oninput = e => {
+        const key = e.target.dataset.cropKey;
+        if (key) update({ ...crop, [key]: e.target.valueAsNumber });
+      };
+      stage.onkeydown = e => {
+        const direction = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+        if (!direction) return;
+        e.preventDefault();
+        update({ ...crop, x: crop.x + direction[0], y: crop.y + direction[1] });
+      };
+      const pointers = new Map();
+      function gesture() {
+        const [a, b = a] = pointers.values();
+        return { x: (a.clientX+b.clientX)/2, y: (a.clientY+b.clientY)/2,
+          distance: Math.hypot(a.clientX-b.clientX, a.clientY-b.clientY) };
+      }
+      stage.onpointerdown = e => {
+        if (e.button !== 0 || pointers.size >= 2) return;
+        stage.setPointerCapture(e.pointerId);
+        pointers.set(e.pointerId, e);
+      };
+      stage.onpointermove = e => {
+        if (!pointers.has(e.pointerId)) return;
+        const before = gesture();
+        pointers.set(e.pointerId, e);
+        const after = gesture(), rect = selected.firstElementChild.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const zoom = before.distance ? Math.min(250, Math.max(50, crop.zoom * after.distance / before.distance)) : crop.zoom;
+        const ratio = zoom / crop.zoom;
+        const move = (delta, anchor, size) => (delta - anchor * (ratio-1)) * 100 / (size * ratio);
+        update({
+          zoom,
+          x: crop.x / ratio + move(after.x-before.x, before.x-rect.left-rect.width*.5, rect.width),
+          y: crop.y / ratio + move(after.y-before.y, before.y-rect.top-rect.height*.3, rect.height),
+        });
+      };
+      stage.onlostpointercapture = e => pointers.delete(e.pointerId);
+      panel.querySelector("[data-crop-reset]").onclick = () => update(null);
+      panel.querySelector("[data-crop-apply]").onclick = () => {
+        draft[i] = { ...card, crop };
+        editor.close();
+        msg.textContent = "Enquadramento ajustado. Salve o jogador para aplicar na mesa.";
+        body.querySelector("[data-save]").focus();
+      };
+      editor.addEventListener("close", () => window.removeEventListener("resize", resize), {once: true});
+      window.addEventListener("resize", resize);
+      editor.showModal();
+      resize();
+      update(crop);
+    }
     function slotHTML(i) {
       const c = draft[i], label = i ? "Segundo comandante" : "Comandante";
       if (c) {
@@ -82,6 +215,7 @@ function initCommander({ storage, escape, unlock }) {
             </span>
           </div>
           <div class="art-actions">
+            ${art ? '<button type="button" data-crop-open>Ajustar arte</button>' : ""}
             <button type="button" data-arts>Escolher arte</button>
             ${safeScan(c.scan) ? '<button type="button" data-scan>Ver carta</button>' : ""}
             <button type="button" data-change>Trocar</button>
@@ -326,6 +460,7 @@ function initCommander({ storage, escape, unlock }) {
         return search(slot, "");
       }
       if (btn.hasAttribute("data-offset")) return search(slot, name, Number(btn.dataset.offset));
+      if (btn.hasAttribute("data-crop-open")) return adjustArt(i);
       if (btn.hasAttribute("data-arts")) return gallery(slot, draft[i]);
       if (btn.dataset.artIndex !== undefined) {
         const c = editions.get(draft[i].oracle || draft[i].name)?.[Number(btn.dataset.artIndex)];

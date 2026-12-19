@@ -2534,14 +2534,6 @@ label.has-segmented{display:grid!important;gap:6px;align-items:start;position:re
 .fs-zone{z-index:1;color:#ffffffa0!important;text-shadow:0 1px 6px #000}
 .fs-zone span{display:block;padding:0 4%}
 .fs-side{z-index:3;position:relative;display:inline-flex;align-items:center;gap:8px;margin-bottom:3%;padding:5px 8px;border:1px solid #ffffff22;border-radius:12px;background:#000b;color:#fff;cursor:pointer;max-width:90%;min-height:40px;box-shadow:0 2px 10px #0008}
-.fs-map-grid{display:grid;grid-template-columns:repeat(var(--cols),22px);gap:2px}
-.fs-map-grid>span{display:grid;place-items:center;height:18px;border-radius:4px;background:#f4ecd8;color:#111;font:800 .68rem/1 var(--sans)}
-.fs-map-grid>span.wide{grid-column:1/-1}
-.fs-map-grid>span.me{background:#ffffff26;color:#fff;font-weight:600}
-.fs-map-grid>span.pair{grid-template-columns:1fr 1fr;padding:0}
-.fs-map-grid>span.pair i{font-style:normal;display:grid;place-items:center;height:100%;font-size:.6rem}
-.fs-map-grid>span.pair i+i{border-left:1px solid #0004}
-.fs-map-grid>span.hot{background:#f0a35a}.fs-map-grid>span.dead{background:#d9533f;color:#fff}
 .fs-icons{display:flex;gap:8px;font:700 .85rem/1 var(--sans)}
 .fs-icons:empty{display:none}
 .fs-icons span.hot{color:#ff9d86}
@@ -2589,8 +2581,6 @@ label.has-segmented{display:grid!important;gap:6px;align-items:start;position:re
 .fs-seat.rolled .fs-life,.fs-seat.rolled .fs-side,.fs-seat.rolled .fs-zone{visibility:hidden}
 .fs-life{font-size:min(40cqh,34cqw)!important}
 .fs-small .fs-life{font-size:min(30cqh,30cqw)!important}
-.fs-small .fs-map-grid{grid-template-columns:repeat(var(--cols),17px);gap:1px}
-.fs-small .fs-map-grid>span{height:13px;font-size:.58rem;border-radius:3px}
 .fs-small .fs-icons{font-size:.72rem;gap:5px}
 .fs-small .fs-name{font-size:.8rem}
 .fs-sheet{scrollbar-width:thin}
@@ -2882,20 +2872,87 @@ body[data-ambient="on"] :is(.btn.primary,.tool-door,.guild-room-door):hover{box-
 .art-options small { display: block; margin-top: 3px; color: var(--muted); }
 .scan-viewer.commander-dialog { width: min(777px, 98vw); }
 .scan-viewer img { display: block; width: 100%; max-width: 745px; margin: auto; }
-.fs-inner > .fs-art.fs-partner-0, .fs-inner > .fs-art.fs-partner-1 { width: 50%; }
-.fs-inner > .fs-art.fs-partner-1 { left: 50%; }
-@container (aspect-ratio < 1) {
-  .fs-inner > .fs-art.fs-partner-0, .fs-inner > .fs-art.fs-partner-1 { width: 100%; height: 50%; }
-  .fs-inner > .fs-art.fs-partner-1 { left: 0; top: 50%; }
+/* A arte pode sair do centro sem invadir o espaço do parceiro. */
+.art-frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: -1;
+  pointer-events: none;
+  container-type: size;
 }
-/* Quadros muito largos: limite a ampliação da arte e suavize a passagem para a cor do jogador. */
+.art-frame.art-shifted::before {
+  content: "";
+  position: absolute;
+  inset: -10%;
+  background: var(--art-backdrop) center / cover;
+  filter: blur(12px) brightness(.53);
+}
+.art-frame > .fs-art {
+  inset: 30% auto auto 50%;
+  width: max(100cqw, calc(100cqh * var(--art-ratio, 1.37)));
+  height: auto;
+  max-width: none;
+  max-height: none;
+  transform-origin: 50% 30%;
+  transform: translate(-50%, -30%) scale(var(--art-scale)) translate(var(--art-x), var(--art-y));
+}
+.art-half-0 { right: 50%; }
+.art-half-1 { left: 50%; }
+@container (aspect-ratio < 1) {
+  .art-half-0 { right: 0; bottom: 50%; }
+  .art-half-1 { left: 0; top: 50%; }
+}
 @container (width > 780px) {
-  .fs-inner > img.fs-art[src*="/art_crop/"]:only-of-type {
+  .art-solo {
     width: 780px;
     left: calc(50% - 390px);
     mask-image: linear-gradient(to right, transparent, black 15% 85%, transparent);
   }
 }
+.crop-dialog.commander-dialog { width: min(640px, 96vw); }
+.crop-dialog .commander-dialog-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.crop-title { color: var(--gold, #ffd68b); overflow-wrap: anywhere; }
+.crop-dialog #crop-help { font-size: .9rem; margin: 0; line-height: 1.45; }
+.crop-stage {
+  position: relative;
+  max-width: 100%;
+  margin: auto;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #07101c;
+  box-shadow: 0 0 0 1px #ffd18587;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+.crop-stage:active { cursor: grabbing; }
+.crop-stage:focus-visible { outline: 2px solid var(--gold); }
+.crop-preview { position: absolute; top: 0; left: 0; transform-origin: top left; pointer-events: none; }
+.crop-preview .fs-inner { width: 100%; height: 100%; }
+.crop-active::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 3px #ffdc8b; }
+.crop-control {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto minmax(0,1fr) 4ch;
+  gap: 12px;
+  font-size: .9rem;
+}
+.crop-control input[type="range"] {
+  width: 100%;
+  min-width: 0;
+  height: 42px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--gold, #ffd68b);
+  cursor: pointer;
+}
+.crop-control output { text-align: right; font-variant-numeric: tabular-nums; }
+.crop-position summary { cursor: pointer; padding: 8px 0; font-size: .9rem; }
+.crop-actions { display: flex; gap: 8px; }
+.crop-actions .btn { flex: 1; min-height: 44px; }
+.art-actions:has([data-crop-open]) { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.art-actions [data-crop-open] { background: #c9943633; border-color: #ecbc67; }
 /* O escudo ocupa o canto do jogador, fora do número e das espadas. */
 .fs-stay:not([hidden]) {
   position: absolute;
@@ -2956,7 +3013,6 @@ body[data-ambient="on"] :is(.btn.primary,.tool-door,.guild-room-door):hover{box-
 }
 .fs-ailments,
 .fs-poisoned .fs-ailments::before,
-.fs-wounded .fs-ailments::after,
 .fs-low .fs-inner::before,
 .fs-low .fs-inner::after,
 .fs-seat[data-out="true"] .fs-inner::before {
@@ -2980,7 +3036,7 @@ body[data-ambient="on"] :is(.btn.primary,.tool-door,.guild-room-door):hover{box-
   --expand: .045;
   opacity: var(--peak);
 }
-/* Vasos e ferimentos fixos. Só a luz se desloca pelos traçados do SVG. */
+
 .fs-icons span.fs-poison { color: #c5ff86; padding: 0 5px; }
 .fs-icons .fs-swords:has(b) { color: #ffda87; }
 .fs-icons .fs-poison.hot, .fs-icons .fs-swords.hot { text-decoration: underline; }
@@ -2994,64 +3050,48 @@ body[data-ambient="on"] :is(.btn.primary,.tool-door,.guild-room-door):hover{box-
   stroke-linecap: round;
 }
 .fs-poisoned .fs-ailments::before, .fs-flow {
-  mask-image: linear-gradient(transparent 6%, #000 36% 65%, transparent 95%);
+  mask-image: linear-gradient(transparent, #000 15% 85%, transparent);
 }
 .fs-poisoned .fs-ailments::before {
   background:
     url("assets/mesa/veneno.svg") center / 100% 100% no-repeat,
     linear-gradient(90deg, #417800, #1b500055 8%, transparent 25% 75%, #1b500055 92%, #417800);
-  opacity: calc(.32 + .58 * var(--poison));
+  opacity: calc(.55 + .43 * var(--poison));
 }
-/* Cada padrão soma 320 unidades. As três faixas terminam na mesma gota. */
-.fs-flow {
-  filter: drop-shadow(0 0 2px #8cff00) drop-shadow(0 0 5px #35f400);
-  opacity: calc(.74 + .26 * var(--poison));
-}
-.fs-trail {
-  stroke: #41f600;
-  stroke-width: 7;
-  stroke-dasharray: 0 235 85 0;
-  opacity: .65;
-}
-.fs-stream {
-  stroke: #baff00;
-  stroke-width: 11;
-  stroke-dasharray: 0 279 41 0;
-}
-.fs-drop {
-  stroke: #dbff43;
-  stroke-width: calc(16 + 7 * var(--poison));
-  stroke-dasharray: 2 318;
-}
-.fs-glint {
-  stroke: white;
-  stroke-width: 10;
-  stroke-dasharray: 1 319;
-}
-/* A ponta da espada, as faíscas e o centro da fratura compartilham a posição. */
-.fs-ailments {
-  --impact-x: 18%;
-  --impact-y: 80%;
-}
-.fs-wounded .fs-ailments::after {
-  background: url("assets/mesa/cortes.svg") center / 100% 100% no-repeat;
-  transform-origin: var(--impact-x) var(--impact-y);
-  transform: scale(calc(.54 + .46 * var(--wound)));
-  opacity: calc(.48 + .52 * var(--wound));
-}
-.fs-impact {
-  display: none;
+/* As paredes se dilatam na passagem do líquido. As pontas se dividem a cada ramo. */
+.fs-flow { opacity: calc(.8 + .2 * var(--poison)); }
+.fs-flow use { stroke-linecap: round; }
+.fs-wound, .fs-impact, .fs-swing {
   position: absolute;
-  z-index: 1;
-  left: var(--impact-x);
-  top: var(--impact-y);
   width: 0;
   height: 0;
 }
+.fs-wound::before {
+  content: "";
+  position: absolute;
+  width: calc(46cqmin + 42cqmin * var(--severity));
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%) rotate(var(--spin));
+  background: url("assets/mesa/cortes.svg") center / contain no-repeat;
+  filter: drop-shadow(0 1px 1px #100);
+}
+.fs-wound::after {
+  content: "";
+  position: absolute;
+  width: clamp(6px, 4cqmin, 14px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--source);
+  box-shadow: 0 0 0 1px #ffdfab, 0 0 6px 2px #160300;
+  transform: translate(-50%, -50%);
+}
+.fs-impact { display: none; z-index: 1; }
+.fs-swing { transform: rotate(var(--from)); }
+
 .fs-blade {
   position: absolute;
   bottom: 0;
-  height: min(68cqh, 43cqw);
+  height: 29cqmin;
   aspect-ratio: 2 / 5;
   background: url("assets/mesa/espada.svg") center bottom / contain no-repeat;
   transform-origin: bottom;
@@ -3089,7 +3129,7 @@ body[data-ambient="on"] :is(.btn.primary,.tool-door,.guild-room-door):hover{box-
 }
 .fs-hit-total .fs-swords-icon { width: 1em; height: 1em; }
 @container (width < 255px) {
-  .fs-hit-total { top: -15cqh; }
+  .fs-hit-total { top: 0; }
   .fs-hit-total .fs-swords-icon { display: none; }
 }
 .fs-seat[data-out="true"] {
@@ -3120,16 +3160,21 @@ body[data-ambient="on"] :is(.btn.primary,.tool-door,.guild-room-door):hover{box-
 @media (prefers-reduced-motion: no-preference) {
   body:not(:has([data-ambient-toggle][aria-pressed="false"])) .fs-poisoned .fs-flow {
     display: block;
-    animation: fs-venom calc(2.5s - var(--poison) * 1.45s) linear infinite;
+    animation: fs-venom calc(3.6s - var(--poison) * 1.85s) infinite;
+    animation-timing-function: cubic-bezier(.25,.08,.65,.96);
   }
-  body:not(:has([data-ambient-toggle][aria-pressed="false"])) .fs-wounded.fs-hit .fs-impact { display: block; }
-  body:not(:has([data-ambient-toggle][aria-pressed="false"])) .fs-wounded.fs-hit .fs-ailments::after {
-    animation: fs-ember 1.28s ease-out;
+  .fs-flow use { stroke-dashoffset: calc(var(--phase) * 1px - var(--fs-pulse)); }
+  body:not(:has([data-ambient-toggle][aria-pressed="false"])) .fs-hit .struck .fs-impact { display: block; }
+  body:not(:has([data-ambient-toggle][aria-pressed="false"])) .fs-hit .struck::before {
+    animation: fs-ember 1.2s var(--delay) ease-out both;
   }
-  .fs-hit .fs-blade { animation: fs-strike 1.04s both; }
-  .fs-hit .fs-flash { animation: fs-flash .42s .32s ease-out both; }
-  .fs-hit .fs-sparks i { animation: fs-spark .55s .32s ease-out both; }
-  .fs-hit .fs-hit-total { animation: fs-impact-total 1.26s .49s both; }
+  body:not(:has([data-ambient-toggle][aria-pressed="false"])) .fs-hit .struck-cell {
+    animation: fs-source .94s calc(.3s + var(--delay)) ease-out;
+  }
+  .fs-hit .struck .fs-blade { animation: fs-strike 1.04s var(--delay) both; }
+  .fs-hit .struck .fs-flash { animation: fs-flash .42s calc(.32s + var(--delay)) ease-out both; }
+  .fs-hit .struck .fs-sparks i { animation: fs-spark .55s calc(.32s + var(--delay)) ease-out both; }
+  .fs-hit .struck .fs-hit-total { animation: fs-impact-total 1.26s calc(.49s + var(--delay)) both; }
   body:not(:has([data-ambient-toggle][aria-pressed="false"])) .fs-low .fs-inner::before,
   body:not(:has([data-ambient-toggle][aria-pressed="false"])) .fs-low .fs-inner::after {
     animation: fs-vignette calc(2.6s - var(--danger) * 1.35s) ease-in-out infinite;
@@ -3138,23 +3183,26 @@ body[data-ambient="on"] :is(.btn.primary,.tool-door,.guild-room-door):hover{box-
     animation: fs-skull .45s ease-out;
   }
 }
+@property --fs-pulse { syntax: "<length>"; inherits: true; initial-value: 0px; }
 @keyframes fs-venom {
-  from { stroke-dashoffset: 0; }
-  to { stroke-dashoffset: -320; }
+  from { stroke-dashoffset: 0; --fs-pulse: 0px; }
+  to { stroke-dashoffset: -800; --fs-pulse: 800px; }
+}
+@keyframes fs-source {
+  0%, 35% { box-shadow: inset 0 0 0 2px white; color: #fff; background: #a63507; }
 }
 @keyframes fs-strike {
-  0% { opacity: 0; transform: translate(76%, -64%) rotate(55deg); }
-  13% { opacity: 1; transform: translate(42%, -42%) rotate(41deg); animation-timing-function: ease-in; }
-  31% { transform: translateX(-50%) rotate(9deg); }
-  39% { transform: translateX(-50%) rotate(17deg); }
-  56% { transform: translateX(-50%) rotate(14deg); opacity: 1; }
-  100% { opacity: 0; transform: translate(0, -60%) rotate(24deg); }
+  0% { opacity: 0; transform: translate(-50%, -65%) rotate(-23deg); }
+  13% { opacity: 1; transform: translate(-50%, -23%) rotate(-18deg); animation-timing-function: ease-in; }
+  31% { transform: translate(-50%, 0) rotate(5deg); }
+  39% { transform: translate(-50%, 0) rotate(-4deg); }
+  56% { transform: translate(-50%, 0); opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -55%) rotate(8deg); }
 }
 @keyframes fs-ember {
-  0%, 25% { clip-path: circle(var(--old-crack) at var(--impact-x) var(--impact-y)); }
-  30% { filter: brightness(2.8) drop-shadow(0 0 6px #ff8300); }
-  46%, 100% { clip-path: circle(50% at var(--impact-x) var(--impact-y)); }
-  100% { filter: brightness(1); }
+  0%, 25% { clip-path: circle(0); }
+  30% { filter: brightness(3) drop-shadow(0 0 6px #ff8300); }
+  46%, 100% { clip-path: circle(52%); }
 }
 @keyframes fs-flash {
   from { opacity: 1; transform: translate(-50%, -50%) scale(.3); }
@@ -3192,13 +3240,96 @@ body[data-ambient="on"] :is(.btn.primary,.tool-door,.guild-room-door):hover{box-
 .footer .footer-row p{font-size:.76rem!important;color:var(--muted)}
 .footer .ambient-toggle{min-height:36px;padding:5px 9px;font-size:.78rem}
 @media(max-width:600px){.footer .footer-row p{flex-basis:100%;order:3}}
-/* Botão de dano: quadrado, ícone no centro exato */
-.fs-side .fs-map:empty{display:none}
-.fs-side{gap:0!important;padding:0!important;min-width:46px;min-height:46px;justify-content:center;align-items:center}
-.fs-side .fs-icons{gap:0;justify-content:center;align-items:center}
-.fs-side .fs-swords:has(b){padding:0 8px;gap:5px}
-.fs-side{flex:none;width:auto;min-width:46px!important;max-width:none!important;height:46px;box-sizing:border-box}
-.fs-swords-icon{width:26px;height:26px}
+/* Mesmo desenho do painel de dano, orientado para o jogador. */
+.fs-seat .fs-side, .crop-preview .fs-side {
+  padding: 4px 6px !important;
+  max-width: 97% !important;
+  height: auto;
+  min-height: 42px;
+  margin-bottom: min(2cqh, 7px);
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  background: #070b13ec;
+}
+.fs-map-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--rows), 1fr);
+  gap: 2px;
+  width: min(calc(var(--cols) * clamp(28px, 14cqmin, 47px)), 70cqw);
+}
+.fs-map-grid > span {
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  background: #243040;
+  border-radius: 4px;
+  overflow: hidden;
+  border-bottom: 2px solid var(--source);
+}
+.fs-map-grid b, .fs-map-grid .me {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  min-height: clamp(13px, 7cqmin, 20px);
+  font: 800 clamp(10px, 6cqmin, 16px)/1 var(--sans);
+  color: #a6b4c5;
+}
+.fs-map-grid b + b { border-left: 1px solid #0009; }
+.fs-map-grid b:not(:only-child) { font-size: clamp(9px, 5cqmin, 13px); }
+.fs-map-grid .hurt { background: #ffdc90; color: #251400; }
+.fs-map-grid .hot { background: #ff8946; color: #170808; }
+.fs-map-grid .dead { background: #b30f21; color: white; }
+.fs-map-grid .me { color: white; background: #0b0f17; }
+.fs-map-grid .fs-swords-icon { width: 1em; height: 1em; }
+.fs-side .fs-icons { flex-wrap: wrap; justify-content: center; gap: 3px; max-width: 32cqw; }
+.fs-side .fs-icons span { white-space: nowrap; }
+.fs-side .fs-icons .fs-poison { padding: 0; }
+@container (height < 190px) {
+  .fs-inner .fs-name { min-height: 28px; margin-top: 0; padding: 2px 6px; }
+  .fs-inner .fs-side { padding: 2px 4px !important; min-height: 34px; margin-bottom: 0; }
+  .fs-map-grid b, .fs-map-grid .me { min-height: 11px; }
+}
+.fs-dmg-grid { grid-template-columns: repeat(var(--cols),minmax(0,1fr)); grid-auto-rows: minmax(0,1fr); }
+.fs-dmg-grid .fs-dmg-cell { min-width: 0; container-type: size; }
+.fs-dmg-cell .fs-dmg-add { min-width: 0; }
+.fs-dmg-cell .fs-dmg-split {
+  position: absolute;
+  z-index: 3;
+  top: 4px;
+  right: 4px;
+  border: 1px solid #ffffff55;
+  color: #ffe398;
+  background: #080c13dc;
+  border-radius: 50%;
+  cursor: pointer;
+}
+@container (height < 146px) or (width < 148px) {
+  .fs-dmg-cell .fs-dmg-add { padding: 2px 3px 36px; }
+  .fs-dmg-layer .fs-dmg-cell .fs-dmg-add b { font-size: clamp(18px, 27cqh, 30px); }
+  .fs-dmg-layer .fs-dmg-cell .fs-dmg-who { font-size: 11px; }
+  .fs-dmg-layer .fs-dmg-cell .fs-dmg-half { overflow: hidden; }
+  .fs-dmg-layer .fs-dmg-cell .fs-dmg-sub,
+  .fs-dmg-layer .fs-dmg-cell .fs-dmg-split {
+    inset: auto auto 2px 50%;
+    transform: translateX(-50%);
+    width: min(42px, 94%);
+    height: 34px;
+    border-radius: 9px;
+  }
+  .fs-dmg-layer .fs-dmg-cell:has(.fs-dmg-split) .fs-dmg-sub { left: 24%; width: min(42px, 44%); }
+  .fs-dmg-layer .fs-dmg-cell:not(.pair):has(.fs-dmg-sub:not(:disabled)) .fs-dmg-split { left: 76%; width: min(42px, 44%); }
+  .fs-dmg-layer .fs-dmg-cell.pair:has(.fs-dmg-split) .fs-dmg-sub { width: min(36px, 65%); left: 34%; }
+  .fs-dmg-layer .fs-dmg-cell.pair:has(.fs-dmg-split) .fs-dmg-half + .fs-dmg-half .fs-dmg-sub { left: 66%; }
+  .fs-dmg-layer .fs-dmg-cell.pair .fs-dmg-split { left: 50%; width: min(36px, 30%); }
+}
+@container (height < 270px) {
+  .fs-dmg-layer .fs-dmg-hint { display: none; }
+  .fs-dmg-layer .fs-dmg-grid { gap: 4px; }
+}
+
+
 @media(max-width:600px){.footer .ambient-toggle .ambient-label{display:none}.footer .ambient-toggle{min-width:36px;padding:5px}.footer .footer-row .brand span{font-size:.72rem}}
 /* Trocar de lugar */
 .fs-swapping .fs-seat *{pointer-events:none}

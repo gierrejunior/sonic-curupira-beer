@@ -116,7 +116,10 @@
     overlay.addEventListener("pointerdown", press);
     overlay.addEventListener("click", click);
     overlay.addEventListener("animationend", (e) => {
-      if (e.animationName === "fs-impact-total") e.target.closest(".fs-seat")?.classList.remove("fs-hit");
+      if (e.animationName !== "fs-impact-total") return;
+      const seat = e.target.closest(".fs-seat");
+      e.target.closest(".fs-wound")?.classList.remove("struck");
+      if (!seat?.querySelector(".struck")) seat?.classList.remove("fs-hit");
     });
     overlay.addEventListener("contextmenu", e => e.preventDefault());
     overlay.addEventListener("input", rename);
@@ -133,24 +136,125 @@
     observer.observe(grid, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["data-eliminated", "data-protected", "style", "src"] });
   }
 
+  // Cada bifurcação recebe o pulso na distância em que nasce no vaso anterior.
+  // As faixas mais curtas dilatam a parede só em torno da frente do líquido.
+  function veinFlow(side) {
+    const segments = [[0, 0, 23], [1, 240, 14], [2, 450, 7], [3, 575, 3],
+      ["2a", 356, 7], ["3a", 481, 3]];
+    const layers = [
+      [128, 1.5, "#071508"], [86, 1.72, "#244307"], [52, 1.96, "#071d0a"],
+      [112, 1.28, "#598c29"], [75, 1.5, "#9ac844"], [45, 1.71, "#92c64a"],
+      [110, 1.08, "#163808"], [70, 1.3, "#23560e"], [41, 1.5, "#204908"],
+      [146, .34, "#389a08"], [107, .69, "#53db01"], [65, 1, "#96ff00"],
+      [38, 1.24, "#c2ff13"], [26, .69, "#f4ff78"], [11, .28, "#fff"]
+    ];
+    return layers.map(([length, width, color]) => segments.map(([id, start, size]) => {
+      const end = start + 45 - Math.round(size * width / 2);
+      const span = Math.round(length * (.52 + size / 48));
+      return `<use href="assets/mesa/veneno.svg#vein${side}-${id}" stroke="${color}"
+        stroke-width="${(size * width).toFixed(2)}" style="--phase:${end + span - side * 400}" stroke-dasharray="${span} ${800-span}"/>`;
+    }).join("")).join("");
+  }
+  const veins = `<svg class="fs-flow" viewBox="0 0 1000 600" preserveAspectRatio="none" focusable="false">
+    <g class="fs-drop">${veinFlow(0)}</g><g class="fs-return">${veinFlow(1)}</g>
+  </svg>`;
+
+  // Coordenadas vistas por quem está lendo o placar, inclusive na cabeceira.
+  function tableView(i, n) {
+    const sh = shape(n), angle = angles(n)[i];
+    const sideways = angle === 90 || angle === 270;
+    const cols = sideways ? sh.rows : sh.cols, rows = sideways ? sh.cols : sh.rows;
+    const cells = Array.from({length: n}, (_, s) => {
+      const wide = s === sh.wide, k = s - (sh.wide === 0 ? 1 : 0);
+      const x = wide ? 0 : k % sh.cols, w = wide ? sh.cols : 1;
+      const y = wide ? (s ? sh.rows - 1 : 0) : Math.floor(k / sh.cols) + (sh.wide === 0 ? 1 : 0);
+      const [left, top, width, height] =
+        angle === 90 ? [y, sh.cols-x-w, 1, w] :
+        angle === 180 ? [sh.cols-x-w, sh.rows-y-1, w, 1] :
+        angle === 270 ? [sh.rows-y-1, x, 1, w] : [x, y, w, 1];
+      return { x: left + width/2, y: top + height/2,
+        style: `grid-area:${top+1}/${left+1}/span ${height}/span ${width}` };
+    });
+    return { cols, rows, cells };
+  }
+
+  const mapLayouts = new WeakMap();
+  function damageMap(seat, i, el, n, name, out) {
+    const view = tableView(i, n), me = view.cells[i];
+    const damage = [], labels = [];
+    const cells = view.cells.map((cell, s) => {
+      const color = seatEl(s).style.getPropertyValue("--seat-color");
+      const style = `${cell.style};--source:${esc(color)}`;
+      if (s === i && !num(el, "dano-" + s) && !num(el, "dano-" + (s + SECOND))) return `<span class="me" style="${style}">${SWORDS}</span>`;
+      const two = partnered(s) || num(el, "dano-" + (s + SECOND)) > 0;
+      const values = (two ? [s, s + SECOND] : [s]).map(k => {
+        const value = num(el, "dano-" + k);
+        if (value) {
+          const o = opponent(s), partner = k >= SECOND ? 1 : 0;
+          labels.push(`${o.name}${two ? " · " + (o.cards[partner] || (partner+1) + "º") : ""}, ${value}`);
+          // Distinga parceiros e oponentes alinhados na mesma lateral.
+          const dx = cell.x - me.x, dy = cell.y - me.y;
+          const bias = (two ? (partner ? .14 : -.14) : 0) + (dy ? 0 : (Math.abs(dx)-1)*.23) + (dx ? 0 : (Math.abs(dy)-1)*.23);
+          const angle = (s === i ? 2.28 : Math.atan2(dy, dx)) + bias;
+          damage.push({ k, value, angle, color });
+        }
+        return `<b data-source="${k}" class="${value >= 21 ? "dead" : value >= 15 ? "hot" : value ? "hurt" : ""}">${value}</b>`;
+      });
+      return `<span style="${style}">${values.join("")}</span>`;
+    });
+    const button = $(".fs-side", seat);
+    button.setAttribute("aria-label", `Dano de comandante recebido por ${name}. ${labels.length ? labels.join(". ") + ". " : ""}Abrir mesa de dano`);
+    const map = $(".fs-map", seat);
+    const html = `<span class="fs-map-grid" style="--cols:${view.cols};--rows:${view.rows}">${cells.join("")}</span>`;
+    if (mapLayouts.get(map) !== html) {
+      mapLayouts.set(map, html);
+      map.innerHTML = html;
+    }
+    const wounds = $(".fs-wounds", seat);
+    const key = JSON.stringify([out, damage]);
+    if (wounds.dataset.key !== key) {
+      wounds.dataset.key = key;
+      seat.classList.remove("fs-hit");
+      const marks = [];
+      wounds.innerHTML = out ? "" : damage.map(({k, value, angle, color}) => {
+        // Abra espaço entre parceiros e jogadores alinhados, sem cobrir nome e mapa.
+        let left, top;
+        for (let step = 0; step < 36; step++) {
+          const direction = angle + (step % 2 ? -1 : 1) * Math.ceil(step/2) * .18;
+          const x = Math.cos(direction), y = Math.sin(direction);
+          const reach = .31 / Math.max(Math.abs(x), Math.abs(y));
+          left = Math.abs(x) < .42 ? (x < 0 ? 30 : 70) + x * 18 : 50 + 100 * reach * x;
+          top = Math.abs(y) < .16 ? 39 + y * 55 : 50 + 100 * reach * y;
+          if (marks.every(m => Math.hypot(m.left-left, m.top-top) >= 8)) break;
+        }
+        marks.push({left, top});
+        return `<div class="fs-wound" data-wound="${k}" style="left:${left}%;top:${top}%;--from:${angle+Math.PI/2}rad;--spin:${k*49}deg;--severity:${Math.min(1,value/20)};--source:${esc(color)}"></div>`;
+      }).join("");
+    }
+    seat.classList.toggle("fs-wounded", !out && damage.length > 0);
+  }
+
+  function strike(wound, value, index) {
+    wound.style.setProperty("--delay", Math.min(index, 5) * .24 + "s");
+    wound.classList.add("struck");
+    const cell = $(`[data-source="${wound.dataset.wound}"]`, wound.closest(".fs-seat"));
+    cell.style.setProperty("--delay", wound.style.getPropertyValue("--delay"));
+    cell.classList.add("struck-cell");
+    wound.innerHTML = `<div class="fs-impact">
+      <div class="fs-swing"><span class="fs-blade"></span></div>
+      <span class="fs-flash"></span>
+      <span class="fs-sparks">
+        ${[-78, -51, -22, 12, 40, 67, 104, 149].map(a => `<i style="--angle:${a}deg"></i>`).join("")}
+      </span>
+      <span class="fs-hit-total">${SWORDS}<b>+${value}</b></span>
+    </div>`;
+  }
+
   function seatHTML(el, i, angle) {
     return `<section class="fs-seat" data-i="${i}" data-angle="${angle}" style="--seat-color:${el.style.getPropertyValue("--seat-color") || "#c8a05a"}">
       <div class="fs-inner">
         <div class="fs-ailments" aria-hidden="true">
-          <svg class="fs-flow" viewBox="0 0 1000 600" preserveAspectRatio="none" focusable="false">
-            <use class="fs-trail" href="assets/mesa/veneno.svg#fluxo"/>
-            <use class="fs-stream" href="assets/mesa/veneno.svg#fluxo"/>
-            <use class="fs-drop" href="assets/mesa/veneno.svg#fluxo"/>
-            <use class="fs-glint" href="assets/mesa/veneno.svg#fluxo"/>
-          </svg>
-          <div class="fs-impact">
-            <span class="fs-blade"></span>
-            <span class="fs-flash"></span>
-            <span class="fs-sparks">
-              ${[-78, -51, -22, 12, 40, 67, 104, 149].map((a) => `<i style="--angle:${a}deg"></i>`).join("")}
-            </span>
-            <span class="fs-hit-total">${SWORDS}<b></b></span>
-          </div>
+          <div class="fs-wounds"></div>
         </div>
         <button type="button" class="fs-name" data-sheet><span class="fs-badges" aria-hidden="true"></span><span class="fs-name-text"></span></button>
         <button type="button" class="fs-stay" hidden>
@@ -210,18 +314,6 @@
   }
   window.addEventListener("resize", () => overlay && sizeSeats());
 
-  function mapHTML(i, el, n) {
-    // mini-mapa da mesa: cada célula é um oponente na posição em que está sentado; "eu" é o próprio lugar
-    const sh = shape(n), cells = [];
-    for (let s = 0; s < n; s++) {
-      const wide = s === sh.wide ? " wide" : "";
-      if (s === i) { cells.push(`<span class="me${wide}">eu</span>`); continue; }
-      const a = num(el, `dano-${s}`), b = num(el, `dano-${s + SECOND}`), two = partnered(s) || b > 0;
-      const hot = Math.max(a, b) >= 21 ? " dead" : Math.max(a, b) >= 15 ? " hot" : "";
-      cells.push(two ? `<span class="pair${wide}${hot}"><i>${a}</i><i>${b}</i></span>` : `<span class="${wide.trim()}${hot}">${a}</span>`);
-    }
-    return `<span class="fs-map-grid" style="--cols:${sh.cols}">${cells.join("")}</span>`;
-  }
   function iconsHTML(i, poison) {
     const list = [];
     if (poison) list.push(`<span class="fs-poison ${poison >= 8 ? "hot" : ""}">☠ ${poison}</span>`);
@@ -242,18 +334,11 @@
       $(".fs-badges", seat).textContent = (extras.monarch === i ? "♛" : "") + (extras.initiative === i ? "⚑" : "");
       const reason = $(".life-status", el)?.textContent;
       $(".fs-name", seat).setAttribute("aria-label", `${name}${reason ? ", " + reason : ""}: abrir veneno, dano de comandante e opções`);
-      $(".fs-side", seat).setAttribute("aria-label", `Dano de comandante recebido por ${name}: abrir a mesa e tocar em quem causou`);
       $(".fs-life", seat).textContent = el.querySelector('[data-value="vida"]')?.textContent ?? "";
       $(".fs-minus", seat).setAttribute("aria-label", `Remover 1 de vida de ${name} (segure para 10)`);
       $(".fs-plus", seat).setAttribute("aria-label", `Adicionar 1 de vida de ${name} (segure para 10)`);
-      // Lugar pequeno: sem mini-mapa (cobriria a vida); só um selo com o maior dano de comandante, quando houver.
-      const small = seat.classList.contains("fs-small");
       const poison = num(el, "veneno");
-      const worst = Math.max(0, ...[...el.querySelectorAll('[data-value^="dano-"]')].map(x => Number(x.textContent || 0)));
-      // O mini-mapa ficava ilegível no celular (parecia uma tesoura): agora é um ícone de espadas centralizado
-      // com o maior dano recebido; tocar abre a tela de dano com a mesa inteira.
-      $(".fs-map", seat).innerHTML = "";
-      $(".fs-icons", seat).innerHTML = (n > 1 ? `<span class="fs-swords ${worst >= 15 ? "hot" : ""}">${SWORDS}${worst ? "<b>" + worst + "</b>" : ""}</span>` : "") + iconsHTML(i, poison);
+      $(".fs-icons", seat).innerHTML = iconsHTML(i, poison);
       // A eliminação pausa os alertas. O escudo preserva todos os contadores.
       const life = Number($(".fs-life", seat).textContent);
       const out = el.dataset.eliminated === "true";
@@ -268,22 +353,30 @@
       seat.classList.toggle("fs-low", low);
       if (low) seat.style.setProperty("--danger", String(1 - .65 * (Math.max(1, life) - 1) / (LOW_LIFE - 1)));
       else seat.style.removeProperty("--danger");
-      // Só conta o maior dano de uma fonte. Os três alertas podem coexistir.
-      seat.classList.toggle("fs-poisoned", !out && poison > 0);
-      seat.classList.toggle("fs-wounded", !out && worst > 0);
-      if (out || !worst) seat.classList.remove("fs-hit");
+      damageMap(seat, i, el, n, name, out);
+      const poisoned = !out && poison > 0;
+      seat.classList.toggle("fs-poisoned", poisoned);
       seat.style.setProperty("--poison", String(Math.min(poison / 9, 1)));
-      seat.style.setProperty("--wound", String(Math.min(worst / 20, 1)));
+      const flow = $(".fs-flow", seat);
+      if (poisoned && !flow) $(".fs-ailments", seat).insertAdjacentHTML("afterbegin", veins);
+      if (!poisoned) flow?.remove();
       $(".fs-side", seat).hidden = n < 2 && !$(".fs-icons", seat).innerHTML;
-      // Mantenha cada ilustração em seu próprio enquadramento quando houver parceiros.
-      const art = [...el.querySelectorAll(".seat-art img")].map(img => img.getAttribute("src")).filter(Boolean);
-      const images = [...seat.querySelectorAll(".fs-art")];
-      if (images.length !== art.length || images.some((img,k) => img.getAttribute("src") !== art[k])) {
-        images.forEach(img => img.remove());
-        $(".fs-inner", seat).insertAdjacentHTML("afterbegin", art.map((src, k) =>
-          `<img class="fs-art${art.length > 1 ? " fs-partner-" + k : ""}" src="${esc(src)}" alt="" decoding="async" referrerpolicy="no-referrer" style="object-position:${focus(src)}">`).join(""));
+      const sources = [...el.querySelectorAll(".seat-art img")];
+      const inner = $(".fs-inner", seat);
+      const signature = JSON.stringify(sources.map(img => [img.getAttribute("src"), img.dataset.crop]));
+      if (inner.dataset.artKey !== signature) {
+        inner.dataset.artKey = signature;
+        inner.querySelectorAll(":scope > .fs-art, :scope > .art-frame").forEach(node => node.remove());
+        inner.prepend(...sources.map((source, k) => {
+          const src = source.getAttribute("src");
+          if (source.dataset.crop) return commanderFrame(src, commanderCrop(JSON.parse(source.dataset.crop)), k, sources.length);
+          const img = source.cloneNode(false);
+          img.className = "fs-art";
+          img.style.objectPosition = focus(src);
+          return img;
+        }));
       }
-      seat.classList.toggle("has-art", art.length > 0);
+      seat.classList.toggle("has-art", sources.length > 0);
       const color = el.style.getPropertyValue("--seat-color");
       if (color) seat.style.setProperty("--seat-color", color);
       if (!$(".fs-sheet", seat).hidden) fillSheet(i, true);
@@ -300,7 +393,7 @@
   function fillDmg(i) {
     const el = seatEl(i), panel = overlay?.querySelector(".fs-dmg-layer .fs-dmg");
     if (!el || !panel) return;
-    const n = seats().length, sh = shape(n), me = opponent(i), life = el.querySelector('[data-value="vida"]')?.textContent ?? "";
+    const n = seats().length, sh = tableView(i, n), me = opponent(i), life = el.querySelector('[data-value="vida"]')?.textContent ?? "";
     const half = (s, k, label, img) => {
       const v = num(el, `dano-${k}`), lvl = v >= 21 ? " dead" : v >= 15 ? " hot" : "";
       return `<div class="fs-dmg-half${lvl}">${img ? `<img src="${esc(img)}" alt="" decoding="async" referrerpolicy="no-referrer">` : ""}
@@ -309,33 +402,38 @@
     };
     const cells = [];
     for (let s = 0; s < n; s++) {
-      const wide = s === sh.wide ? " wide" : "";
-      if (s === i) { cells.push(`<div class="fs-dmg-cell me${wide}"><span>você</span></div>`); continue; }
+      const pos = sh.cells[s].style;
+      if (s === i && !num(el, "dano-" + s) && !num(el, "dano-" + (s + SECOND))) { cells.push(`<div class="fs-dmg-cell me" style="${pos}"><span>você</span></div>`); continue; }
       const o = opponent(s), two = partnered(s) || num(el, `dano-${s + SECOND}`) > 0;
       const locked = two && (o.cards.length >= 2 || num(el, `dano-${s + SECOND}`) > 0);
-      cells.push(`<div class="fs-dmg-cell${wide}${two ? " pair" : ""}" style="--c:${esc(o.color)}">${half(s, s, two ? `${o.name} · ${o.cards[0] || "1º"}` : o.name, o.imgs[0])}${two ? half(s, s + SECOND, `${o.name} · ${o.cards[1] || "2º"}`, o.imgs[1]) : ""}${locked ? "" : `<button type="button" class="fs-dmg-split" data-split="${s}" data-on="${two ? 0 : 1}" aria-label="${two ? "Juntar" : "Dividir"} ${esc(o.name)} ${two ? "em um comandante" : "em dois comandantes (parceiros)"}" title="${two ? "Juntar" : "Dois comandantes"}">${two ? "⇥" : "⇆"}</button>`}</div>`);
+      cells.push(`<div class="fs-dmg-cell${two ? " pair" : ""}" style="${pos};--c:${esc(o.color)}">${half(s, s, two ? `1º · ${o.name}${o.cards[0] ? " · " + o.cards[0] : ""}` : o.name, o.imgs[0])}${two ? half(s, s + SECOND, `2º · ${o.name}${o.cards[1] ? " · " + o.cards[1] : ""}`, o.imgs[1]) : ""}${locked ? "" : `<button type="button" class="fs-dmg-split" data-split="${s}" data-on="${two ? 0 : 1}" aria-label="${two ? "Juntar" : "Dividir"} ${esc(o.name)} ${two ? "em um comandante" : "em dois comandantes (parceiros)"}" title="${two ? "Juntar" : "Dois comandantes"}">${two ? "⇥" : "⇆"}</button>`}</div>`);
     }
     panel.innerHTML = `<div class="fs-dmg-head"><span><small>Dano de comandante em</small> ${esc(me.name)} <small>· vida ${esc(life)}</small></span><button type="button" class="fs-dmg-done" data-dmg-close>Pronto</button></div>
       <p class="fs-dmg-hint">Toque em quem causou o dano. 21 de um mesmo comandante elimina.</p>
       <div class="fs-dmg-grid" style="--cols:${sh.cols}">${cells.join("")}</div>`;
   }
-  // Abre grande, na tela toda, virado para quem tocou (como no Lifetap): dá para tocar mesmo com 8 jogadores.
-  // Compare por origem ao voltar à mesa. Só um golpe por edição, mesmo com vários toques.
+  // Uma espadada por comandante após a confirmação, mesmo com vários toques.
   function watchHit(seat) {
     const player = () => seatEl(Number(seat.dataset.i));
     const damage = () => [...player().querySelectorAll('[data-value^="dano-"]')];
     const before = new Map(damage().map(el => [el.dataset.value, Number(el.textContent)]));
     seat.classList.remove("fs-hit");
+    for (const cell of seat.querySelectorAll(".struck-cell")) cell.classList.remove("struck-cell");
+    for (const wound of seat.querySelectorAll(".fs-wound")) {
+      wound.classList.remove("struck");
+      wound.replaceChildren();
+    }
     return () => {
       if (!seat.isConnected || player()?.dataset.eliminated !== "false") return;
-      // Total do golpe, independente do máximo de uma única origem usado para a derrota.
-      const received = damage().reduce((sum, el) =>
-        sum + Math.max(0, Number(el.textContent) - (before.get(el.dataset.value) || 0)), 0);
-      if (received) {
-        seat.style.setProperty("--old-crack", [...before.values()].some(Boolean) ? "50%" : "0%");
-        $(".fs-hit-total b", seat).textContent = "+" + received;
-        seat.classList.add("fs-hit");
+      sync();
+      let index = 0;
+      for (const el of damage()) {
+        const value = Number(el.textContent) - (before.get(el.dataset.value) || 0);
+        if (value <= 0) continue;
+        const wound = $(`[data-wound="${el.dataset.value.slice(5)}"]`, seat);
+        if (wound) strike(wound, value, index++);
       }
+      seat.classList.toggle("fs-hit", index > 0);
     };
   }
   let finishHit;
