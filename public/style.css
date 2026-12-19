@@ -2726,12 +2726,8 @@ body[data-ambient="on"] :is(.btn.primary,.tool-door,.guild-room-door):hover{box-
 .fs-dmg-half{position:relative;flex:1;min-width:0;display:flex}
 .fs-dmg-half img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.5}
 .fs-dmg-half::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 20%,#000a);pointer-events:none}
-.fs-dmg-add{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;border:0;background:transparent;color:#fff;cursor:pointer;padding:4px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.fs-dmg-add:active{background:#ffffff1c}
 .fs-dmg-who{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 clamp(.55rem,2.8cqw,.78rem) var(--sans);text-shadow:0 1px 3px #000}
-.fs-dmg-add b{font:800 clamp(1.3rem,9cqh,2.6rem)/1 var(--sans);text-shadow:0 2px 8px #000;font-variant-numeric:tabular-nums}
-.fs-dmg-sub{position:absolute;z-index:2;left:4px;bottom:4px;width:30px;height:30px;border-radius:50%;border:1px solid #ffffff55;background:#000a;color:#fff;font-weight:800;cursor:pointer}
-.fs-dmg-sub:disabled{opacity:0;pointer-events:none}
+.fs-dmg-readout b{font:800 clamp(1.3rem,9cqh,2.6rem)/1 var(--sans);text-shadow:0 2px 8px #000;font-variant-numeric:tabular-nums}
 .fs-dmg-half.hot b{color:#ffcf6b}
 .fs-dmg-half.dead{outline:3px solid #e2483d;outline-offset:-3px}.fs-dmg-half.dead b{color:#ff6b5e}
 .fs-dmg-half.bump b{animation:fsBump .28s ease-out}.fs-dmg-half.drop b{animation:fsDrop .28s ease-out}
@@ -2744,8 +2740,8 @@ body[data-ambient="on"] :is(.btn.primary,.tool-door,.guild-room-door):hover{box-
 /* Ilustrações dos aventureiros como retrato: rosto em destaque no avatar; corpo inteiro no lugar sem comandante */
 .guild-member-choice img,.seat-member-badge{object-fit:cover;object-position:50% 50%;background:radial-gradient(circle at 50% 35%,#2f4a39,#13201a)}
 .seat-art-member img{object-fit:contain!important;object-position:50% 100%!important;background:radial-gradient(ellipse at 50% 70%,#2f4a3955,transparent 70%)}
-.fs-dmg-add{min-width:0;overflow:hidden}.fs-dmg-half{overflow:hidden}
-.fs-dmg-split{position:absolute;z-index:3;top:4px;right:4px;width:30px;height:30px;border-radius:50%;border:1px solid #ffffff66;background:#000b;color:#f4dc9f;font-size:1rem;font-weight:800;cursor:pointer;display:grid;place-items:center}
+.fs-dmg-half{overflow:hidden}
+
 .fs-dmg-split:hover{border-color:var(--gold)}
 .draw-odd-drawer{border:1px solid var(--border);border-radius:12px;padding:0 12px;max-width:min(38rem,100%)}
 .draw-odd-drawer summary{cursor:pointer;padding:10px 0;font-weight:600;color:var(--ink)}
@@ -2761,8 +2757,8 @@ body[data-ambient="on"] :is(.btn.primary,.tool-door,.guild-room-door):hover{box-
 .fs-dmg-layer .fs-dmg-hint{font-size:clamp(.78rem,2.4cqmin,.95rem)}
 .fs-dmg-layer .fs-dmg-grid{gap:8px}
 .fs-dmg-layer .fs-dmg-who{font-size:clamp(.72rem,2.6cqmin,1rem)}
-.fs-dmg-layer .fs-dmg-add b{font-size:clamp(1.8rem,9cqmin,4rem)}
-.fs-dmg-layer .fs-dmg-sub,.fs-dmg-layer .fs-dmg-split{width:40px;height:40px;font-size:1.15rem}
+.fs-dmg-layer .fs-dmg-readout b{font-size:clamp(1.8rem,9cqmin,4rem)}
+.fs-dmg-layer .fs-dmg-split{width:40px;height:40px;font-size:1.15rem}
 .fs-dmg-layer .fs-dmg-done{min-height:46px;padding:0 22px;font-size:1rem}
 /* Kingdoms: sorteio local numa gaveta igual à "Conheça os cinco papéis" (fechada por padrão) */
 .kingdom-local-drawer summary small{font-weight:500;color:var(--muted);margin-left:6px}
@@ -3434,36 +3430,64 @@ body[data-ambient="on"] :is(.btn.primary,.tool-door,.guild-room-door):hover{box-
 }
 .fs-dmg-grid { grid-template-columns: repeat(var(--cols),minmax(0,1fr)); grid-auto-rows: minmax(0,1fr); }
 .fs-dmg-grid .fs-dmg-cell { min-width: 0; container-type: size; }
-.fs-dmg-cell .fs-dmg-add { min-width: 0; }
+.fs-dmg-readout {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  pointer-events: none;
+  z-index: 1;
+  padding: 4px;
+  color: white;
+}
+.fs-dmg-adjust {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  padding: 0 5%;
+  border: none;
+  color: white;
+  background: transparent;
+  text-shadow: 0 1px 5px black;
+  font: 700 clamp(16px, 10cqw, 32px)/1 var(--sans);
+  text-align: left;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  z-index: 2;
+}
+.fs-dmg-adjust[data-dd="1"] { text-align: right; }
+.fs-dmg-adjust:disabled { opacity: .38; cursor: default; }
+.fs-dmg-adjust:not(:disabled):active { background: #ffffff20; }
+.fs-dmg-adjust:focus-visible { outline: 2px solid var(--gold); outline-offset: -3px; }
+.fs-dmg-cell:has(.fs-dmg-split) .fs-dmg-readout { padding-bottom: 24px; }
 .fs-dmg-cell .fs-dmg-split {
   position: absolute;
   z-index: 3;
-  top: 4px;
-  right: 4px;
+  bottom: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 46px;
+  height: 34px;
+  border-radius: 12px;
   border: 1px solid #ffffff55;
   color: #ffe398;
   background: #080c13dc;
-  border-radius: 50%;
   cursor: pointer;
 }
-@container (height < 146px) or (width < 148px) {
-  .fs-dmg-cell .fs-dmg-add { padding: 2px 3px 36px; }
-  .fs-dmg-layer .fs-dmg-cell .fs-dmg-add b { font-size: clamp(18px, 27cqh, 30px); }
-  .fs-dmg-layer .fs-dmg-cell .fs-dmg-who { font-size: 11px; }
-  .fs-dmg-layer .fs-dmg-cell .fs-dmg-half { overflow: hidden; }
-  .fs-dmg-layer .fs-dmg-cell .fs-dmg-sub,
-  .fs-dmg-layer .fs-dmg-cell .fs-dmg-split {
-    inset: auto auto 2px 50%;
-    transform: translateX(-50%);
-    width: min(42px, 94%);
-    height: 34px;
-    border-radius: 9px;
-  }
-  .fs-dmg-layer .fs-dmg-cell:has(.fs-dmg-split) .fs-dmg-sub { left: 24%; width: min(42px, 44%); }
-  .fs-dmg-layer .fs-dmg-cell:not(.pair):has(.fs-dmg-sub:not(:disabled)) .fs-dmg-split { left: 76%; width: min(42px, 44%); }
-  .fs-dmg-layer .fs-dmg-cell.pair:has(.fs-dmg-split) .fs-dmg-sub { width: min(36px, 65%); left: 34%; }
-  .fs-dmg-layer .fs-dmg-cell.pair:has(.fs-dmg-split) .fs-dmg-half + .fs-dmg-half .fs-dmg-sub { left: 66%; }
-  .fs-dmg-layer .fs-dmg-cell.pair .fs-dmg-split { left: 50%; width: min(36px, 30%); }
+@container (width < 165px) {
+  .fs-dmg-layer .fs-dmg-readout b { font-size: clamp(19px, 19cqw, 29px); }
+  .fs-dmg-layer .pair .fs-dmg-readout b { font-size: clamp(15px, 12cqw, 21px); }
+  .fs-dmg-layer .fs-dmg-who { font-size: 11px; }
+  .pair .fs-dmg-adjust { font-size: 13px; padding: 0 2%; }
+}
+@container (height < 145px) {
+  .fs-dmg-layer .fs-dmg-readout b { font-size: min(24px, 23cqh); }
+  .fs-dmg-layer .fs-dmg-who { font-size: 11px; }
+  .fs-dmg-layer .fs-dmg-cell:has(.fs-dmg-split) .fs-dmg-readout { padding-bottom: 32px; }
+  .fs-dmg-layer .fs-dmg-split { bottom: 1px; height: 30px; }
 }
 @container (height < 270px) {
   .fs-dmg-layer .fs-dmg-hint { display: none; }

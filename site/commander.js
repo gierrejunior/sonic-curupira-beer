@@ -622,7 +622,7 @@ function initCommander({ storage, escape, unlock }) {
         ${counters("vida", p.vida, "Vida", [-10, -5, -1, 1, 5, 10])}
         ${counters("veneno", p.veneno, "Veneno")}
         ${roster.flatMap((_, source) => [source, source + SECOND]).map(k =>
-          counters("dano-" + k, p.dano[k] || 0, labelFor(k))).join("")}
+          counters("dano-" + k, p.dano[k] || 0, labelFor(k), [-10, -1, 1, 10])).join("")}
         <button type="button" data-combat></button><button type="button" data-profile></button>
         <span class="life-status"></span>
       </div>`).join("");
@@ -668,9 +668,11 @@ function initCommander({ storage, escape, unlock }) {
     const seat = Number(wrapper.dataset.seat);
     const player = players[seat];
     const key = button.dataset.counter;
-    const delta = Number(button.dataset.delta);
+    const requested = Number(button.dataset.delta);
     const field = wrapper.querySelector(`[data-value="${key}"]`);
     const previousValue=key.startsWith('dano-')?(player.dano[key.slice(5)]||0):player[key];
+    const delta = key.startsWith("dano-") ? Math.max(-previousValue, requested) : requested;
+    if (!delta) return;
     if(key!=='vida' && previousValue+delta<0)return;
     const label=key==='vida'?'vida':key==='veneno'?'veneno':'dano de '+labelFor(Number(key.slice(5)));
     remember(`${displayName(null,seat)}: ${delta>0?'+':''}${delta} ${label}`);

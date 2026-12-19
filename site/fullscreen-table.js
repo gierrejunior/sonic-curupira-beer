@@ -15,7 +15,6 @@
   if (!grid || !panel) return;
   const $ = (sel, root = document) => root.querySelector(sel);
   const ROT_KEY = "scb-fullscreen-rotate-v1", EXTRA_KEY = "scb-fullscreen-extra-v1", CLOCK_KEY = "scb-fullscreen-clock-v1", HEAD_KEY = "scb-fullscreen-head-v1";
-  // Impacto original gerado localmente. O ataque curto também se ouve em alto-falantes pequenos.
   const SOUND_KEY = "scb-fullscreen-impact-v1";
   let soundOn = localStorage.getItem(SOUND_KEY) !== "off";
   let audio, playing;
@@ -24,32 +23,45 @@
     button.textContent = "Som de impacto (10+) · " + (soundOn ? "Ligado" : "Desligado");
     button.setAttribute("aria-pressed", String(soundOn));
   }
-  function impact(amount, delay = 0) {
+  // Arquivo local pré-carregado. Só abra o contexto de áudio em uma interação.
+  let soundBytes, decodedImpact, requestId = 0;
+  function preloadImpact() {
+    return soundBytes ??= fetch("assets/mesa/impacto.mp3")
+      .then(response => response.ok ? response.arrayBuffer() : null)
+      .catch(() => null);
+  }
+  function silence() {
+    requestId++;
+    playing?.stop();
+    playing = null;
+  }
+  async function impact(amount, delay = 0) {
     if (!soundOn || amount < 10) return;
+    const id = ++requestId;
     try {
       audio ??= new (window.AudioContext || window.webkitAudioContext)();
-      if (audio.state !== "running") audio.resume().catch(() => {});
-      const power = Math.min(1, (amount - 10) / 11);
-      const rate = audio.sampleRate, buffer = audio.createBuffer(1, Math.floor(rate * .77), rate);
-      const samples = buffer.getChannelData(0);
-      let phase = 0, noise = 0;
-      for (let j = 0; j < samples.length; j++) {
-        const t = j / rate;
-        phase += 2 * Math.PI * (64 - 20 * power + 173 * Math.exp(-38 * t)) / rate;
-        noise += .42 * (Math.random() * 2 - 1 - noise);
-        const bass = (Math.sin(phase) + .34 * Math.sin(phase * 2.03)) * Math.exp(-t * (10 - power * 3));
-        const crack = noise * (1.65 * Math.exp(-54 * t) + .47 * Math.exp(-10 * t));
-        const metal = (.1 * Math.sin(3950 * t) + .07 * Math.sin(6270 * t)) * Math.exp(-12 * t);
-        samples[j] = (.26 + power * .12) * Math.min(1, j / 40) * Math.tanh(bass + crack + metal);
+      if (audio.state !== "running") await audio.resume();
+      const startAt = audio.currentTime + delay;
+      if (!decodedImpact) {
+        const bytes = await preloadImpact();
+        if (!bytes) { soundBytes = null; return; }
+        decodedImpact ??= audio.decodeAudioData(bytes);
       }
+      const buffer = await decodedImpact;
+      if (id !== requestId || !soundOn || !overlay) return;
+      const weight = Math.min(1, (amount - 10) / 11);
+      const source = audio.createBufferSource(), gain = audio.createGain();
+      source.buffer = buffer;
+      source.playbackRate.value = 1.05 - .21 * weight;
+      gain.gain.value = .62 + .23 * weight;
+      source.connect(gain).connect(audio.destination);
       playing?.stop();
-      playing = audio.createBufferSource();
-      playing.buffer = buffer;
-      playing.connect(audio.destination);
-      playing.start(audio.currentTime + delay);
-    } catch { /* O navegador pode bloquear áudio. A mesa continua funcionando. */ }
+      playing = source;
+      source.start(Math.max(audio.currentTime, startAt));
+    } catch {
+      soundBytes = decodedImpact = null;
+    }
   }
-
   const SECOND = 8;
   let overlay = null, lock = null, wanted = false, observer = null, clockTimer = 0;
   let rotate = localStorage.getItem(ROT_KEY) !== "off";
@@ -437,7 +449,7 @@
     });
   }
 
-  // ---------- Dano de comandante: a mesa em miniatura; tocar no oponente soma 1 (e tira 1 de vida) ----------
+  // ---------- Dano de comandante por origem ----------
   function opponent(s) {
     const el = seatEl(s), imgs = [...(el?.querySelectorAll(".seat-art > *") || [])].map(x => x.getAttribute("src") || "");
     const cards = [...(el?.querySelectorAll(".commander-portrait") || [])].map(x => x.textContent.trim());
@@ -450,8 +462,9 @@
     const half = (s, k, label, img) => {
       const v = num(el, `dano-${k}`), lvl = v >= 21 ? " dead" : v >= 15 ? " hot" : "";
       return `<div class="fs-dmg-half${lvl}">${img ? `<img src="${esc(img)}" alt="" decoding="async" referrerpolicy="no-referrer">` : ""}
-        <button type="button" class="fs-dmg-add" data-dk="${k}" data-dd="1" aria-label="Mais 1 de dano de ${esc(label)} (agora ${v})"><span class="fs-dmg-who">${esc(label)}</span><b>${v}</b></button>
-        <button type="button" class="fs-dmg-sub" data-dk="${k}" data-dd="-1" aria-label="Menos 1 de dano de ${esc(label)}" ${v ? "" : "disabled"}>−</button></div>`;
+        <div class="fs-dmg-readout"><span class="fs-dmg-who">${esc(label)}</span><b>${v}</b></div>
+        <button type="button" class="fs-dmg-adjust" data-dk="${k}" data-dd="-1" aria-label="Menos 1 de dano de ${esc(label)} (agora ${v}), segure para 10" ${v ? "" : "disabled"}>−</button>
+        <button type="button" class="fs-dmg-adjust" data-dk="${k}" data-dd="1" aria-label="Mais 1 de dano de ${esc(label)} (agora ${v}), segure para 10">+</button></div>`;
     };
     const cells = [];
     for (let s = 0; s < n; s++) {
@@ -462,7 +475,7 @@
       cells.push(`<div class="fs-dmg-cell${two ? " pair" : ""}" style="${pos};--c:${esc(o.color)}">${half(s, s, two ? `1º · ${o.name}${o.cards[0] ? " · " + o.cards[0] : ""}` : o.name, o.imgs[0])}${two ? half(s, s + SECOND, `2º · ${o.name}${o.cards[1] ? " · " + o.cards[1] : ""}`, o.imgs[1]) : ""}${locked ? "" : `<button type="button" class="fs-dmg-split" data-split="${s}" data-on="${two ? 0 : 1}" aria-label="${two ? "Juntar" : "Dividir"} ${esc(o.name)} ${two ? "em um comandante" : "em dois comandantes (parceiros)"}" title="${two ? "Juntar" : "Dois comandantes"}">${two ? "⇥" : "⇆"}</button>`}</div>`);
     }
     panel.innerHTML = `<div class="fs-dmg-head"><span><small>Dano de comandante em</small> ${esc(me.name)} <small>· vida ${esc(life)}</small></span><button type="button" class="fs-dmg-done" data-dmg-close>Pronto</button></div>
-      <p class="fs-dmg-hint">Toque em quem causou o dano. 21 de um mesmo comandante elimina.</p>
+      <p class="fs-dmg-hint">Esquerda −1 · Direita +1 · Segure para 10. Com 21 do mesmo comandante, você perde.</p>
       <div class="fs-dmg-grid" style="--cols:${sh.cols}">${cells.join("")}</div>`;
   }
   // Uma espadada por comandante após a confirmação, mesmo com vários toques.
@@ -634,10 +647,8 @@
     }
     const dk = e.target.closest("[data-dk]");
     if (dk) {
-      seatEl(i)?.querySelector(`[data-counter="dano-${dk.dataset.dk}"][data-delta="${dk.dataset.dd}"]`)?.click();
-      navigator.vibrate?.(Number(dk.dataset.dd) > 0 ? 12 : 6);
-      const half = dk.closest(".fs-dmg-half");
-      requestAnimationFrame(() => { fillDmg(i); const again = overlay.querySelector(`.fs-dmg-layer [data-dk="${dk.dataset.dk}"][data-dd="${dk.dataset.dd}"]`); again?.closest(".fs-dmg-half")?.classList.add(Number(dk.dataset.dd) > 0 ? "bump" : "drop"); });
+      // O ponteiro já foi tratado em press. Teclado e tecnologia assistiva emitem click.
+      if (!e.detail) changeDamage(i, dk.dataset.dk, Number(dk.dataset.dd));
       return true;
     }
     if (e.target.closest("[data-sheet]")) { closeDmg(); openSheet(i); return true; }
@@ -696,22 +707,53 @@
     deltas.set(i, state);
     navigator.vibrate?.(Math.abs(d) > 1 ? 20 : 8);
   }
+  function changeDamage(i, source, delta) {
+    if (!overlay || dmgSeat !== i) return;
+    const el = seatEl(i), key = "dano-" + source;
+    if (!el || (delta < 0 && !num(el, key))) return;
+    el.querySelector(`[data-counter="${key}"][data-delta="${delta}"]`)?.click();
+    navigator.vibrate?.(Math.abs(delta) === 10 ? 20 : 9);
+    requestAnimationFrame(() => {
+      if (dmgSeat !== i || !overlay) return;
+      $(`.fs-dmg-layer [data-dk="${source}"]`, overlay)?.closest(".fs-dmg-half")
+        ?.classList.add(delta > 0 ? "bump" : "drop");
+    });
+  }
+  // A captura fica na camada estável, pois os botões são recriados a cada ajuste.
   function press(e) {
-    if (swapFrom !== null || e.target.closest(".fs-seat.sheet-open")) return;
-    const zone = e.target.closest(".fs-zone");
-    if (!zone) return;
+    if (swapFrom !== null || e.button !== 0 || e.target.closest(".fs-seat.sheet-open")) return;
+    const zone = e.target.closest(".fs-zone, [data-dk]");
+    if (!zone || zone.disabled) return;
     e.preventDefault();
-    const i = Number(zone.closest(".fs-seat").dataset.i), d = Number(zone.dataset.d);
-    let held = false, timer = setTimeout(function repeat() { held = true; change(i, d * 10); timer = setTimeout(repeat, 650); }, 500);
-    const stop = () => {
+    const layer = zone.closest(".fs-dmg-layer");
+    const i = Number((layer || zone.closest(".fs-seat")).dataset.i);
+    const direction = Number(layer ? zone.dataset.dd : zone.dataset.d);
+    const adjust = step => layer ? changeDamage(i, zone.dataset.dk, direction * step) : change(i, direction * step);
+    const pointer = e.pointerId;
+    layer?.setPointerCapture(pointer);
+    let held = false;
+    const listeners = new AbortController();
+    const cancel = () => {
       clearTimeout(timer);
-      if (!held) change(i, d);
-      window.removeEventListener("pointerup", stop);
-      window.removeEventListener("pointercancel", cancel);
+      listeners.abort();
     };
-    const cancel = () => { held = true; stop(); };
-    window.addEventListener("pointerup", stop);
-    window.addEventListener("pointercancel", cancel);
+    function repeat() {
+      if (!overlay || (layer && dmgSeat !== i)) return cancel();
+      held = true;
+      adjust(10);
+      timer = setTimeout(repeat, 650);
+    }
+    let timer = setTimeout(repeat, 500);
+    const options = { signal: listeners.signal };
+    window.addEventListener("pointerup", event => {
+      if (event.pointerId !== pointer) return;
+      cancel();
+      if (!held && overlay) adjust(1);
+    }, options);
+    window.addEventListener("pointercancel", event => {
+      if (event.pointerId === pointer) cancel();
+    }, options);
+    window.addEventListener("blur", cancel, options);
   }
 
   // ---------- Barra central ----------
@@ -758,7 +800,7 @@
       localStorage.setItem(SOUND_KEY, soundOn ? "on" : "off");
       soundButton();
       if (soundOn) impact(10);
-      else playing?.stop();
+      else silence();
       return;
     }
     if (act !== "more") m.hidden = true;
@@ -784,6 +826,7 @@
   }
 
   function open() {
+    if (soundOn) preloadImpact();
     if (overlay) return;
     document.dispatchEvent(new Event("scb-table-exit"));
     build();
@@ -796,7 +839,7 @@
     $('[data-fs="undo"]', overlay).focus({ preventScroll: true });
   }
   function close() {
-    playing?.stop();
+    silence();
     if (!overlay) return;
     endSwap();
     observer?.disconnect();

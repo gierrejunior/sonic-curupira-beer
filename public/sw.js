@@ -1,7 +1,8 @@
 "use strict";
 // Generated revision and allowlist. Never cache API requests, credentials, personal media or downloads.
-const REVISION = '7c51b33b6223ac59';
+const REVISION = '1e3ad6cad48876d7';
 const FILES = [
+  "assets/mesa/impacto.mp3",
   "index.html",
   "style.css",
   "guild.css",
