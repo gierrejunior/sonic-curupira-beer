@@ -1,6 +1,6 @@
 "use strict";
 // Generated revision and allowlist. Never cache API requests, credentials, personal media or downloads.
-const REVISION = 'f2e38f59445c5f01';
+const REVISION = '1d8493ccf6e2b6f0';
 const FILES = [
   "table-tools.js",
   "table-tools.css",

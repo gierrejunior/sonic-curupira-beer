@@ -353,6 +353,34 @@ window.initTableTools = function ({
       .join("")}
     <div class="mt-apply"><output class="mt-preview"></output><button class="mt-gold">Aplicar</button></div></form>`,
     );
+    // Após um arraste, o navegador pode suprimir o primeiro click por proximidade
+    // com o fim do gesto. Confirme apenas um toque curto iniciado e solto no botão.
+    const submit = $(".mt-apply button", dlg);
+    let start;
+    submit.addEventListener(
+      "touchstart",
+      (e) => {
+        start = e.touches.length === 1 ? e.touches[0] : null;
+      },
+      { passive: true },
+    );
+    submit.addEventListener("touchcancel", () => {
+      start = null;
+    });
+    submit.addEventListener(
+      "touchend",
+      (e) => {
+        const end = e.changedTouches[0],
+          first = start;
+        start = null;
+        if (!first || first.identifier !== end.identifier || e.touches.length) return;
+        if (Math.hypot(end.clientX - first.clientX, end.clientY - first.clientY) > 12) return;
+        if (document.elementFromPoint(end.clientX, end.clientY) !== submit || !e.cancelable) return;
+        e.preventDefault();
+        submit.form.requestSubmit(submit);
+      },
+      { passive: false },
+    );
     if (target != null) $("[name=cmd]", dlg).value = String(source);
     preview();
   }
@@ -1141,12 +1169,16 @@ window.initTableTools = function ({
           event.stopImmediatePropagation();
           event.preventDefault();
         };
-        window.addEventListener("click", block, { capture: true, once: true });
-        setTimeout(() => window.removeEventListener("click", block, true), 100);
+        // Ignore só o clique do arraste na mesa, sem consumir a confirmação no diálogo.
+        origin.addEventListener("click", block, { capture: true, once: true });
+        setTimeout(() => origin.removeEventListener("click", block, true), 100);
         if (target && +target.dataset.i !== from) {
           source = from;
           api.closeSheets();
-          attack(+target.dataset.i);
+          // Termine o gesto de toque antes de trocar o foco para o formulário.
+          requestAnimationFrame(() => {
+            if (target.isConnected && board) attack(+target.dataset.i);
+          });
         }
       },
       opts,

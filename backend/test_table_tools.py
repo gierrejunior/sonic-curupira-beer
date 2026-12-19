@@ -126,6 +126,33 @@ def check(page, url, sonic):
         print("errors",errors,flush=True)
         raise
 
+def check_touch(page, url, sonic):
+    page.goto(url.split("?")[0], wait_until="domcontentloaded")
+    page.locator("#player-count").select_option("8")
+    page.locator(".fs-start").tap()
+    page.evaluate("tableTools.show('turns', 0)")
+    page.locator("[data-mt=turn]").first.tap()
+    origin = page.locator(".fs-name").first
+    expect(page.locator(".mt-pass")).to_be_visible()
+    assert origin.locator(".fs-name-text").evaluate("e => e.clientWidth >= 50")
+    client = page.context.new_cdp_session(page)
+
+    def center(node):
+        rect = node.bounding_box()
+        return rect["x"] + rect["width"]/2, rect["y"] + rect["height"]/2
+
+    x, y = center(origin)
+    a, b = center(page.locator(".fs-seat").last)
+    for i in range(6):
+        point = dict(x=x+(a-x)*i/5, y=y+(b-y)*i/5, id=0)
+        client.send("Input.dispatchTouchEvent", dict(type="touchMove" if i else "touchStart", touchPoints=[point]))
+    client.send("Input.dispatchTouchEvent", dict(type="touchEnd", touchPoints=[]))
+    expect(page.locator("[name=target]:checked")).to_have_value("7")
+    page.locator(".mt-apply button").tap()
+    expect(page.locator(".fs-life")).to_have_text(["40"]*7 + ["39"])
+    expect(page.locator(".mt-panel")).to_be_hidden()
+
+
 if __name__=="__main__":
     root=Path(__file__).resolve().parents[1]
     sonic=(root/"public/commander.js").exists()
@@ -139,3 +166,8 @@ if __name__=="__main__":
             check(page,url,sonic)
             page.close()
             print(w,"OK",flush=True)
+
+        phone = browser.new_page(viewport={"width":320,"height":568},has_touch=True,is_mobile=True)
+        check_touch(phone, url, sonic)
+        phone.close()
+        print("Arraste por toque com oito lugares OK", flush=True)

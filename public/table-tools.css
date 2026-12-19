@@ -495,3 +495,25 @@ dialog.mt-panel[open] {
 .fs-bar .fs-menu button {
   min-height: 42px;
 }
+/* Em uma cadeira estreita, deixe o relógio detalhado no painel de turnos. */
+@container (max-width: 200px) {
+  .mt-active .fs-inner .mt-pass {
+    font-size: 0;
+    min-width: 34px;
+    padding: 3px;
+    right: 2px;
+  }
+  .mt-active .mt-pass::after {
+    content: "➜";
+    font-size: 18px;
+  }
+  .fs-seat.mt-active .fs-inner .fs-name {
+    max-width: calc(100% - 42px);
+    margin-right: 36px;
+    padding-inline: 4px;
+    gap: 2px;
+  }
+  .mt-active .fs-name::after {
+    display: none;
+  }
+}
