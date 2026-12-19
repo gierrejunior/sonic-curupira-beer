@@ -685,3 +685,12 @@ body .footer .footer-row p {margin:0;max-width:none;flex:1;order:0;line-height:1
     animation:rajada .9s ease-in calc(var(--x-delay) * 1ms) both
   }
 }
+
+/* Só a mesa imersiva exibe os contadores. */
+#taverna #life-grid[hidden],#taverna .life-actionbar[hidden] {display:none!important}
+#taverna .table-ready {display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;margin-block:12px}
+#taverna .table-ready .player-count {margin:0;display:flex;align-items:center;gap:12px}
+#taverna .table-ready select {width:76px;min-height:44px}
+#taverna .table-ready p {flex:1 1 260px;margin:0;font-size:.92rem}
+#taverna .panel>.fs-start {min-height:56px;font-size:1.16rem;gap:10px}
+.fs-bar .fs-menu {max-height:calc(46dvh - 36px);overflow-y:auto;overscroll-behavior:contain}

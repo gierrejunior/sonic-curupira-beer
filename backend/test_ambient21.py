@@ -32,8 +32,8 @@ with sync_playwright() as p:
    assert pg.locator('#guild-room-current').text_content().startswith(name),(w,route)
    if route=='inicio':assert pg.locator('.guild-room-grid').is_visible()
    if route=='taverna/commander':
-    pg.locator('#life-grid [data-seat="0"] [data-counter="vida"][data-delta="-1"]').click();assert pg.locator('#life-grid [data-seat="0"] [data-value="vida"]').inner_text()=='39'
-   if route=='taverna/kingdoms':assert pg.locator('#life-grid').is_visible();assert pg.locator('#life-grid [data-seat="0"] [data-value="vida"]').inner_text()=='39'
+    pg.locator('.fs-start').click();pg.locator('.fs-minus').first.click();pg.locator('.fs-bar>[data-fs="exit"]').click();assert pg.locator('#life-grid [data-seat="0"] [data-value="vida"]').inner_text()=='39'
+   if route=='taverna/kingdoms':assert not pg.locator('#life-grid').is_visible();assert pg.locator('.fs-start').is_visible();assert pg.locator('#life-grid [data-seat="0"] [data-value="vida"]').inner_text()=='39'
    if route=='galeria':assert pg.locator('#memory-lock').is_visible();assert not pg.locator('#memory-content').is_visible()
    if w==1440 and route in ['historia','taverna']:
     pg.evaluate('window.scrollTo({top:0,behavior:"instant"})');pg.evaluate('document.fonts.ready');pg.wait_for_timeout(100);pg.screenshot(path=str(OUT/f'scb21-{w}-{route.replace("/","-")}.png'))
@@ -42,7 +42,7 @@ with sync_playwright() as p:
   pg.evaluate("location.hash='taverna'");pg.wait_for_function("document.title.startsWith('Taverna')");pg.locator('#theme').click();assert pg.evaluate('document.documentElement.scrollWidth<=innerWidth+1');pg.locator('.tavern-jumps a').first.focus();assert pg.locator('.tavern-jumps a').first.evaluate('(a)=>a.matches(":focus")');assert not errors,errors
   pg.wait_for_function("document.querySelector('#taverna .pagehead .ambient-stage').classList.contains('ambient-visible')")
   assert pg.locator('#taverna .ambient-glow').evaluate('e=>getComputedStyle(e).animationPlayState')=='running'
-  assert pg.locator('#historia .ambient-glow').evaluate('e=>getComputedStyle(e).animationPlayState')=='paused'
+  assert pg.locator('#historia .ambient-glow').evaluate_all("nodes=>nodes.length>0 && nodes.every(e=>getComputedStyle(e).animationPlayState==='paused')")
   pg.locator('footer [data-ambient-toggle]').click();pg.wait_for_function("document.body.dataset.ambient==='off'");assert pg.evaluate("localStorage.getItem('scb:ambient:v1')")=='off'
   assert pg.locator('#taverna .ambient-stage').evaluate('e=>getComputedStyle(e).display')=='none'
   pg.evaluate("location.hash='historia'");pg.wait_for_function("document.title.startsWith('Crônicas')");assert pg.evaluate("document.body.dataset.ambient")=='off'

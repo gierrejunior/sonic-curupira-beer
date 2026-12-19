@@ -44,13 +44,11 @@ function initCommander({ storage, escape, unlock }) {
     return src ? `<span class="member-face ${cls}" style="--fx:${f[0]}%;--fy:${f[1]}%"><img src="${escape(src)}" alt="" loading="lazy" decoding="async"></span>` : `<span class="member-face ${cls}"><img src="assets/edicao/brasao.webp" alt="" class="crest"></span>`;
   };
   window.SCB_FACE_HTML = faceHTML; window.SCB_FACES = FACES;
-  const memberBadge = p => {const m=memberFor(p.membro);return m?`${faceHTML(m.id,"seat-member-badge").replace("<span ",`<span title="${escape(m.name)}" `)}`:"";};
   const palette = ["#a77a36","#326aab","#347b54","#b34e48","#7956a4","#268487","#777b80","#b06432","#bf527e","#30363e"];
   const color = (p,seat) => /^#[0-9a-f]{6}$/i.test(p.cor||"") ? p.cor : palette[seat];
   const safeArt = url => {try {const u=new URL(url); return u.protocol==='https:' && (u.hostname==='cards.scryfall.io'||u.hostname==='c1.scryfall.com') && /(?:^|\/)art_crop\//.test(u.pathname) ? u.href : '';}catch{return '';}};
   const cardAt = (source) => players[source%SECOND]?.comandantes?.[source>=SECOND?1:0];
   const labelFor = source => {const card=cardAt(source),split=players[source%SECOND]?.dividido||cardAt(source%SECOND+SECOND);return displayName(null,source%SECOND)+' · '+(card?.name|| (source>=SECOND?'2º comandante':split?'1º comandante':'Comandante'));};
-  const artThumb = c => safeArt(c?.art) ? `<img class="commander-thumb" src="${escape(safeArt(c.art))}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '';
   // A full card scan is never a fallback for artwork, including old saved profiles.
   function seatArt(p){const cards=(p.comandantes||[]).filter(Boolean);const portrait=memberArt(p.membro);if(!cards.length&&portrait)return `<div class="seat-art seat-art-member" aria-hidden="true"><img src="${escape(portrait)}" alt="" decoding="async"></div>`;return `<div class="seat-art ${cards.length>1?'seat-art-pair':''}" aria-hidden="true">${cards.map(c=>safeArt(c.art)?`<img src="${escape(safeArt(c.art))}" alt="" referrerpolicy="no-referrer" decoding="async">`:'<span class="seat-art-empty"></span>').join('')}</div>`;}
   const profile = (p,seat) => ({membro:memberFor(p?.membro)?.id||"",cor:color(p||{},seat),comandantes:JSON.parse(JSON.stringify(p?.comandantes||[null,null]))});
@@ -145,10 +143,6 @@ function initCommander({ storage, escape, unlock }) {
   const undo = document.querySelector("#undo-life");
   const undoVictory = document.querySelector("#undo-kingdom-victory");
   const historyList = document.querySelector("#life-history-list");
-  const orientation = document.querySelector("#life-orientation");
-  const resetOrientation = document.querySelector("#life-orientation-reset");
-  let angles = storage.get("commander-orientation", {});
-  if (!angles || typeof angles !== "object") angles = {};
   function refreshHistory(){
     const items=history.list();undo.disabled=!items.length;
     if(undoVictory)undoVictory.disabled=!items.length;
@@ -163,11 +157,6 @@ function initCommander({ storage, escape, unlock }) {
     history.push({players,count:Number(select.value),label,kingdoms:checkpoint.kingdoms??null});
   }
   function clearHistory(){history.clear();refreshHistory();}
-  function persistAngles(){storage.set('commander-orientation',angles);}
-  function setOrientation(){grid.classList.toggle('life-around',orientation.checked);storage.set('commander-around',orientation.checked);}
-  orientation.checked=storage.get('commander-around',true)!==false;
-  orientation.addEventListener('change',setOrientation);setOrientation();
-  resetOrientation.onclick=()=>{angles={};persistAngles();for(const card of grid.querySelectorAll('.life-player'))delete card.dataset.angle;};
   const visible = () => players.slice(0, Number(select.value));
   const displayName = (_, seat) =>
     players[seat].nome.trim() || newPlayer(seat).nome;
@@ -205,77 +194,35 @@ function initCommander({ storage, escape, unlock }) {
     refreshHistory();
     emitState();
   };
-  const counters = (key, value, seat, name) => `
+  // Ponte interna com a mesa. Sem segundo placar ou controles de orientação paralelos.
+  const counters = (key, value, name, steps = [-1, 1]) => `
     <div class="counter-line">
-      <span class="counter-label">${key.startsWith("dano-")?artThumb(cardAt(Number(key.slice(5)))):""}<span>${escape(name)}</span></span>
-      <div>
-        <button type="button" class="btn secondary" data-counter="${key}" data-delta="-1" aria-label="Reduzir ${escape(name)} do jogador ${seat + 1}">−</button>
-        <strong data-value="${key}" aria-live="polite">${value}</strong>${key.startsWith("dano-")?'<small class="counter-limit">/21</small>':key==="veneno"?'<small class="counter-limit">/10</small>':""}
-        <button type="button" class="btn secondary" data-counter="${key}" data-delta="1" aria-label="Aumentar ${escape(name)} do jogador ${seat + 1}">+</button>
-      </div>
+      <span class="counter-label"><span>${escape(name)}</span></span>
+      <output data-value="${key}">${value}</output>
+      ${steps.map(delta => `<button type="button" data-counter="${key}" data-delta="${delta}"></button>`).join("")}
     </div>`;
   function updateStatus(seat) {
-    const player = players[seat];
+    const reason = eliminationReason(players[seat]);
     const element = grid.querySelector(`[data-seat="${seat}"]`);
-    if (!element) return;
-    const reason = eliminationReason(player);
     element.dataset.eliminated = String(Boolean(reason));
     element.querySelector(".life-status").textContent = reason;
-    const maxDamage=Math.max(0,...Object.values(player.dano));const summary=element.querySelector('[data-damage-summary]');if(summary){summary.textContent=maxDamage?`Dano de comandante · maior ${maxDamage}/21`:'Dano de comandante';summary.classList.toggle('damage-alert',maxDamage>=15);}
   }
   function draw() {
-    const opened = new Set(
-      [...grid.querySelectorAll("details[open]")].map(
-        (detail) => detail.dataset.track,
-      ),
-    );
-    grid.dataset.count=select.value;
-    grid.innerHTML = visible()
-      .map(
-        (p, seat) => `
-      <div class="life-player" style="--seat-color:${color(p,seat)}" data-seat="${seat}" ${p.dividido||p.comandantes?.[1]?'data-split="true"':""} ${[0,180].includes(angles[seat])?`data-angle="${angles[seat]}"`:""}>
+    const roster = visible();
+    grid.dataset.count = select.value;
+    grid.innerHTML = roster.map((p, seat) => `
+      <div style="--seat-color:${color(p,seat)}" data-seat="${seat}" data-split="${Boolean(p.dividido || p.comandantes?.[1])}">
         ${seatArt(p)}
-        <div class="seat-content">
-        <button type="button" class="btn secondary life-rotate" data-rotate aria-label="Girar assento ${seat + 1} em 180 graus" title="Girar assento">↻ <span>Girar</span></button>
-        <div class="seat-name-row">${memberBadge(p)}<input maxlength="30" data-player="${seat}" aria-label="Nome do jogador ${seat + 1}" value="${escape(p.nome)}"></div>
-        <div class="commander-portraits">${[0,1].map(i=>{const c=p.comandantes?.[i];return c?`<div class="commander-portrait"><span>${escape(c.name)}</span></div>`:''}).join('')}</div>
-        <div class="life-total" data-value="vida" aria-live="polite">${p.vida}</div>
-        <div class="life-controls">
-          ${[-5, -1, 1, 5].map((delta) => `<button class="btn secondary" data-counter="vida" data-delta="${delta}" aria-label="${delta < 0 ? "Remover" : "Adicionar"} ${Math.abs(delta)} de vida do jogador ${seat + 1}">${delta > 0 ? "+" : ""}${delta}</button>`).join("")}
-        </div>
-        ${counters("veneno", p.veneno, seat, "Veneno")}
-        <div class="seat-actions"><button type="button" class="btn secondary" data-combat>Dano de combate</button><button type="button" class="btn secondary" data-profile>⚙ Personalizar</button></div>
-        <details data-track="primary-${seat}" ${opened.has("primary-" + seat) ? "open" : ""}>
-          <summary data-damage-summary>Dano de comandante</summary>
-          <p class="muted">Os botões +/− também alteram a vida. Para Infect ou dano já registrado na vida, use Dano de combate. Desfaça ajustes incorretos pelo histórico.</p>
-          ${visible()
-            .map((_, source) =>
-              counters(
-                "dano-" + source,
-                p.dano[source] || 0,
-                seat,
-                labelFor(source),
-              ),
-            )
-            .join("")}
-          ${(() => {
-            // Só aparece o segundo comandante de quem tem um (ou já causou dano com ele).
-            const rows = visible()
-              .map((other, source) => (other.comandantes?.[1] || other.dividido || (p.dano[source + SECOND] || 0) > 0)
-                ? counters("dano-" + (source + SECOND), p.dano[source + SECOND] || 0, seat, labelFor(source + SECOND))
-                : "")
-              .join("");
-            return rows ? `<div class="second-commander-rows"><p class="eyebrow">Segundos comandantes</p>${rows}</div>` : "";
-          })()}
-        </details>
-        <p class="life-status" role="status"></p>
-        ${(p.comandantes||[]).filter(c=>safeArt(c?.art)).length?`<div class="seat-credit">${(p.comandantes||[]).filter(c=>safeArt(c?.art)).map(c=>escape(c.artist||"Artista não informado")).join(" · ")} · © Wizards of the Coast / Scryfall</div>`:""}
-        </div>
-      </div>
-    `,
-      )
-      .join("");
-    visible().forEach((_, seat) => updateStatus(seat));
+        <input maxlength="30" data-player="${seat}" value="${escape(p.nome)}">
+        ${p.comandantes.filter(Boolean).map(c => `<span class="commander-portrait">${escape(c.name)}</span>`).join("")}
+        ${counters("vida", p.vida, "Vida", [-10, -5, -1, 1, 5, 10])}
+        ${counters("veneno", p.veneno, "Veneno")}
+        ${roster.flatMap((_, source) => [source, source + SECOND]).map(k =>
+          counters("dano-" + k, p.dano[k] || 0, labelFor(k))).join("")}
+        <button type="button" data-combat></button><button type="button" data-profile></button>
+        <span class="life-status"></span>
+      </div>`).join("");
+    roster.forEach((_, seat) => updateStatus(seat));
     emitState();
   }
   const announceRoster = () =>
@@ -311,8 +258,6 @@ function initCommander({ storage, escape, unlock }) {
   });
   grid.addEventListener("click", ({ target }) => {
     const special=target.closest('[data-profile],[data-combat]');if(special){const i=Number(special.closest('[data-seat]').dataset.seat);if(special.hasAttribute('data-profile'))editProfile(i);else combat(i);return;}
-    const rotate=target.closest('[data-rotate]');
-    if(rotate){const card=rotate.closest('[data-seat]');const rotated=getComputedStyle(card).getPropertyValue('--seat-angle').trim()==='180deg';angles[Number(card.dataset.seat)]=rotated?0:180;card.dataset.angle=String(angles[Number(card.dataset.seat)]);persistAngles();return;}
     const button = target.closest("[data-counter]");
     if (!button) return;
     const wrapper = button.closest("[data-seat]");

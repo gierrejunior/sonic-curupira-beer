@@ -1,6 +1,6 @@
 "use strict";
 /* Mesa em tela cheia (1.1): contador de Commander ocupando a tela toda, com a tela sempre ligada.
-   Usa os botões e o estado do contador existente (#life-grid), então histórico, desfazer,
+   Compartilha o estado de commander.js, incluindo histórico, desfazer,
    eliminações, Kingdoms e salvamento continuam os mesmos.
 
    Padrões de interação (inspirados nos contadores mais usados em mesa):
@@ -49,7 +49,7 @@
   const start = document.createElement("button");
   start.type = "button";
   start.className = "btn primary fs-start";
-  start.innerHTML = '<span aria-hidden="true">⛶</span> Jogar em tela cheia <small>Toque no nome para ver os marcadores e trocar de lugar.</small>';
+  start.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 21 3 12C-3 4 7 0 12 6c5-6 15-2 9 6Z"/><path d="M8 12h8m-4-4v8"/></svg> Abrir mesa';
   const heading = $(".table-heading", panel);
   if (heading) panel.prepend(heading, start);
   else panel.prepend(start);
@@ -101,8 +101,8 @@
       <button type="button" data-fs="head" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="3" width="16" height="6" rx="1.5" fill="currentColor" fill-opacity=".35"/><rect x="4" y="11" width="7" height="10" rx="1.5"/><rect x="13" y="11" width="7" height="10" rx="1.5"/></svg></button>
       <button type="button" data-fs="rotate" aria-label="Alternar lugares em volta da mesa ou todos de frente" title="Girar lugares"><span aria-hidden="true">⟳</span></button>
       <button type="button" data-fs="more" aria-expanded="false" aria-label="Mais opções" title="Mais"><span aria-hidden="true">⋯</span></button>
-      <button type="button" data-fs="exit" aria-label="Sair da tela cheia" title="Sair"><span aria-hidden="true">✕</span></button>
-      <div class="fs-swap-hint" role="status" hidden>Escolha o novo lugar <button type="button" data-swap-cancel>Cancelar</button></div><div class="fs-menu" hidden><p class="fs-wake" role="status"></p><div class="fs-count" role="group" aria-label="Número de jogadores"><span>Jogadores</span><button type="button" data-fs="count-minus" aria-label="Menos um jogador">−</button><b data-count-label aria-live="polite"></b><button type="button" data-fs="count-plus" aria-label="Mais um jogador">+</button></div><button type="button" data-fs="head-menu" class="fs-head-item">Cabeceira (lugar largo): <b data-head-label>em cima</b></button><button type="button" data-fs="reset">Nova partida (vida 40)</button><button type="button" data-fs="details">Abrir contador completo</button><button type="button" data-fs="exit">Sair da tela cheia</button></div>
+      <button type="button" data-fs="exit" aria-label="Fechar mesa" title="Sair"><span aria-hidden="true">✕</span></button>
+      <div class="fs-swap-hint" role="status" hidden>Escolha o novo lugar <button type="button" data-swap-cancel>Cancelar</button></div><div class="fs-menu" hidden><p class="fs-wake" role="status"></p><div class="fs-count" role="group" aria-label="Número de jogadores"><span>Jogadores</span><button type="button" data-fs="count-minus" aria-label="Menos um jogador">−</button><b data-count-label aria-live="polite"></b><button type="button" data-fs="count-plus" aria-label="Mais um jogador">+</button></div><button type="button" data-fs="head-menu" class="fs-head-item">Cabeceira (lugar largo): <b data-head-label>em cima</b></button><button type="button" data-fs="reset">Nova partida (vida 40)</button><button type="button" data-fs="exit">Fechar mesa</button></div>
     </nav>`;
 
   function build() {
@@ -424,9 +424,9 @@
 
   // ---------- Vida: toque = 1, segurar = 10 ----------
   function change(i, d) {
-    const step = Math.abs(d) >= 5 ? 5 * Math.sign(d) : d, btn = seatEl(i)?.querySelector(`[data-counter="vida"][data-delta="${step}"]`);
+    const btn = seatEl(i)?.querySelector(`[data-counter="vida"][data-delta="${d}"]`);
     if (!btn) return;
-    for (let k = 0; k < Math.abs(d) / Math.abs(step); k++) btn.click();
+    btn.click();
     const seat = overlay.querySelector(`.fs-seat[data-i="${i}"]`);
     const state = deltas.get(i) || { sum: 0, t: 0 };
     state.sum += d;
@@ -514,7 +514,7 @@
     if (act === "head") { headBottom = !headBottom; localStorage.setItem(HEAD_KEY, headBottom ? "bottom" : "top"); render(); }
     if (act === "rotate") { rotate = !rotate; localStorage.setItem(ROT_KEY, rotate ? "on" : "off"); render(); }
     if (act === "reset") document.getElementById("reset-life")?.click();
-    if (act === "details") { close(); grid.scrollIntoView({ block: "start" }); }
+
     if (act === "exit") close();
   }
 

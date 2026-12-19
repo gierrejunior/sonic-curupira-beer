@@ -16,7 +16,7 @@ with tempfile.TemporaryDirectory() as tmp:
   with sync_playwright() as p:
    b=p.chromium.launch(executable_path=os.environ.get('CHROMIUM','/usr/bin/chromium'),args=['--no-sandbox'])
    page=b.new_page(viewport={'width':390,'height':844},has_touch=True);errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
-   page.goto(url+'/#taverna/commander');page.wait_for_selector('#life-grid [data-seat]')
+   page.goto(url+'/#taverna/commander');page.wait_for_selector('#life-grid [data-seat]',state='attached');assert not page.locator('#life-grid').is_visible()
    start=page.locator('.fs-start');assert start.is_visible() and start.bounding_box()['y']<400
    for n in (2,3,4,5,6,7,8):
     page.select_option('#player-count',str(n));start.click();page.wait_for_selector('.fs-table')
@@ -39,10 +39,10 @@ with tempfile.TemporaryDirectory() as tmp:
    z=page.locator('.fs-seat[data-i="2"] .fs-plus').bounding_box();page.mouse.move(z['x']+z['width']/2,z['y']+z['height']/2);page.mouse.down();page.wait_for_timeout(700);page.mouse.up();page.wait_for_timeout(200)
    assert page.locator('#life-grid [data-seat="2"] [data-value=vida]').inner_text()=='50',page.locator('#life-grid [data-seat="2"] [data-value=vida]').inner_text()
    page.locator('.fs-bar>[data-fs="roll"]').click();assert page.locator('.fs-seat.winner').count()==1
-   page.locator('.fs-bar>[data-fs="exit"]').click();page.reload();page.wait_for_selector('#life-grid [data-seat]')
+   page.locator('.fs-bar>[data-fs="exit"]').click();page.reload();page.wait_for_selector('#life-grid [data-seat]',state='attached');assert not page.locator('#life-grid').is_visible()
    assert page.locator('#life-grid [data-seat="0"] [data-value=vida]').inner_text()=='41'
    # A troca carrega marcadores nos dois sentidos, sem alterar a vida pelo toque de destino.
-   page.locator('#turn-random').click()
+   page.locator('.table-setup>summary').click();page.locator('#turn-random').click()
    first=page.locator('#turn-player').text_content()
    start.click()
    def seat(i): return page.locator(f'.fs-seat[data-i="{i}"]')

@@ -465,14 +465,7 @@
 
           <article class="panel">
             <div class="table-heading"><span class="eyebrow">MESA DE GUERRA · COMMANDER</span><h2 id="life-counter-title" tabindex="-1">Contador de vida</h2></div>
-            <details class="table-setup" open><summary>Configurar mesa · jogadores, orientação e início</summary><div class="table-setup-content">
-            <p class="muted">
-              Ajuste a vida, o veneno e o dano de combate recebido de cada
-              comandante.
-              <a href="#taverna/kingdoms" class="text-link"
-                >Sortear papéis de Kingdoms ↗</a
-              >
-            </p>
+            <div class="table-ready">
             <label class="player-count"
               >Jogadores<select id="player-count">
                 <option>2</option>
@@ -484,11 +477,10 @@
                 <option>8</option>
               </select></label
             >
-            <div class="life-layout-options">
-              <label class="life-orientation-label"><input type="checkbox" id="life-orientation" checked> Assentos frente a frente</label>
-              <button type="button" class="btn secondary" id="life-orientation-reset">Restaurar orientação</button>
-              <p class="muted">No modo mesa, gire cada assento se necessário.</p>
+            <p class="muted">Toque nos lados para ajustar a vida e no nome para personalizar o jogador. As espadas marcam o dano de comandante.</p>
             </div>
+            <details class="table-setup"><summary>Partida, sorteio e histórico</summary><div class="table-setup-content">
+            <a href="#taverna/kingdoms" class="text-link">Sortear papéis de Kingdoms ↗</a>
             <section class="first-player-panel" aria-label="Jogador inicial"><div><span class="eyebrow">QUEM COMEÇA?</span><strong id="turn-player">Ainda não sorteado</strong><p class="muted" id="turn-rule"></p></div><button type="button" class="btn secondary" id="turn-random">Sortear inicial</button></section>
 
             <button class="btn secondary" id="reset-life">
@@ -496,8 +488,8 @@
             >
             <details class="life-history"><summary>Últimos ajustes (até 30 para desfazer)</summary><ol id="life-history-list" class="history-list"></ol></details>
             </div></details>
-            <div class="life-actionbar"><button type="button" class="btn secondary" id="undo-life" disabled>↶ Desfazer ajuste</button></div>
-            <span id="life-status" class="muted" role="status"></span><div id="life-grid" class="life-grid"></div>
+            <div class="life-actionbar" hidden><button type="button" class="btn secondary" id="undo-life" disabled>↶ Desfazer ajuste</button></div>
+            <span id="life-status" class="muted" role="status"></span><div id="life-grid" hidden></div>
           </article>
           <article class="panel">
             <span class="eyebrow">MESA DOS DESTINOS · RPG</span>

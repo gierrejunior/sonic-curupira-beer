@@ -3,14 +3,14 @@ const vm=require('node:vm'), fs=require('node:fs'), assert=require('node:assert/
 class El extends EventTarget {
   constructor(){super();this.classList={values:new Set(),add(s){this.values.add(s)},remove(s){this.values.delete(s)},contains(s){return this.values.has(s)}};this.attrs={};this.textContent='';}
   setAttribute(k,v){this.attrs[k]=v;}
-  prepend(){} before(){} after(el){this.nextElementSibling=el;} insertBefore(){} append(){} focus(){} closest(){return this;}
+  prepend(el){this.firstElementChild=el} before(){} after(el){this.nextElementSibling=el;} insertBefore(){} append(){} focus(){} closest(){return this;}
   querySelector(s){this.children??={};return this.children[s]??=new El();}
 }
 (async()=>{
-  const document=new EventTarget();document.visibilityState='visible';document.hidden=false;document.body=new El();const life=new El();document.querySelector=s=>s==='#life-grid'?life:null;document.createElement=()=>bar;const bar=new El();const window=new EventTarget();window.isSecureContext=true;let requests=0,releases=0;const locks=[];
+  const document=new EventTarget();document.visibilityState='visible';document.hidden=false;document.body=new El();const life=new El();document.querySelector=s=>s==='#online-host-room .online-state'?new El():null;document.createElement=tag=>tag==='section'?life:bar;const bar=new El();const window=new EventTarget();window.isSecureContext=true;let requests=0,releases=0;const locks=[];
   const navigator={wakeLock:{async request(type){assert.equal(type,'screen');requests++;const l=new EventTarget();l.released=false;l.release=async()=>{if(!l.released){l.released=true;releases++;l.dispatchEvent(new Event('release'));}};locks.push(l);return l;}}};
   vm.runInNewContext(fs.readFileSync(require('node:path').join(__dirname,'../public/table-mode.js'),'utf8')+'\ninitTableMode();',{document,window,navigator});
-  assert.equal(life.querySelector(".fs-start").nextElementSibling,bar);
+  assert.equal(life.firstElementChild,bar);
   const mode=bar.querySelector('.table-toggle'),wake=bar.querySelector('.table-wake'),status=bar.querySelector('.table-wake-status');const settle=()=>new Promise(r=>setImmediate(r));
   mode.onclick();await settle();assert.equal(requests,1);assert(life.classList.contains('table-expanded'));assert.match(status.textContent,/bloqueio de repouso ligado/);
   document.hidden=true;document.visibilityState='hidden';document.dispatchEvent(new Event('visibilitychange'));await settle();assert.equal(releases,1);

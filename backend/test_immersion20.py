@@ -31,8 +31,8 @@ with sync_playwright() as p:
    assert pg.locator('#guild-room-current').text_content().startswith(name),(w,route)
    if route=='inicio':assert pg.locator('.guild-room-grid').is_visible()
    if route=='taverna/commander':
-    pg.locator('#life-grid [data-seat="0"] [data-counter="vida"][data-delta="-1"]').click();assert pg.locator('#life-grid [data-seat="0"] [data-value="vida"]').inner_text()=='39'
-   if route=='taverna/kingdoms':assert pg.locator('#life-grid').is_visible();assert pg.locator('#life-grid [data-seat="0"] [data-value="vida"]').inner_text()=='39'
+    pg.locator('.fs-start').click();pg.locator('.fs-minus').first.click();pg.locator('.fs-bar>[data-fs="exit"]').click();assert pg.locator('#life-grid [data-seat="0"] [data-value="vida"]').inner_text()=='39'
+   if route=='taverna/kingdoms':assert not pg.locator('#life-grid').is_visible();assert pg.locator('.fs-start').is_visible();assert pg.locator('#life-grid [data-seat="0"] [data-value="vida"]').inner_text()=='39'
    if route=='galeria':assert pg.locator('#memory-lock').is_visible();assert not pg.locator('#memory-content').is_visible()
    if w in [390,1440] and route in ['inicio','historia','jogos','membros','galeria','taverna','taverna/commander','taverna/dados','taverna/sorteios']:
     pg.evaluate('window.scrollTo({top:0,behavior:"instant"})');pg.evaluate('document.fonts.ready');pg.wait_for_timeout(100);pg.screenshot(path=str(OUT/f'scb20-{w}-{route.replace("/","-")}.png'))
