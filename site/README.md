@@ -182,3 +182,5 @@ Em **Personalizar jogador**, toque em **Ver todos** ou digite o nome em portugu�
 
 
 Para reenquadrar a ilustração, toque no nome do jogador, abra a personalização e escolha **Ajustar arte**. Arraste a imagem na prévia com a vida visível. Use dois dedos ou o controle de zoom e, para ajustes precisos, as setas do teclado ou os controles de posição. Toque em **Aplicar** e em **Salvar jogador**. Cada parceiro mantém seu próprio enquadramento neste dispositivo.
+
+O som de impacto toca a partir de 10 pontos de dano ou perda de vida em sequência. Use **⋯ → Som de impacto** para silenciar no dispositivo. O navegador sintetiza o som localmente, inclusive offline.

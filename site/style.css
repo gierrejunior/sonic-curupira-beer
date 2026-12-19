@@ -3487,3 +3487,7 @@ body[data-ambient="on"] :is(.btn.primary,.tool-door,.guild-room-door):hover{box-
 .fs-menu .fs-count button{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;font-size:1.4rem;display:grid;place-items:center}
 .fs-menu .fs-count button:disabled{opacity:.35}
 .fs-count b{min-width:1.6em;text-align:center;font-size:1.3rem}
+
+.fs-bar .fs-menu { max-height: calc(50dvh - 48px); overflow-y: auto; }
+.fs-menu [data-fs="sound"] { font-size: .86rem; padding-inline: 10px; }
+.fs-menu [data-fs="sound"][aria-pressed="true"] { color: var(--gold, #ffd584); }

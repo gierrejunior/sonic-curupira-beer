@@ -15,6 +15,41 @@
   if (!grid || !panel) return;
   const $ = (sel, root = document) => root.querySelector(sel);
   const ROT_KEY = "scb-fullscreen-rotate-v1", EXTRA_KEY = "scb-fullscreen-extra-v1", CLOCK_KEY = "scb-fullscreen-clock-v1", HEAD_KEY = "scb-fullscreen-head-v1";
+  // Impacto original gerado localmente. O ataque curto também se ouve em alto-falantes pequenos.
+  const SOUND_KEY = "scb-fullscreen-impact-v1";
+  let soundOn = localStorage.getItem(SOUND_KEY) !== "off";
+  let audio, playing;
+  function soundButton() {
+    const button = $('[data-fs="sound"]', overlay);
+    button.textContent = "Som de impacto (10+) · " + (soundOn ? "Ligado" : "Desligado");
+    button.setAttribute("aria-pressed", String(soundOn));
+  }
+  function impact(amount, delay = 0) {
+    if (!soundOn || amount < 10) return;
+    try {
+      audio ??= new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state !== "running") audio.resume().catch(() => {});
+      const power = Math.min(1, (amount - 10) / 11);
+      const rate = audio.sampleRate, buffer = audio.createBuffer(1, Math.floor(rate * .77), rate);
+      const samples = buffer.getChannelData(0);
+      let phase = 0, noise = 0;
+      for (let j = 0; j < samples.length; j++) {
+        const t = j / rate;
+        phase += 2 * Math.PI * (64 - 20 * power + 173 * Math.exp(-38 * t)) / rate;
+        noise += .42 * (Math.random() * 2 - 1 - noise);
+        const bass = (Math.sin(phase) + .34 * Math.sin(phase * 2.03)) * Math.exp(-t * (10 - power * 3));
+        const crack = noise * (1.65 * Math.exp(-54 * t) + .47 * Math.exp(-10 * t));
+        const metal = (.1 * Math.sin(3950 * t) + .07 * Math.sin(6270 * t)) * Math.exp(-12 * t);
+        samples[j] = (.26 + power * .12) * Math.min(1, j / 40) * Math.tanh(bass + crack + metal);
+      }
+      playing?.stop();
+      playing = audio.createBufferSource();
+      playing.buffer = buffer;
+      playing.connect(audio.destination);
+      playing.start(audio.currentTime + delay);
+    } catch { /* O navegador pode bloquear áudio. A mesa continua funcionando. */ }
+  }
+
   const SECOND = 8;
   let overlay = null, lock = null, wanted = false, observer = null, clockTimer = 0;
   let rotate = localStorage.getItem(ROT_KEY) !== "off";
@@ -102,7 +137,7 @@
       <button type="button" data-fs="rotate" aria-label="Alternar lugares em volta da mesa ou todos de frente" title="Girar lugares"><span aria-hidden="true">⟳</span></button>
       <button type="button" data-fs="more" aria-expanded="false" aria-label="Mais opções" title="Mais"><span aria-hidden="true">⋯</span></button>
       <button type="button" data-fs="exit" aria-label="Fechar mesa" title="Sair"><span aria-hidden="true">✕</span></button>
-      <div class="fs-swap-hint" role="status" hidden>Escolha o novo lugar <button type="button" data-swap-cancel>Cancelar</button></div><div class="fs-menu" hidden><p class="fs-wake" role="status"></p><div class="fs-count" role="group" aria-label="Número de jogadores"><span>Jogadores</span><button type="button" data-fs="count-minus" aria-label="Menos um jogador">−</button><b data-count-label aria-live="polite"></b><button type="button" data-fs="count-plus" aria-label="Mais um jogador">+</button></div><button type="button" data-fs="head-menu" class="fs-head-item">Cabeceira (lugar largo): <b data-head-label>em cima</b></button><button type="button" data-fs="reset">Nova partida (vida 40)</button><button type="button" data-fs="exit">Fechar mesa</button></div>
+      <div class="fs-swap-hint" role="status" hidden>Escolha o novo lugar <button type="button" data-swap-cancel>Cancelar</button></div><div class="fs-menu" hidden><p class="fs-wake" role="status"></p><div class="fs-count" role="group" aria-label="Número de jogadores"><span>Jogadores</span><button type="button" data-fs="count-minus" aria-label="Menos um jogador">−</button><b data-count-label aria-live="polite"></b><button type="button" data-fs="count-plus" aria-label="Mais um jogador">+</button></div><button type="button" data-fs="sound"></button><button type="button" data-fs="head-menu" class="fs-head-item">Cabeceira (lugar largo): <b data-head-label>em cima</b></button><button type="button" data-fs="reset">Nova partida (vida 40)</button><button type="button" data-fs="exit">Fechar mesa</button></div>
     </nav>`;
 
   function build() {
@@ -304,6 +339,7 @@
     });
     if (placedRows === sh.bar && !html.includes("fs-bar")) html += BAR;
     box.innerHTML = html;
+    soundButton();
     if (sh.odd) box.querySelector(`.fs-seat[data-i="${sh.wide}"]`).classList.add("fs-wide");
     const headItem = $('[data-fs="head-menu"]', overlay); headItem.hidden = !sh.odd; $("[data-head-label]", headItem).textContent = headBottom ? "embaixo" : "em cima";
     const head = $('[data-fs="head"]', overlay); head.hidden = !sh.odd; head.classList.toggle("on", headBottom);
@@ -433,6 +469,7 @@
   function watchHit(seat) {
     const player = () => seatEl(Number(seat.dataset.i));
     const damage = () => [...player().querySelectorAll('[data-value^="dano-"]')];
+    const lifeBefore = num(player(), "vida");
     const before = new Map(damage().map(el => [el.dataset.value, Number(el.textContent)]));
     seat.classList.remove("fs-hit");
     for (const cell of seat.querySelectorAll(".struck-cell")) cell.classList.remove("struck-cell");
@@ -441,7 +478,12 @@
       $(".fs-impact", wound)?.remove();
     }
     return () => {
-      if (!seat.isConnected || player()?.dataset.eliminated !== "false") return;
+      if (!seat.isConnected || !player()) return;
+      const received = Math.max(0, ...damage().map(el => Number(el.textContent) - (before.get(el.dataset.value) || 0)));
+      const out = player().dataset.eliminated === "true";
+      const withBlade = !out && received > 0 && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+      impact(Math.max(received, lifeBefore - num(player(), "vida")), withBlade ? .32 : 0);
+      if (out) return;
       sync();
       let index = 0;
       for (const el of damage()) {
@@ -641,6 +683,10 @@
     const seat = overlay.querySelector(`.fs-seat[data-i="${i}"]`);
     const state = deltas.get(i) || { sum: 0, t: 0 };
     state.sum += d;
+    if (d < 0 && (!state.sounded && state.sum <= -10 || d <= -10)) {
+      impact(Math.max(10, -state.sum));
+      state.sounded = true;
+    }
     clearTimeout(state.t);
     const badge = $(".fs-delta", seat);
     badge.textContent = (state.sum > 0 ? "+" : "") + state.sum;
@@ -707,6 +753,14 @@
     if (seatClick(e)) return;
     const m = $(".fs-menu", overlay), act = e.target.closest("[data-fs]")?.dataset.fs;
     if (!act) { if (!m.hidden && !e.target.closest(".fs-menu")) m.hidden = true; closeSheets(); return; }
+    if (act === "sound") {
+      soundOn = !soundOn;
+      localStorage.setItem(SOUND_KEY, soundOn ? "on" : "off");
+      soundButton();
+      if (soundOn) impact(10);
+      else playing?.stop();
+      return;
+    }
     if (act !== "more") m.hidden = true;
     if (act === "more") { countLabel(); m.hidden = !m.hidden; $('[data-fs="more"]', overlay).setAttribute("aria-expanded", String(!m.hidden)); status(); }
     if (act === "undo") document.getElementById("undo-life")?.click();
@@ -742,6 +796,7 @@
     $('[data-fs="undo"]', overlay).focus({ preventScroll: true });
   }
   function close() {
+    playing?.stop();
     if (!overlay) return;
     endSwap();
     observer?.disconnect();
