@@ -1,24 +1,30 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1000 600" preserveAspectRatio="none">
   <defs>
-    <linearGradient id="blade" x2=".8" y2="1">
-      <stop stop-color="#fc6607"/>
-      <stop offset=".55" stop-color="#fffbb6"/>
-      <stop offset="1" stop-color="#ff9515"/>
+    <linearGradient id="rim" x1="0" y1="1" x2=".95" y2=".1">
+      <stop stop-color="#bb330f"/>
+      <stop offset=".36" stop-color="#ff9b39"/>
+      <stop offset=".63" stop-color="#fdda89"/>
+      <stop offset="1" stop-color="#d76528"/>
     </linearGradient>
-    <filter id="flare" x="-25%" y="-25%" width="150%" height="160%">
+    <filter id="ember" x="-25%" y="-25%" width="150%" height="160%">
       <feGaussianBlur stdDeviation="6"/>
     </filter>
-    <g id="cuts">
-      <path d="M55 610Q232 550 365 378Q286 500 210 541L221 539Q136 595 93 611Z"/>
-      <path d="M155 614Q232 567 302 492L272 535L277 534Q252 565 193 612Z"/>
-      <path d="M30 574Q131 537 216 462Q136 545 30 574Z"/>
+    <g id="wounds">
+      <path d="M52 609Q115 568 170 520L163 519 186 509 196 497 193 504Q264 451 346 367L266 457 276 451 225 498 213 520 215 509 175 548 184 532Q124 585 86 610Z"/>
+      <path d="M147 611L209 557 210 550 218 549 289 474 245 533 251 529 225 552 211 575 212 566 174 612Z"/>
+      <path d="M21 569L83 522 88 514 93 515 212 419 149 483 152 476 113 516 117 506 88 532Z"/>
     </g>
     <g id="edge">
-      <use xlink:href="#cuts" fill="#ff6100" stroke="#ff7100" stroke-width="16" filter="url(#flare)"/>
-      <use xlink:href="#cuts" fill="#3d0c02" stroke="url(#blade)" stroke-width="3"/>
-      <path fill="#fff6ab" d="M105 599Q282 503 346 404Q238 531 105 599ZM36 573Q147 530 194 482Q143 537 36 573ZM161 612L268 530L201 586Z"/>
-      <path fill="#ffe48e" d="M264 453l6 20 28 3-28 4-5 23-3-22-28-4 27-4ZM102 519l3 9 10 3-10 1-2 12-2-11-12-2 11-3Z"/>
-      <path fill="#ffba26" d="M212 507l26-21-12 16ZM241 558l33-18-20 16ZM150 518l7-11-23 17ZM301 487l16-16-8 13Z"/>
+      <use xlink:href="#wounds" fill="#74200a" stroke="#8c1806" stroke-width="17" filter="url(#ember)"/>
+      <use xlink:href="#wounds" fill="#60120b" stroke="url(#rim)" stroke-width="2.5"/>
+      <path fill="#23050b" d="M64 608 170 524 158 541 242 466 221 495 279 440 183 539 187 528 82 607ZM153 615 210 559 264 506 162 617ZM63 543 160 462 104 515Z"/>
+      <path fill="#ffbb5a" d="M108 570 168 519 151 537 163 530ZM191 507 279 433 247 464ZM200 568 238 528 218 553ZM70 534 110 501 95 518Z"/>
+    </g>
+    <!-- Trajetórias do golpe. O brilho percorre os cortes da ponta até a borda. -->
+    <path id="tracks" d="M346 367Q194 520 64 610M289 474Q224 555 155 615M212 419Q129 495 21 569"/>
+    <g id="golpe">
+      <use xlink:href="#tracks"/>
+      <use xlink:href="#tracks" transform="translate(1000 0) scale(-1 1)"/>
     </g>
   </defs>
   <use xlink:href="#edge"/>

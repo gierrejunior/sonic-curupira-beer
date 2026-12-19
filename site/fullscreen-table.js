@@ -115,6 +115,9 @@
     document.body.append(overlay);
     overlay.addEventListener("pointerdown", press);
     overlay.addEventListener("click", click);
+    overlay.addEventListener("animationend", (e) => {
+      if (e.animationName === "fs-ember") e.target.closest(".fs-seat")?.classList.remove("fs-hit");
+    });
     overlay.addEventListener("contextmenu", e => e.preventDefault());
     overlay.addEventListener("input", rename);
     overlay.addEventListener("keydown", e => {
@@ -133,7 +136,14 @@
   function seatHTML(el, i, angle) {
     return `<section class="fs-seat" data-i="${i}" data-angle="${angle}" style="--seat-color:${el.style.getPropertyValue("--seat-color") || "#c8a05a"}">
       <div class="fs-inner">
-        <div class="fs-ailments" aria-hidden="true"></div>
+        <div class="fs-ailments" aria-hidden="true">
+          <svg class="fs-flow" viewBox="0 0 1000 600" preserveAspectRatio="none" focusable="false">
+            <use href="assets/mesa/veneno.svg#fluxo"/>
+          </svg>
+          <svg class="fs-blade" viewBox="0 0 1000 600" preserveAspectRatio="none" focusable="false">
+            <use href="assets/mesa/cortes.svg#golpe"/>
+          </svg>
+        </div>
         <button type="button" class="fs-name" data-sheet><span class="fs-badges" aria-hidden="true"></span><span class="fs-name-text"></span></button>
         <button type="button" class="fs-stay" hidden>
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -253,6 +263,7 @@
       // Só conta o maior dano de uma fonte. Os três alertas podem coexistir.
       seat.classList.toggle("fs-poisoned", !out && poison > 0);
       seat.classList.toggle("fs-wounded", !out && worst > 0);
+      if (out || !worst) seat.classList.remove("fs-hit");
       seat.style.setProperty("--poison", String(Math.min(poison / 9, 1)));
       seat.style.setProperty("--wound", String(Math.min(worst / 20, 1)));
       $(".fs-side", seat).hidden = n < 2 && !$(".fs-icons", seat).innerHTML;
@@ -298,6 +309,20 @@
       <div class="fs-dmg-grid" style="--cols:${sh.cols}">${cells.join("")}</div>`;
   }
   // Abre grande, na tela toda, virado para quem tocou (como no Lifetap): dá para tocar mesmo com 8 jogadores.
+  // Compare por origem ao voltar à mesa. Só um golpe por edição, mesmo com vários toques.
+  function watchHit(seat) {
+    const player = () => seatEl(Number(seat.dataset.i));
+    const damage = () => [...player().querySelectorAll('[data-value^="dano-"]')];
+    const before = new Map(damage().map(el => [el.dataset.value, Number(el.textContent)]));
+    seat.classList.remove("fs-hit");
+    return () => {
+      if (!seat.isConnected || player()?.dataset.eliminated !== "false") return;
+      if (damage().some(el => Number(el.textContent) > (before.get(el.dataset.value) || 0))) {
+        seat.classList.add("fs-hit");
+      }
+    };
+  }
+  let finishHit;
   let dmgSeat = -1;
   function openDmg(i) {
     closeSheets();
@@ -305,10 +330,20 @@
     dmgSeat = i; layer.dataset.i = String(i); layer.dataset.angle = String(a);
     layer.style.setProperty("--a", a + "deg");
     fillDmg(i); layer.hidden = false;
-    overlay.querySelector(`.fs-seat[data-i="${i}"]`)?.classList.add("dmg-open");
+    const seat = overlay.querySelector(`.fs-seat[data-i="${i}"]`);
+    seat.classList.add("dmg-open");
+    finishHit = watchHit(seat);
     $(".fs-dmg-done", layer)?.focus({ preventScroll: true });
   }
-  function closeDmg() { const layer = overlay && $(".fs-dmg-layer", overlay); if (!layer || layer.hidden) return; layer.hidden = true; dmgSeat = -1; overlay.querySelectorAll(".dmg-open").forEach(s => s.classList.remove("dmg-open")); }
+  function closeDmg() {
+    const layer = overlay && $(".fs-dmg-layer", overlay);
+    if (!layer || layer.hidden) return;
+    layer.hidden = true;
+    dmgSeat = -1;
+    finishHit?.();
+    finishHit = null;
+    overlay.querySelectorAll(".dmg-open").forEach(s => s.classList.remove("dmg-open"));
+  }
 
   // ---------- Painel do jogador ----------
   function row(key, label, value, max, step = 1, kind = "sc") {
@@ -351,6 +386,7 @@
     fillSheet(i);
     sheet.hidden = false;
     seat.classList.add("sheet-open");
+    finishHit = watchHit(seat);
     $(".fs-sheet-close", sheet).focus({ preventScroll: true });
   }
   function countLabel() {
@@ -378,7 +414,15 @@
     $(".fs-swap-hint", overlay).hidden = true;
     from?.querySelector(".fs-name").focus({ preventScroll: true });
   }
-  function closeSheets() { overlay?.querySelectorAll(".fs-sheet").forEach(s => { s.hidden = true; s.closest(".fs-seat").classList.remove("sheet-open"); }); }
+  function closeSheets() {
+    overlay?.querySelectorAll(".fs-sheet").forEach(s => {
+      if (s.hidden) return;
+      s.hidden = true;
+      finishHit?.();
+      finishHit = null;
+      s.closest(".fs-seat").classList.remove("sheet-open");
+    });
+  }
   function rename(e) {
     if (!e.target.matches(".fs-sheet-name")) return;
     const i = Number(e.target.closest(".fs-seat").dataset.i), field = seatEl(i)?.querySelector("[data-player]");
@@ -447,7 +491,14 @@
       return true;
     }
     const open = e.target.closest("[data-open]");
-    if (open) { closeSheets(); seatEl(i)?.querySelector(`[data-${open.dataset.open}]`)?.click(); return true; }
+    if (open) {
+      closeSheets();
+      seatEl(i)?.querySelector(`[data-${open.dataset.open}]`)?.click();
+      if (open.dataset.open === "combat") {
+        document.querySelector("dialog.commander-dialog[open]")?.addEventListener("close", watchHit(seatNode), { once: true });
+      }
+      return true;
+    }
     return !!e.target.closest(".fs-sheet, .fs-dmg");
   }
 
@@ -564,6 +615,8 @@
     endSwap();
     observer?.disconnect();
     clearInterval(clockTimer);
+    finishHit = null;
+    dmgSeat = -1;
     overlay.remove();
     overlay = null;
     document.body.classList.remove("fs-table-open");

@@ -94,8 +94,16 @@ with tempfile.TemporaryDirectory() as tmp:
    }""")
    page.wait_for_selector('.fs-seat[data-i="0"].fs-low.fs-wounded.fs-poisoned')
    assert seat(0).evaluate("s=>Number(s.style.getPropertyValue('--wound'))===1/20")
-   assert seat(0).locator('.fs-ailments').evaluate("""e=>getComputedStyle(e,'::before').animationName==='fs-venom'
-      && getComputedStyle(e,'::after').animationName==='fs-strike'""")
+   assert seat(0).locator('.fs-flow').evaluate("e=>getComputedStyle(e).animationName==='fs-venom'")
+   assert seat(0).locator('.fs-ailments').evaluate("""e=>['::before','::after'].every(p=>
+      getComputedStyle(e,p).animationName==='none' && getComputedStyle(e,p).translate==='none')""")
+   seat(0).locator('.fs-side').tap()
+   page.locator('.fs-dmg-layer [data-dk="1"][data-dd="1"]').tap()
+   page.locator('.fs-dmg-done').tap()
+   expect(seat(0).locator('.fs-blade')).to_have_css('animation-name','fs-strike')
+   expect(seat(0).locator('.fs-blade')).to_be_hidden()
+   page.locator('.fs-bar>[data-fs="undo"]').click()
+   expect(seat(0).locator('.fs-life')).to_have_text('8')
    page.evaluate("""document.querySelector('#life-grid [data-seat="0"] [data-counter="vida"][data-delta="-10"]').click()""")
    shield=seat(0).locator('.fs-stay')
    shield.tap()

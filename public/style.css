@@ -2905,26 +2905,46 @@ body[data-ambient="on"] :is(.btn.primary,.tool-door,.guild-room-door):hover{box-
   --expand: .045;
   opacity: var(--peak);
 }
-/* O veneno sobe nas laterais e as lâminas cruzam a borda inferior. */
+/* Vasos e ferimentos fixos. Só a luz se desloca pelos traçados do SVG. */
 .fs-icons span.fs-poison { color: #c5ff86; padding: 0 5px; }
 .fs-icons .fs-swords:has(b) { color: #ffda87; }
 .fs-icons .fs-poison.hot, .fs-icons .fs-swords.hot { text-decoration: underline; }
+.fs-flow, .fs-blade {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+  fill: none;
+  stroke-linecap: round;
+}
+.fs-poisoned .fs-ailments::before, .fs-flow {
+  mask-image: linear-gradient(transparent 6%, #000 36% 65%, transparent 95%);
+}
 .fs-poisoned .fs-ailments::before {
   background:
     url("assets/mesa/veneno.svg") center / 100% 100% no-repeat,
-    linear-gradient(90deg, #82ef00, #32970088 8%, transparent 26% 74%, #32970088 92%, #82ef00);
-  mask-image: linear-gradient(transparent 6%, #000 36% 65%, transparent 95%);
-  --strength: calc(.34 + .66 * var(--poison));
-  opacity: var(--strength);
-  transform-origin: bottom;
-  transform: scaleY(calc(.72 + .28 * var(--poison)));
+    linear-gradient(90deg, #679f00, #27740066 8%, transparent 25% 75%, #27740066 92%, #679f00);
+  opacity: calc(.32 + .58 * var(--poison));
+}
+.fs-flow {
+  stroke: #eeffa0;
+  stroke-width: calc(1.7 + 2.3 * var(--poison));
+  stroke-dasharray: 68 492;
+  filter: drop-shadow(0 0 2px #aaff00) drop-shadow(0 0 5px #61ff00);
+  opacity: calc(.38 + .62 * var(--poison));
 }
 .fs-wounded .fs-ailments::after {
   background: url("assets/mesa/cortes.svg") center / 100% 100% no-repeat;
-  --strength: calc(.35 + .65 * var(--wound));
-  opacity: var(--strength);
-  transform-origin: bottom;
-  transform: scaleY(calc(.54 + .46 * var(--wound)));
+  opacity: calc(.42 + .58 * var(--wound));
+}
+.fs-blade {
+  z-index: 1;
+  stroke: #fffae2;
+  stroke-width: 7;
+  stroke-dasharray: 164 600;
+  filter: drop-shadow(0 0 2px #ffec85) drop-shadow(0 0 6px #ff7600);
+  opacity: 0;
 }
 .fs-seat[data-out="true"] {
   border-color: #898989 !important;
@@ -2952,11 +2972,16 @@ body[data-ambient="on"] :is(.btn.primary,.tool-door,.guild-room-door):hover{box-
   font-size: min(30cqh, 20cqw) !important;
 }
 @media (prefers-reduced-motion: no-preference) {
-  body:not(:has([data-ambient-toggle][aria-pressed="false"])) .fs-poisoned .fs-ailments::before {
-    animation: fs-venom calc(4s - var(--poison) * 2s) ease-in-out infinite;
+  body:not(:has([data-ambient-toggle][aria-pressed="false"])) .fs-poisoned .fs-flow {
+    display: block;
+    animation: fs-venom calc(4.4s - var(--poison) * 3.15s) linear infinite;
   }
-  body:not(:has([data-ambient-toggle][aria-pressed="false"])) .fs-wounded .fs-ailments::after {
-    animation: fs-strike calc(5s - var(--wound) * 2.4s) ease-out infinite;
+  body:not(:has([data-ambient-toggle][aria-pressed="false"])) .fs-wounded.fs-hit .fs-blade {
+    display: block;
+    animation: fs-strike .45s ease-out;
+  }
+  body:not(:has([data-ambient-toggle][aria-pressed="false"])) .fs-wounded.fs-hit .fs-ailments::after {
+    animation: fs-ember .85s ease-out;
   }
   body:not(:has([data-ambient-toggle][aria-pressed="false"])) .fs-low .fs-inner::before,
   body:not(:has([data-ambient-toggle][aria-pressed="false"])) .fs-low .fs-inner::after {
@@ -2967,15 +2992,18 @@ body[data-ambient="on"] :is(.btn.primary,.tool-door,.guild-room-door):hover{box-
   }
 }
 @keyframes fs-venom {
-  0%, 100% { opacity: calc(.65 * var(--strength)); translate: 0 4%; }
-  52% { opacity: var(--strength); translate: 0 -4%; }
+  from { stroke-dashoffset: 68; }
+  to { stroke-dashoffset: -492; }
 }
 @keyframes fs-strike {
-  0%, 100% { opacity: calc(.52 * var(--strength)); translate: 0 7%; }
-  8% { opacity: var(--strength); translate: 0 0; }
-  14% { opacity: calc(.8 * var(--strength)); translate: 0 2%; }
-  20% { opacity: var(--strength); translate: 0 0; }
-  72% { opacity: calc(.72 * var(--strength)); translate: 0 0; }
+  0% { stroke-dashoffset: 164; opacity: 0; }
+  12%, 64% { opacity: 1; }
+  100% { stroke-dashoffset: -400; opacity: 0; }
+}
+@keyframes fs-ember {
+  0% { filter: brightness(1); }
+  28% { filter: brightness(2.4) drop-shadow(0 0 5px #ff7400); }
+  100% { filter: brightness(1); }
 }
 /* Uma batida dupla para as duas camadas. Só os vasos avançam para dentro. */
 @keyframes fs-vignette {
