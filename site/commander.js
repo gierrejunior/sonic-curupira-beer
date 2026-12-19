@@ -518,16 +518,23 @@ function initCommander({ storage, escape, unlock }) {
   }
   function combat(seat){
     const p=players[seat],d=modal('Registrar dano de combate'),body=d.querySelector('.commander-dialog-body');
-    body.innerHTML=`<p class="muted">Alvo: ${escape(displayName(null,seat))}</p><form class="combat-form"><label>Origem<select name="source"><option value="">Dano comum (não comandante)</option>${visible().map((_,i)=>[i,i+SECOND].map(j=>`<option value="${j}">${escape(labelFor(j))}</option>`).join('')).join('')}</select></label><label>Dano de combate<input name="amount" type="number" required min="0" max="99999" step="1" value="1"></label><div class="combat-presets" aria-label="Atalhos de dano">${[1,3,5,10,21].map(n=>`<button type="button" class="btn secondary" data-amount="${n}">${n}</button>`).join("")}</div><label>Como o dano afeta o jogador<select name="kind"><option value="normal">Normal / Toxic: reduz vida</option><option value="infect">Infect: dá veneno em vez de reduzir vida</option><option value="tracked">Só contabilizar dano de comandante (vida/veneno já ajustados)</option></select></label><label>Veneno adicional (Toxic)<input name="toxic" type="number" required min="0" max="99999" step="1" value="0"></label><p class="combat-preview" role="status" data-combat-preview></p><p class="muted">Informe o dano que realmente atingiu o jogador e os marcadores efetivos. Dano de comandante é acumulado por carta, inclusive com Infect. Não some o dano à vida duas vezes.</p><button type="submit" class="btn primary">Aplicar dano</button></form>`;
+    body.innerHTML=`<p class="muted">Alvo: ${escape(displayName(null,seat))}</p><form class="combat-form"><label>Origem<select name="source"><option value="">Dano comum (não comandante)</option>${visible().map((_,i)=>[i,i+SECOND].map(j=>`<option value="${j}">${escape(labelFor(j))}</option>`).join('')).join('')}</select></label><label>Dano de combate<input name="amount" type="number" required min="0" max="99999" step="1" value="1"></label><div class="combat-presets" aria-label="Atalhos de dano">${[1,3,5,10,21].map(n=>`<button type="button" class="btn secondary" data-amount="${n}">${n}</button>`).join("")}</div><label>Como o dano afeta o jogador<select name="kind"><option value="normal">Normal / Toxic: reduz vida</option><option value="infect">Infect: dá veneno em vez de reduzir vida</option><option value="tracked">Só contabilizar dano de comandante (vida/veneno já ajustados)</option></select></label><label>Veneno adicional (Toxic)<input name="toxic" type="number" required min="0" max="99999" step="1" value="0"></label><label class="mt-check"><input type="checkbox" name="lifelink"> Vínculo com a vida</label><p class="combat-preview" role="status" data-combat-preview></p><p class="muted">Informe o dano que realmente atingiu o jogador e os marcadores efetivos. Dano de comandante é acumulado por carta, inclusive com Infect. Não some o dano à vida duas vezes.</p><button type="submit" class="btn primary">Aplicar dano</button></form>`;
     const form=body.querySelector('form'),preview=body.querySelector('[data-combat-preview]');
-    function previewDamage(){const f=new FormData(form),n=Math.max(0,Number(f.get('amount'))||0),t=Math.max(0,Number(f.get('toxic'))||0),k=f.get('kind'),src=f.get('source');preview.textContent=`Vida ${k==='normal'?'−'+n:'sem alteração'} · Veneno +${k==='tracked'?0:t+(k==='infect'?n:0)}${src!==''?' · Comandante +'+n:''}`;}
+    function previewDamage() {
+      form.elements.lifelink.disabled = !form.elements.source.value || form.elements.kind.value === "tracked";
+      const f=new FormData(form),n=Math.max(0,Number(f.get('amount'))||0),t=Math.max(0,Number(f.get('toxic'))||0),k=f.get('kind'),src=f.get('source');preview.textContent=`Vida ${k==='normal'?'−'+n:'sem alteração'} · Veneno +${k==='tracked'?0:t+(k==='infect'?n:0)}${src!==''?' · Comandante +'+n:''}${f.has('lifelink')?' · Vínculo +'+n:''}`;}
     form.addEventListener('input',previewDamage);form.addEventListener('change',previewDamage);form.addEventListener('click',e=>{const btn=e.target.closest('[data-amount]');if(btn){form.elements.amount.value=btn.dataset.amount;previewDamage();}});previewDamage();
     form.onsubmit=e=>{e.preventDefault();const f=new FormData(e.target),amount=Number(f.get('amount')),extra=Number(f.get('toxic')),source=f.get('source'),infect=f.get('kind')==='infect',tracked=f.get('kind')==='tracked';if(tracked&&(source===''||extra||!amount)){const input=e.target.elements.namedItem('source');input.setCustomValidity('Selecione um comandante, informe dano positivo e deixe Toxic em zero para apenas contabilizar.');input.reportValidity();input.onchange=()=>input.setCustomValidity('');e.target.elements.namedItem('kind').onchange=()=>input.setCustomValidity('');e.target.elements.namedItem('toxic').oninput=()=>input.setCustomValidity('');e.target.elements.namedItem('amount').oninput=()=>input.setCustomValidity('');return;}if(!Number.isInteger(amount)||amount<0||amount>99999||!Number.isInteger(extra)||extra<0||extra>99999||(!amount&&!extra))return;
-      remember(`${displayName(null,seat)}: ${amount} dano${infect?' (Infect)':tracked?' (só registro)':''}${extra?' + '+extra+' veneno':''}`);
+      const lifelink = source !== "" && !tracked && f.has("lifelink");
+      const attacker = players[Number(source) % SECOND];
+      remember(`${displayName(null,seat)} recebe ${amount} de dano${source !== "" ? " de " + labelFor(Number(source)) : ""}${infect ? " (Infect)" : tracked ? " (só registro)" : ""}${extra ? " + " + extra + " veneno" : ""}${lifelink ? " · vínculo com a vida" : ""}`, source === "" ? null : { source: Number(source) % SECOND, damage: amount, poison: tracked ? 0 : extra + (infect ? amount : 0) });
+      if (lifelink) attacker.vida += amount;
+
       if(source!==''&&amount)p.dano[source]=(p.dano[source]||0)+amount;
       if(!tracked){if(!infect)p.vida-=amount;p.veneno+=extra+(infect?amount:0);}d.close();draw();save();grid.querySelector(`[data-seat="${seat}"] [data-combat]`)?.focus({preventScroll:true});unlock('life');};d.showModal();
   }
 
+  let tools;
   const history = commanderHistory(saved?.history);
   const undo = document.querySelector("#undo-life");
   const undoVictory = document.querySelector("#undo-kingdom-victory");
@@ -541,9 +548,9 @@ function initCommander({ storage, escape, unlock }) {
     }
     if(!items.length){const li=document.createElement('li');li.textContent='Nenhum ajuste disponível para desfazer.';historyList.append(li);}
   }
-  function remember(label){
+  function remember(label, hit){
     const checkpoint={};document.dispatchEvent(new CustomEvent('commander-checkpoint',{detail:checkpoint}));
-    history.push({players,count:Number(select.value),label,kingdoms:checkpoint.kingdoms??null});
+    history.push({ journal: tools?.before(label, hit), players,count:Number(select.value),label,kingdoms:checkpoint.kingdoms??null});
   }
   function clearHistory(){history.clear();refreshHistory();}
   const visible = () => players.slice(0, Number(select.value));
@@ -579,6 +586,7 @@ function initCommander({ storage, escape, unlock }) {
       new CustomEvent("commander-statechange", { detail: currentState() }),
     );
   const save = () => {
+    tools?.record();
     if (!storage.set("commander", { v: 2, count: Number(select.value), players, history: history.list() })) {
       announcement.textContent = "O navegador não conseguiu salvar a partida.";
     }
@@ -675,7 +683,7 @@ function initCommander({ storage, escape, unlock }) {
     if (!delta) return;
     if(key!=='vida' && previousValue+delta<0)return;
     const label=key==='vida'?'vida':key==='veneno'?'veneno':'dano de '+labelFor(Number(key.slice(5)));
-    remember(`${displayName(null,seat)}: ${delta>0?'+':''}${delta} ${label}`);
+    remember(`${displayName(null,seat)}: ${delta>0?'+':''}${delta} ${label}`, key.startsWith("dano-") ? { source: Number(key.slice(5)) % SECOND, damage: delta } : null);
     if (key.startsWith("dano-")) {
       const source = key.slice(5);
       const previous = player.dano[source] || 0;
@@ -704,10 +712,10 @@ function initCommander({ storage, escape, unlock }) {
     clearHistory();
     document.dispatchEvent(new Event("commander-reset"));
     players.forEach((player, seat) =>
-      Object.assign(player, newPlayer(seat), { nome: player.nome, ...profile(player,seat) }),
+      Object.assign(player, newPlayer(seat), { vida: tools?.initial() || 40, nome: player.nome, ...profile(player,seat) }),
     );
     draw();
-    announcement.textContent = "Partida reiniciada com 40 pontos de vida.";
+    announcement.textContent = "Partida reiniciada com " + players[0].vida + " pontos de vida.";
     save();
   };
   function setRoster(names) {
@@ -750,7 +758,8 @@ function initCommander({ storage, escape, unlock }) {
   }
   function undoAction(){
     const previous=history.pop();if(!previous)return;
-    select.value=String(previous.count);
+    tools?.restore(previous.journal);
+    select.value = String(previous.count);
     for(let i=0;i<SEATS;i++)players[i]={...previous.players[i],...profile(players[i],i)};
     document.dispatchEvent(new CustomEvent('commander-restore',{detail:previous.kingdoms}));
     draw();save();announceRoster();
@@ -770,6 +779,22 @@ function initCommander({ storage, escape, unlock }) {
     document.dispatchEvent(new CustomEvent("commander-swapped", { detail: { a, b } }));
     clearHistory();draw();save();announceRoster();announcement.textContent=`${displayName(null,b)} e ${displayName(null,a)} trocaram de lugar.`;});
   refreshHistory();draw();
+  tools = window.initTableTools?.({
+    storage, escape, visible, currentState, profile,
+    change(label, update, hit) {
+      remember(label, hit);
+      update();
+      draw();
+      save();
+    },
+    applyProfile(seat, preset) {
+      clearHistory();
+      Object.assign(players[seat], profile(preset, seat), {nome: preset.nome});
+      draw();
+      save();
+      announceRoster();
+    }
+  });
   return {
     count: () => Number(select.value),
     names: () => players.map(displayName),

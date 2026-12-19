@@ -183,4 +183,14 @@ Em **Personalizar jogador**, toque em **Ver todos** ou digite o nome em portugu�
 
 Para reenquadrar a ilustração, toque no nome do jogador, abra a personalização e escolha **Ajustar arte**. Arraste a imagem na prévia com a vida visível. Use dois dedos ou o controle de zoom e, para ajustes precisos, as setas do teclado ou os controles de posição. Toque em **Aplicar** e em **Salvar jogador**. Cada parceiro mantém seu próprio enquadramento neste dispositivo.
 
-O som de impacto toca a partir de 10 pontos de dano ou perda de vida em sequência. Use **⋯ → Som de impacto** para silenciar no dispositivo. O som original fica disponível offline. Na tela de dano, toque na metade direita ou esquerda de cada comandante para somar ou tirar 1. Segure para ajustar de 10 em 10. A vida acompanha o ajuste e o dano nunca fica abaixo de zero.
+O som de impacto toca a partir de 10 pontos de dano ou perda de vida em sequência. Use **⋯ → Sons da mesa** para silenciar no dispositivo. O som original fica disponível offline. Na tela de dano, toque na metade direita ou esquerda de cada comandante para somar ou tirar 1. Segure para ajustar de 10 em 10. A vida acompanha o ajuste e o dano nunca fica abaixo de zero.
+
+### Ações de Commander
+
+Abra **⋯ → Ações da mesa** para aplicar dano, drenar, iniciar turnos ou sortear um oponente. Arraste um nome até o alvo para preparar dano de comandante. O efeito só vale depois de tocar em **Aplicar**. Toque no nome e em **Ações e perfis** para salvar um deck com a arte ajustada ou usar recursos e aventuras. Cada parceiro tem seu próprio imposto.
+
+Em **⋯ → Nova partida**, escolha a vida inicial. Em **Histórico e resultados**, abra o resumo para escolher o vencedor, guardar o resultado e compartilhar a imagem. O diário em andamento e os decks ficam no armazenamento local. Partidas anteriores ficam no IndexedDB deste navegador. Os reconhecimentos são calculados sobre as ações registradas. Danos e veneno sem origem identificada não dão crédito a um atacante.
+
+Planos, esquemas e masmorras usam a internet para consultar o Scryfall. Mova a peça da masmorra tocando na sala. Os efeitos das cartas são resolvidos pelos jogadores. A mesa normal e os marcadores funcionam offline depois da instalação.
+
+Para validar os recursos em 320, 390 e 1440 px, execute `python3 backend/test_table_tools.py` com Playwright e Chromium. Depois de sincronizar os arquivos de `site/` com a versão pública, preserve os dois HTMLs distintos e execute `python3 tools/build_pwa.py`.

@@ -20,7 +20,7 @@
   let audio, playing;
   function soundButton() {
     const button = $('[data-fs="sound"]', overlay);
-    button.textContent = "Som de impacto (10+) · " + (soundOn ? "Ligado" : "Desligado");
+    button.textContent = "Sons da mesa · " + (soundOn ? "Ligado" : "Desligado");
     button.setAttribute("aria-pressed", String(soundOn));
   }
   // Arquivo local pré-carregado. Só abra o contexto de áudio em uma interação.
@@ -70,11 +70,11 @@
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
   // Contadores extras (não existem no contador principal): guardados neste aparelho por lugar.
-  const freshExtras = () => ({ tax: {}, energy: {}, exp: {}, monarch: -1, initiative: -1 });
+  const freshExtras = () => ({ tax: {}, tax2: {}, energy: {}, exp: {}, monarch: -1, initiative: -1 });
   let extras = (() => { try { return { ...freshExtras(), ...JSON.parse(localStorage.getItem(EXTRA_KEY) || "{}") }; } catch { return freshExtras(); } })();
   const saveExtras = () => { try { localStorage.setItem(EXTRA_KEY, JSON.stringify(extras)); } catch {} };
   document.addEventListener("commander-swapped", ({ detail: { a, b } }) => {
-    for (const key of ["tax", "energy", "exp"]) {
+    for (const key of ["tax", "tax2", "energy", "exp"]) {
       const values = extras[key];
       [values[a], values[b]] = [values[b] ?? 0, values[a] ?? 0];
     }
@@ -149,7 +149,7 @@
       <button type="button" data-fs="rotate" aria-label="Alternar lugares em volta da mesa ou todos de frente" title="Girar lugares"><span aria-hidden="true">⟳</span></button>
       <button type="button" data-fs="more" aria-expanded="false" aria-label="Mais opções" title="Mais"><span aria-hidden="true">⋯</span></button>
       <button type="button" data-fs="exit" aria-label="Fechar mesa" title="Sair"><span aria-hidden="true">✕</span></button>
-      <div class="fs-swap-hint" role="status" hidden>Escolha o novo lugar <button type="button" data-swap-cancel>Cancelar</button></div><div class="fs-menu" hidden><p class="fs-wake" role="status"></p><div class="fs-count" role="group" aria-label="Número de jogadores"><span>Jogadores</span><button type="button" data-fs="count-minus" aria-label="Menos um jogador">−</button><b data-count-label aria-live="polite"></b><button type="button" data-fs="count-plus" aria-label="Mais um jogador">+</button></div><button type="button" data-fs="sound"></button><button type="button" data-fs="head-menu" class="fs-head-item">Cabeceira (lugar largo): <b data-head-label>em cima</b></button><button type="button" data-fs="reset">Nova partida (vida 40)</button><button type="button" data-fs="exit">Fechar mesa</button></div>
+      <div class="fs-swap-hint" role="status" hidden>Escolha o novo lugar <button type="button" data-swap-cancel>Cancelar</button></div><div class="fs-menu" hidden><button type="button" data-fs="tools">✦ Ações da mesa</button><button type="button" data-fs="log">Histórico e resultados</button><p class="fs-wake" role="status"></p><div class="fs-count" role="group" aria-label="Número de jogadores"><span>Jogadores</span><button type="button" data-fs="count-minus" aria-label="Menos um jogador">−</button><b data-count-label aria-live="polite"></b><button type="button" data-fs="count-plus" aria-label="Mais um jogador">+</button></div><button type="button" data-fs="sound"></button><button type="button" data-fs="head-menu" class="fs-head-item">Cabeceira (lugar largo): <b data-head-label>em cima</b></button><button type="button" data-fs="reset">Nova partida</button><button type="button" data-fs="exit">Fechar mesa</button></div>
     </nav>`;
 
   function build() {
@@ -160,6 +160,12 @@
     overlay.setAttribute("aria-label", "Mesa em tela cheia");
     overlay.innerHTML = '<div class="fs-seats"></div><div class="fs-dmg-layer" hidden><div class="fs-dmg" role="dialog" aria-label="Dano de comandante"></div></div>';
     document.body.append(overlay);
+    window.tableTools?.attach(overlay, {
+      elapsed, watchHit, sound: () => soundOn, closeSheets, paused: () => clock?.paused,
+      extras: () => extras,
+      setExtras: previous => { extras = previous; saveExtras(); },
+      swapping: () => swapFrom !== null
+    });
     overlay.addEventListener("pointerdown", press);
     overlay.addEventListener("click", click);
     overlay.addEventListener("animationend", (e) => {
@@ -380,6 +386,7 @@
     const list = [];
     if (poison) list.push(`<span class="fs-poison ${poison >= 8 ? "hot" : ""}">☠ ${poison}</span>`);
     if (extras.tax[i]) list.push(`<span>⛁ ${extras.tax[i]}</span>`);
+    if (extras.tax2[i]) list.push(`<span>⛁₂ ${extras.tax2[i]}</span>`);
     if (extras.energy[i]) list.push(`<span>⚡ ${extras.energy[i]}</span>`);
     if (extras.exp[i]) list.push(`<span>✦ ${extras.exp[i]}</span>`);
     return list.join("");
@@ -538,7 +545,7 @@
   function fillSheet(i, refresh) {
     const el = seatEl(i), sheet = overlay?.querySelector(`.fs-seat[data-i="${i}"] .fs-sheet`);
     if (!el || !sheet) return;
-    const value = key => ["tax", "energy", "exp"].includes(key) ? (extras[key][i] || 0) : num(el, key);
+    const value = key => ["tax", "tax2", "energy", "exp"].includes(key) ? (extras[key][i] || 0) : num(el, key);
     if (refresh) {
       sheet.querySelectorAll("[data-sv]").forEach(o => { o.textContent = value(o.dataset.sv); });
       sheet.querySelectorAll("[data-toggle]").forEach(b => b.setAttribute("aria-pressed", String(extras[b.dataset.toggle] === i)));
@@ -559,12 +566,13 @@
         ${n > 1 ? `<button type="button" class="fs-sheet-dmg" data-dmg-open>⚔ Dano de comandante recebido <small>tocar em quem causou</small></button>` : ""}
         <p class="fs-sheet-sub">Marcadores</p>
         ${row("veneno", "☠ Veneno", num(el, "veneno"), 10)}
-        ${row("tax", "⛁ Imposto de comandante", value("tax"), 0, 2, "ex")}
+        ${row("tax", partnered(i) ? "⛁ Imposto 1" : "⛁ Imposto de comandante", value("tax"), 0, 2, "ex")}
+        ${partnered(i) ? row("tax2", "⛁ Imposto 2", value("tax2"), 0, 2, "ex") : ""}
         ${row("energy", "⚡ Energia", value("energy"), 0, 1, "ex")}
         ${row("exp", "✦ Experiência", value("exp"), 0, 1, "ex")}
         <div class="fs-toggles"><button type="button" data-toggle="monarch" aria-pressed="${extras.monarch === i}">♛ Monarca</button><button type="button" data-toggle="initiative" aria-pressed="${extras.initiative === i}">⚑ Iniciativa</button></div>
       </div>
-      <div class="fs-sheet-actions"><button type="button" data-open="combat">⚔ Combate · tóxico · infectar</button><button type="button" data-open="profile">🎨 Cor, membro e comandante</button><button type="button" data-swap-start>⇄ Trocar de lugar</button></div>`;
+      <div class="fs-sheet-actions"><button type="button" data-fs-player>✦ Ações e perfis</button><button type="button" data-open="combat">⚔ Combate · tóxico · infectar</button><button type="button" data-open="profile">🎨 Cor, membro e comandante</button><button type="button" data-swap-start>⇄ Trocar de lugar</button></div>`;
   }
   function openSheet(i) {
     closeSheets();
@@ -660,17 +668,27 @@
       requestAnimationFrame(() => fillSheet(i, true));
       return true;
     }
+    if (e.target.closest("[data-fs-player]")) {
+      closeSheets();
+      window.tableTools.show("player", i);
+      return true;
+    }
     const ex = e.target.closest("[data-ex]");
     if (ex) {
       const key = ex.dataset.ex;
-      extras[key][i] = Math.max(0, (extras[key][i] || 0) + Number(ex.dataset.sd));
+      const value = Math.max(0, (extras[key][i] || 0) + Number(ex.dataset.sd));
+      if (value === (extras[key][i] || 0)) return true;
+      const label = ex.closest(".fs-row").querySelector(".fs-row-label").textContent;
+      window.tableTools.extra(i, label + " · " + value, () => { extras[key][i] = value; });
       saveExtras(); fillSheet(i, true); sync(); navigator.vibrate?.(8);
       return true;
     }
     const tg = e.target.closest("[data-toggle]");
     if (tg) {
       const key = tg.dataset.toggle;
-      extras[key] = extras[key] === i ? -1 : i;
+      if (extras[key] !== i) window.tableTools?.transfer(key, extras[key], i);
+      const next = extras[key] === i ? -1 : i;
+      window.tableTools.extra(i, tg.textContent + (next < 0 ? " removido" : ""), () => { extras[key] = next; });
       saveExtras(); fillSheet(i, true); sync();
       return true;
     }
@@ -787,7 +805,8 @@
   function fmt(ms) { const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, r = s % 60; return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(r).padStart(2, "0"); }
   function elapsed() { return clock ? (clock.paused ? clock.acc : clock.acc + Date.now() - clock.since) : 0; }
   function startClock() { if (!clock) { clock = { acc: 0, since: Date.now(), paused: false }; saveClock(); } clearInterval(clockTimer); clockTimer = setInterval(tickClock, 1000); tickClock(); }
-  function tickClock() { const b = overlay && $(".fs-clock", overlay); if (!b) return; b.textContent = fmt(elapsed()); b.classList.toggle("paused", Boolean(clock?.paused)); }
+  function tickClock() {
+    window.tableTools?.tick(); const b = overlay && $(".fs-clock", overlay); if (!b) return; b.textContent = fmt(elapsed()); b.classList.toggle("paused", Boolean(clock?.paused)); }
   function toggleClock() { if (!clock) return startClock(); if (clock.paused) { clock.since = Date.now(); clock.paused = false; } else { clock.acc = elapsed(); clock.paused = true; } saveClock(); tickClock(); }
 
   function click(e) {
@@ -820,7 +839,7 @@
     if (act === "head-menu") { headBottom = !headBottom; localStorage.setItem(HEAD_KEY, headBottom ? "bottom" : "top"); render(); return; }
     if (act === "head") { headBottom = !headBottom; localStorage.setItem(HEAD_KEY, headBottom ? "bottom" : "top"); render(); }
     if (act === "rotate") { rotate = !rotate; localStorage.setItem(ROT_KEY, rotate ? "on" : "off"); render(); }
-    if (act === "reset") document.getElementById("reset-life")?.click();
+    if (["tools", "log", "reset"].includes(act)) window.tableTools.show(act);
 
     if (act === "exit") close();
   }
@@ -846,6 +865,7 @@
     clearInterval(clockTimer);
     finishHit = null;
     dmgSeat = -1;
+    window.tableTools?.detach();
     overlay.remove();
     overlay = null;
     document.body.classList.remove("fs-table-open");

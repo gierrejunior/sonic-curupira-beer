@@ -39,6 +39,8 @@
 !/site/guild.css
 !/site/app.js
 !/site/fullscreen-table.js
+!/site/table-tools.js
+!/site/table-tools.css
 !/site/table-mode.js
 !/site/session-tools.js
 !/site/vivo.js
