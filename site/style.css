@@ -2909,7 +2909,7 @@ body[data-ambient="on"] :is(.btn.primary,.tool-door,.guild-room-door):hover{box-
 .fs-icons span.fs-poison { color: #c5ff86; padding: 0 5px; }
 .fs-icons .fs-swords:has(b) { color: #ffda87; }
 .fs-icons .fs-poison.hot, .fs-icons .fs-swords.hot { text-decoration: underline; }
-.fs-flow, .fs-blade {
+.fs-flow {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -2924,27 +2924,98 @@ body[data-ambient="on"] :is(.btn.primary,.tool-door,.guild-room-door):hover{box-
 .fs-poisoned .fs-ailments::before {
   background:
     url("assets/mesa/veneno.svg") center / 100% 100% no-repeat,
-    linear-gradient(90deg, #679f00, #27740066 8%, transparent 25% 75%, #27740066 92%, #679f00);
+    linear-gradient(90deg, #417800, #1b500055 8%, transparent 25% 75%, #1b500055 92%, #417800);
   opacity: calc(.32 + .58 * var(--poison));
 }
+/* Cada padrão soma 320 unidades. As três faixas terminam na mesma gota. */
 .fs-flow {
-  stroke: #eeffa0;
-  stroke-width: calc(1.7 + 2.3 * var(--poison));
-  stroke-dasharray: 68 492;
-  filter: drop-shadow(0 0 2px #aaff00) drop-shadow(0 0 5px #61ff00);
-  opacity: calc(.38 + .62 * var(--poison));
+  filter: drop-shadow(0 0 2px #8cff00) drop-shadow(0 0 5px #35f400);
+  opacity: calc(.74 + .26 * var(--poison));
+}
+.fs-trail {
+  stroke: #41f600;
+  stroke-width: 7;
+  stroke-dasharray: 0 235 85 0;
+  opacity: .65;
+}
+.fs-stream {
+  stroke: #baff00;
+  stroke-width: 11;
+  stroke-dasharray: 0 279 41 0;
+}
+.fs-drop {
+  stroke: #dbff43;
+  stroke-width: calc(16 + 7 * var(--poison));
+  stroke-dasharray: 2 318;
+}
+.fs-glint {
+  stroke: white;
+  stroke-width: 10;
+  stroke-dasharray: 1 319;
+}
+/* A ponta da espada, as faíscas e o centro da fratura compartilham a posição. */
+.fs-ailments {
+  --impact-x: 18%;
+  --impact-y: 80%;
 }
 .fs-wounded .fs-ailments::after {
   background: url("assets/mesa/cortes.svg") center / 100% 100% no-repeat;
-  opacity: calc(.42 + .58 * var(--wound));
+  transform-origin: var(--impact-x) var(--impact-y);
+  transform: scale(calc(.54 + .46 * var(--wound)));
+  opacity: calc(.48 + .52 * var(--wound));
+}
+.fs-impact {
+  display: none;
+  position: absolute;
+  z-index: 1;
+  left: var(--impact-x);
+  top: var(--impact-y);
+  width: 0;
+  height: 0;
 }
 .fs-blade {
-  z-index: 1;
-  stroke: #fffae2;
-  stroke-width: 7;
-  stroke-dasharray: 164 600;
-  filter: drop-shadow(0 0 2px #ffec85) drop-shadow(0 0 6px #ff7600);
-  opacity: 0;
+  position: absolute;
+  bottom: 0;
+  height: min(68cqh, 43cqw);
+  aspect-ratio: 2 / 5;
+  background: url("assets/mesa/espada.svg") center bottom / contain no-repeat;
+  transform-origin: bottom;
+  filter: drop-shadow(0 2px 3px #000b) drop-shadow(0 0 5px #ffb32c);
+}
+.fs-flash {
+  position: absolute;
+  width: 50cqmin;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff 3%, #ffed89 12%, #ff76007a 42%, transparent);
+}
+.fs-sparks i {
+  position: absolute;
+  height: 6cqmin;
+  width: max(2px, .85cqmin);
+  border-radius: 100%;
+  background: linear-gradient(#fff, #ffc341, transparent);
+  box-shadow: 0 0 5px #ff6700;
+  transform-origin: top;
+}
+.fs-sparks i:nth-child(even) { --distance: -26cqmin; }
+.fs-hit-total {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: .15em;
+  padding: .18em .35em;
+  border-radius: .45em;
+  border: 1px solid #ffb453;
+  color: #ffe5a5;
+  background: #331004f5;
+  box-shadow: 0 0 10px #ff660077;
+  font: 800 clamp(12px, 8cqmin, 32px)/1 var(--sans);
+}
+.fs-hit-total .fs-swords-icon { width: 1em; height: 1em; }
+@container (width < 255px) {
+  .fs-hit-total { top: -15cqh; }
+  .fs-hit-total .fs-swords-icon { display: none; }
 }
 .fs-seat[data-out="true"] {
   border-color: #898989 !important;
@@ -2974,15 +3045,16 @@ body[data-ambient="on"] :is(.btn.primary,.tool-door,.guild-room-door):hover{box-
 @media (prefers-reduced-motion: no-preference) {
   body:not(:has([data-ambient-toggle][aria-pressed="false"])) .fs-poisoned .fs-flow {
     display: block;
-    animation: fs-venom calc(4.4s - var(--poison) * 3.15s) linear infinite;
+    animation: fs-venom calc(2.5s - var(--poison) * 1.45s) linear infinite;
   }
-  body:not(:has([data-ambient-toggle][aria-pressed="false"])) .fs-wounded.fs-hit .fs-blade {
-    display: block;
-    animation: fs-strike .45s ease-out;
-  }
+  body:not(:has([data-ambient-toggle][aria-pressed="false"])) .fs-wounded.fs-hit .fs-impact { display: block; }
   body:not(:has([data-ambient-toggle][aria-pressed="false"])) .fs-wounded.fs-hit .fs-ailments::after {
-    animation: fs-ember .85s ease-out;
+    animation: fs-ember 1.28s ease-out;
   }
+  .fs-hit .fs-blade { animation: fs-strike 1.04s both; }
+  .fs-hit .fs-flash { animation: fs-flash .42s .32s ease-out both; }
+  .fs-hit .fs-sparks i { animation: fs-spark .55s .32s ease-out both; }
+  .fs-hit .fs-hit-total { animation: fs-impact-total 1.26s .49s both; }
   body:not(:has([data-ambient-toggle][aria-pressed="false"])) .fs-low .fs-inner::before,
   body:not(:has([data-ambient-toggle][aria-pressed="false"])) .fs-low .fs-inner::after {
     animation: fs-vignette calc(2.6s - var(--danger) * 1.35s) ease-in-out infinite;
@@ -2992,18 +3064,36 @@ body[data-ambient="on"] :is(.btn.primary,.tool-door,.guild-room-door):hover{box-
   }
 }
 @keyframes fs-venom {
-  from { stroke-dashoffset: 68; }
-  to { stroke-dashoffset: -492; }
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -320; }
 }
 @keyframes fs-strike {
-  0% { stroke-dashoffset: 164; opacity: 0; }
-  12%, 64% { opacity: 1; }
-  100% { stroke-dashoffset: -400; opacity: 0; }
+  0% { opacity: 0; transform: translate(76%, -64%) rotate(55deg); }
+  13% { opacity: 1; transform: translate(42%, -42%) rotate(41deg); animation-timing-function: ease-in; }
+  31% { transform: translateX(-50%) rotate(9deg); }
+  39% { transform: translateX(-50%) rotate(17deg); }
+  56% { transform: translateX(-50%) rotate(14deg); opacity: 1; }
+  100% { opacity: 0; transform: translate(0, -60%) rotate(24deg); }
 }
 @keyframes fs-ember {
-  0% { filter: brightness(1); }
-  28% { filter: brightness(2.4) drop-shadow(0 0 5px #ff7400); }
+  0%, 25% { clip-path: circle(var(--old-crack) at var(--impact-x) var(--impact-y)); }
+  30% { filter: brightness(2.8) drop-shadow(0 0 6px #ff8300); }
+  46%, 100% { clip-path: circle(50% at var(--impact-x) var(--impact-y)); }
   100% { filter: brightness(1); }
+}
+@keyframes fs-flash {
+  from { opacity: 1; transform: translate(-50%, -50%) scale(.3); }
+  to { opacity: 0; transform: translate(-50%, -50%) scale(1.4); }
+}
+@keyframes fs-spark {
+  from { transform: rotate(var(--angle)) scaleY(.3); opacity: 0; }
+  18% { opacity: 1; }
+  to { transform: rotate(var(--angle)) translateY(var(--distance, -39cqmin)) scaleY(1.5); opacity: 0; }
+}
+@keyframes fs-impact-total {
+  0% { transform: translate(-50%, 10%) scale(.7); opacity: 0; }
+  18%, 75% { transform: translate(-50%, -58%); opacity: 1; }
+  100% { transform: translate(-50%, -100%); opacity: 0; }
 }
 /* Uma batida dupla para as duas camadas. Só os vasos avançam para dentro. */
 @keyframes fs-vignette {

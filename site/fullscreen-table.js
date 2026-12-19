@@ -116,7 +116,7 @@
     overlay.addEventListener("pointerdown", press);
     overlay.addEventListener("click", click);
     overlay.addEventListener("animationend", (e) => {
-      if (e.animationName === "fs-ember") e.target.closest(".fs-seat")?.classList.remove("fs-hit");
+      if (e.animationName === "fs-impact-total") e.target.closest(".fs-seat")?.classList.remove("fs-hit");
     });
     overlay.addEventListener("contextmenu", e => e.preventDefault());
     overlay.addEventListener("input", rename);
@@ -138,11 +138,19 @@
       <div class="fs-inner">
         <div class="fs-ailments" aria-hidden="true">
           <svg class="fs-flow" viewBox="0 0 1000 600" preserveAspectRatio="none" focusable="false">
-            <use href="assets/mesa/veneno.svg#fluxo"/>
+            <use class="fs-trail" href="assets/mesa/veneno.svg#fluxo"/>
+            <use class="fs-stream" href="assets/mesa/veneno.svg#fluxo"/>
+            <use class="fs-drop" href="assets/mesa/veneno.svg#fluxo"/>
+            <use class="fs-glint" href="assets/mesa/veneno.svg#fluxo"/>
           </svg>
-          <svg class="fs-blade" viewBox="0 0 1000 600" preserveAspectRatio="none" focusable="false">
-            <use href="assets/mesa/cortes.svg#golpe"/>
-          </svg>
+          <div class="fs-impact">
+            <span class="fs-blade"></span>
+            <span class="fs-flash"></span>
+            <span class="fs-sparks">
+              ${[-78, -51, -22, 12, 40, 67, 104, 149].map((a) => `<i style="--angle:${a}deg"></i>`).join("")}
+            </span>
+            <span class="fs-hit-total">${SWORDS}<b></b></span>
+          </div>
         </div>
         <button type="button" class="fs-name" data-sheet><span class="fs-badges" aria-hidden="true"></span><span class="fs-name-text"></span></button>
         <button type="button" class="fs-stay" hidden>
@@ -317,7 +325,12 @@
     seat.classList.remove("fs-hit");
     return () => {
       if (!seat.isConnected || player()?.dataset.eliminated !== "false") return;
-      if (damage().some(el => Number(el.textContent) > (before.get(el.dataset.value) || 0))) {
+      // Total do golpe, independente do máximo de uma única origem usado para a derrota.
+      const received = damage().reduce((sum, el) =>
+        sum + Math.max(0, Number(el.textContent) - (before.get(el.dataset.value) || 0)), 0);
+      if (received) {
+        seat.style.setProperty("--old-crack", [...before.values()].some(Boolean) ? "50%" : "0%");
+        $(".fs-hit-total b", seat).textContent = "+" + received;
         seat.classList.add("fs-hit");
       }
     };

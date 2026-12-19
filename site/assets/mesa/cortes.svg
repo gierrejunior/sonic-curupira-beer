@@ -1,32 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1000 600" preserveAspectRatio="none">
   <defs>
-    <linearGradient id="rim" x1="0" y1="1" x2=".95" y2=".1">
-      <stop stop-color="#bb330f"/>
-      <stop offset=".36" stop-color="#ff9b39"/>
-      <stop offset=".63" stop-color="#fdda89"/>
-      <stop offset="1" stop-color="#d76528"/>
-    </linearGradient>
-    <filter id="ember" x="-25%" y="-25%" width="150%" height="160%">
-      <feGaussianBlur stdDeviation="6"/>
-    </filter>
-    <g id="wounds">
-      <path d="M52 609Q115 568 170 520L163 519 186 509 196 497 193 504Q264 451 346 367L266 457 276 451 225 498 213 520 215 509 175 548 184 532Q124 585 86 610Z"/>
-      <path d="M147 611L209 557 210 550 218 549 289 474 245 533 251 529 225 552 211 575 212 566 174 612Z"/>
-      <path d="M21 569L83 522 88 514 93 515 212 419 149 483 152 476 113 516 117 506 88 532Z"/>
+    <!-- Impacto em 18% da largura e 80% da altura do quadro. -->
+    <g id="fendas" fill="none" stroke-linejoin="bevel">
+      <path stroke-width="8" d="M-8 549 51 533 64 507 99 512 124 491 180 480 149 525 147 545 98 570 72 611M180 480 205 504 249 520 249 542 305 565 323 589 390 612"/>
+      <path stroke-width="5" d="M-8 410 20 429 61 421 109 456 159 461 180 480 225 465 246 434 299 436 310 410 362 392M180 480 169 426 127 409 121 375 90 369 60 311 25 290M180 480 197 541 172 573 168 610"/>
+      <path stroke-width="2.6" d="M64 507 33 495 0 500M109 456 83 467 49 454 12 459M127 409 93 397 61 421M121 375 139 357 121 320 135 285M90 369 40 354 -7 309M149 525 128 521 85 558 53 561M147 545 172 573M249 520 287 512 318 542 388 539 475 604M246 434 239 401 271 367M225 465 253 483 295 458 345 471 393 451M305 565 318 542M249 542 231 587 249 603M99 512 83 467M51 533 18 576"/>
     </g>
-    <g id="edge">
-      <use xlink:href="#wounds" fill="#74200a" stroke="#8c1806" stroke-width="17" filter="url(#ember)"/>
-      <use xlink:href="#wounds" fill="#60120b" stroke="url(#rim)" stroke-width="2.5"/>
-      <path fill="#23050b" d="M64 608 170 524 158 541 242 466 221 495 279 440 183 539 187 528 82 607ZM153 615 210 559 264 506 162 617ZM63 543 160 462 104 515Z"/>
-      <path fill="#ffbb5a" d="M108 570 168 519 151 537 163 530ZM191 507 279 433 247 464ZM200 568 238 528 218 553ZM70 534 110 501 95 518Z"/>
-    </g>
-    <!-- Trajetórias do golpe. O brilho percorre os cortes da ponta até a borda. -->
-    <path id="tracks" d="M346 367Q194 520 64 610M289 474Q224 555 155 615M212 419Q129 495 21 569"/>
-    <g id="golpe">
-      <use xlink:href="#tracks"/>
-      <use xlink:href="#tracks" transform="translate(1000 0) scale(-1 1)"/>
-    </g>
+    <filter id="brasas" x="-15%" y="-15%" width="130%" height="130%"><feGaussianBlur stdDeviation="6"/></filter>
+    <radialGradient id="fogo" gradientUnits="userSpaceOnUse" cx="180" cy="480" r="285">
+      <stop stop-color="#fffbc1"/><stop offset=".25" stop-color="#ffbc40"/>
+      <stop offset=".6" stop-color="#ff5c12"/><stop offset="1" stop-color="#731708"/>
+    </radialGradient>
   </defs>
-  <use xlink:href="#edge"/>
-  <use xlink:href="#edge" transform="translate(1000 0) scale(-1 1)"/>
+  <use xlink:href="#fendas" stroke="#ff5900" filter="url(#brasas)"/>
+  <use xlink:href="#fendas" stroke="#23060a"/>
+  <use xlink:href="#fendas" stroke="url(#fogo)" transform="translate(-2 -3)"/>
+  <path fill="#ffdd67" d="M180 450 187 473 227 465 193 486 204 505 178 490 154 516 167 486 132 491 167 475Z"/>
+  <path fill="#3b120c" d="M180 461 187 480 200 478 184 490 165 483Z"/>
 </svg>

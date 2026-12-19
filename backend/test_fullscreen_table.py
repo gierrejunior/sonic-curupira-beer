@@ -100,6 +100,7 @@ with tempfile.TemporaryDirectory() as tmp:
    seat(0).locator('.fs-side').tap()
    page.locator('.fs-dmg-layer [data-dk="1"][data-dd="1"]').tap()
    page.locator('.fs-dmg-done').tap()
+   expect(seat(0).locator('.fs-hit-total b')).to_have_text('+1')
    expect(seat(0).locator('.fs-blade')).to_have_css('animation-name','fs-strike')
    expect(seat(0).locator('.fs-blade')).to_be_hidden()
    page.locator('.fs-bar>[data-fs="undo"]').click()

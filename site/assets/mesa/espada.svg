@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 160 400">
+  <defs>
+    <linearGradient id="ouro" x1="0" y1="0" x2=".3" y2="1">
+      <stop stop-color="#fff8cb"/><stop offset=".18" stop-color="#eca946"/>
+      <stop offset=".46" stop-color="#ffed96"/><stop offset=".73" stop-color="#bb6023"/>
+      <stop offset="1" stop-color="#592609"/>
+    </linearGradient>
+    <linearGradient id="aco">
+      <stop stop-color="#fffcf3"/><stop offset=".14" stop-color="#ecfaff"/>
+      <stop offset=".2" stop-color="#659ac0"/><stop offset=".49" stop-color="#e3f5ff"/>
+      <stop offset=".5" stop-color="#284166"/><stop offset=".8" stop-color="#668ab5"/>
+      <stop offset=".84" stop-color="#bcd4f4"/><stop offset="1" stop-color="#fbfdff"/>
+    </linearGradient>
+    <path id="asa" d="M78 106Q50 104 29 90L3 70 10 103 30 118 22 120Q47 136 79 133L75 118Z"/>
+    <g id="guarda" stroke-linejoin="round">
+      <use xlink:href="#asa" fill="url(#ouro)" stroke="#542712" stroke-width="4"/>
+      <path fill="#ffe09b" d="M6 74Q34 97 72 108L62 113 22 94 19 104Z"/>
+      <path fill="#783414" d="M19 98L66 115 53 118 59 122 42 118Z"/>
+      <path fill="#fff6be" d="M28 120L63 123 68 127 44 125Z"/>
+    </g>
+  </defs>
+  <path d="M55 121H105L108 161 102 175 99 337 80 398 61 337 58 175 52 161Z" fill="url(#aco)" stroke="#15223b" stroke-width="3"/>
+  <path d="M58 170L64 332 80 392 71 330 68 182Z" fill="white"/>
+  <path d="M80 384L73 191 80 173 87 191Z" fill="#273752"/>
+  <path d="M80 184L77 197 80 204 83 197ZM80 216V311" stroke="#90feff" stroke-width="2" fill="#fff"/>
+  <path d="M80 4L98 20 90 35 91 103H69L70 35 62 20Z" fill="url(#ouro)" stroke="#43190c" stroke-width="4"/>
+  <path fill="#301832" d="M72 32H88V100H72Z"/>
+  <path d="M70 42L90 49M70 55L90 62M70 68L90 75M70 81L90 88" stroke="#edb251" stroke-width="5"/>
+  <use xlink:href="#guarda"/><use xlink:href="#guarda" transform="translate(160 0) scale(-1 1)"/>
+  <path d="M80 83L108 112 98 142 80 176 62 142 52 112Z" fill="url(#ouro)" stroke="#652d13" stroke-width="4"/>
+  <path d="M80 94L98 116 80 149 62 116Z" fill="#76140d" stroke="#ffed9d" stroke-width="4"/>
+  <path d="M80 101L68 117 80 135 91 115Z" fill="#ff4d20"/>
+  <path d="M80 104L68 117 81 115Z" fill="#fff8bd"/>
+</svg>
