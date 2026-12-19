@@ -275,12 +275,15 @@
       seat.style.setProperty("--poison", String(Math.min(poison / 9, 1)));
       seat.style.setProperty("--wound", String(Math.min(worst / 20, 1)));
       $(".fs-side", seat).hidden = n < 2 && !$(".fs-icons", seat).innerHTML;
-      const art = el.querySelector(".seat-art img")?.getAttribute("src") || "", img = $(".fs-art", seat);
-      // A arte fica dentro de .fs-inner, que gira com o lugar: a imagem acompanha a posição dos números.
-      if (art && !img) $(".fs-inner", seat).insertAdjacentHTML("afterbegin", `<img class="fs-art" src="${esc(art)}" alt="" decoding="async" referrerpolicy="no-referrer" style="object-position:${focus(art)}">`);
-      else if (img && art && img.getAttribute("src") !== art) { img.src = art; img.style.objectPosition = focus(art); }
-      else if (img && !art) img.remove();
-      seat.classList.toggle("has-art", Boolean(art));
+      // Mantenha cada ilustração em seu próprio enquadramento quando houver parceiros.
+      const art = [...el.querySelectorAll(".seat-art img")].map(img => img.getAttribute("src")).filter(Boolean);
+      const images = [...seat.querySelectorAll(".fs-art")];
+      if (images.length !== art.length || images.some((img,k) => img.getAttribute("src") !== art[k])) {
+        images.forEach(img => img.remove());
+        $(".fs-inner", seat).insertAdjacentHTML("afterbegin", art.map((src, k) =>
+          `<img class="fs-art${art.length > 1 ? " fs-partner-" + k : ""}" src="${esc(src)}" alt="" decoding="async" referrerpolicy="no-referrer" style="object-position:${focus(src)}">`).join(""));
+      }
+      seat.classList.toggle("has-art", art.length > 0);
       const color = el.style.getPropertyValue("--seat-color");
       if (color) seat.style.setProperty("--seat-color", color);
       if (!$(".fs-sheet", seat).hidden) fillSheet(i, true);
@@ -290,7 +293,7 @@
 
   // ---------- Dano de comandante: a mesa em miniatura; tocar no oponente soma 1 (e tira 1 de vida) ----------
   function opponent(s) {
-    const el = seatEl(s), imgs = [...(el?.querySelectorAll(".seat-art img") || [])].map(x => x.getAttribute("src") || "");
+    const el = seatEl(s), imgs = [...(el?.querySelectorAll(".seat-art > *") || [])].map(x => x.getAttribute("src") || "");
     const cards = [...(el?.querySelectorAll(".commander-portrait") || [])].map(x => x.textContent.trim());
     return { name: el?.querySelector("[data-player]")?.value || `Jogador ${s + 1}`, color: el?.style.getPropertyValue("--seat-color") || "#2c3a32", imgs, cards };
   }

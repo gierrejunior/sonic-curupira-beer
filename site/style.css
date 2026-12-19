@@ -2821,6 +2821,81 @@ body[data-ambient="on"] :is(.btn.primary,.tool-door,.guild-room-door):hover{box-
 .fs-swords{display:inline-flex;align-items:center;justify-content:center;gap:4px;line-height:1;min-width:30px;min-height:30px}
 .fs-swords-icon{display:block;flex:none}
 .fs-swords b{font-weight:800}
+/* Catálogo do Scryfall e escolhas de ilustração */
+.catalog-label, .catalog-pager, .art-actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.catalog-label { margin-bottom: 5px; }
+.catalog-label .slot-label { margin: 0; }
+.catalog-label button, .catalog-pager button, .art-actions button, .art-options button {
+  min-height: 42px;
+  min-width: 42px;
+  border: 1px solid #efbf714f;
+  color: var(--gold, #ffd88b);
+  background: #070c18a6;
+  border-radius: 10px;
+  padding: 8px 10px;
+  font: 650 .85rem/1.2 var(--sans);
+  cursor: pointer;
+}
+.catalog-pager { margin-top: 8px; font-size: .84rem; display: grid; grid-template-columns: 42px minmax(0,1fr) 42px; }
+.catalog-pager select {
+  width: 100%; min-width: 0; min-height: 42px; padding: 0 4px;
+  text-align: center; font-size: clamp(.7rem, 3.5vw, .88rem); color: inherit;
+  background-color: #090f19; border: 1px solid #ffffff33; border-radius: 8px;
+}
+.catalog-pager button { font-size: 1.25rem; }
+.catalog-pager button:disabled { opacity: .4; cursor: default; }
+.catalog-pager[hidden], .art-options[hidden] { display: none; }
+.catalog-credit { display: block; color: var(--muted); margin-top: 6px; }
+.commander-dialog .card-search input { min-width: 0; font-size: 1rem; }
+.commander-dialog .card-search input::placeholder { font-size: .84rem; }
+.commander-dialog .card-results { grid-template-columns: minmax(0,1fr); }
+.commander-dialog .card-result, .commander-dialog .picked-card {
+  grid-template-columns: min(32%, 130px) minmax(0,1fr);
+  overflow-wrap: anywhere;
+}
+.commander-dialog .card-result img, .commander-dialog .picked-card img {
+  width: 100%;
+  height: auto;
+  max-height: 125px;
+  aspect-ratio: 1.36;
+  object-position: 50% 30%;
+}
+.art-actions, .art-options { margin-top: 12px; }
+.art-actions button { flex: 1 0 auto; }
+.art-actions [data-arts], .art-options [aria-pressed="true"] { background: #c9943633; border-color: #ecbc67; }
+.art-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(148px, 100%),1fr));
+  grid-auto-rows: max-content;
+  gap: 8px;
+  max-height: 55dvh;
+  overflow-y: auto;
+}
+.art-options button { text-align: left; padding: 6px; }
+.art-options img { display: block; width: 100%; aspect-ratio: 1.37; object-fit: contain; background: #050a10; border-radius: 6px; margin-bottom: 6px; }
+.art-options small { display: block; margin-top: 3px; color: var(--muted); }
+.scan-viewer.commander-dialog { width: min(777px, 98vw); }
+.scan-viewer img { display: block; width: 100%; max-width: 745px; margin: auto; }
+.fs-inner > .fs-art.fs-partner-0, .fs-inner > .fs-art.fs-partner-1 { width: 50%; }
+.fs-inner > .fs-art.fs-partner-1 { left: 50%; }
+@container (aspect-ratio < 1) {
+  .fs-inner > .fs-art.fs-partner-0, .fs-inner > .fs-art.fs-partner-1 { width: 100%; height: 50%; }
+  .fs-inner > .fs-art.fs-partner-1 { left: 0; top: 50%; }
+}
+/* Quadros muito largos: limite a ampliação da arte e suavize a passagem para a cor do jogador. */
+@container (width > 780px) {
+  .fs-inner > img.fs-art[src*="/art_crop/"]:only-of-type {
+    width: 780px;
+    left: calc(50% - 390px);
+    mask-image: linear-gradient(to right, transparent, black 15% 85%, transparent);
+  }
+}
 /* O escudo ocupa o canto do jogador, fora do número e das espadas. */
 .fs-stay:not([hidden]) {
   position: absolute;

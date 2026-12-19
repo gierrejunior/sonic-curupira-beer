@@ -120,6 +120,44 @@ with tempfile.TemporaryDirectory() as tmp:
    expect(shield).to_be_hidden()
    seat(0).locator('.fs-minus').tap()
    expect(seat(0)).to_have_attribute('data-out','true')
+   page.route('https://cards.scryfall.io/**',lambda route:route.abort())
+   # Respostas simuladas para testar a paginação inclusive no limite entre duas páginas da API.
+   page.evaluate("""() => {
+     const original = window.fetch;
+     window.fetch = async (url, options) => {
+       if (!String(url).startsWith('https://api.scryfall.com/')) return original(url, options);
+       const params = new URL(url).searchParams;
+       const card = (id, art) => ({
+         name: 'Comandante ' + id, id: String(id) + art, oracle_id: String(id),
+         illustration_id: art, highres_image: true, artist: 'Artista ' + art,
+         card_faces: [{image_uris: {art_crop: 'https://cards.scryfall.io/art_crop/front/' + id + art + '.jpg'}}],
+       });
+       if (params.get('unique') === 'prints') return Response.json({data: [card(175,'A'),card(175,'B')]});
+       if (!params.get('q').includes('is:commander')) throw Error('Catálogo incorreto');
+       const offset = (Number(params.get('page')) - 1) * 175;
+       return Response.json({total_cards:176, has_more: !offset,
+         data: Array.from({length:offset ? 1 : 175}, (_, i) => card(i + offset, 'A'))});
+     };
+   }""")
+   player = page.locator('.fs-seat').nth(1)
+   player.locator('.fs-name').click()
+   player.locator('[data-open="profile"]').click()
+   slot = page.locator('[data-slot="0"]')
+   slot.locator('[data-browse]').click()
+   expect(slot.locator('[data-pick]')).to_have_count(25)
+   slot.locator('[data-jump]').select_option('175')
+   expect(slot.locator('[data-pick]')).to_have_count(1)
+   slot.locator('[data-pick]').click()
+   slot.locator('[data-arts]').click()
+   slot.locator('[data-art-index="1"]').click()
+   expect(slot.locator('.picked-card')).to_contain_text('Artista B')
+   page.locator('.switch-row').click()
+   second = page.locator('[data-slot="1"]')
+   second.locator('[data-card-name]').fill('Comandante')
+   second.locator('[data-pick="12"]').click()
+   page.locator('[data-save]').click()
+   expect(player.locator('img.fs-art')).to_have_count(2)
+   expect(player.locator('.fs-partner-0')).to_have_attribute('src','https://cards.scryfall.io/art_crop/front/175B.jpg')
    assert not errors,errors;b.close()
  finally: proc.terminate();proc.wait()
 print('fullscreen table ok')

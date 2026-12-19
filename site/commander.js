@@ -54,26 +54,9 @@ function initCommander({ storage, escape, unlock }) {
   function seatArt(p){const cards=(p.comandantes||[]).filter(Boolean);const portrait=memberArt(p.membro);if(!cards.length&&portrait)return `<div class="seat-art seat-art-member" aria-hidden="true"><img src="${escape(portrait)}" alt="" decoding="async"></div>`;return `<div class="seat-art ${cards.length>1?'seat-art-pair':''}" aria-hidden="true">${cards.map(c=>safeArt(c.art)?`<img src="${escape(safeArt(c.art))}" alt="" referrerpolicy="no-referrer" decoding="async">`:'<span class="seat-art-empty"></span>').join('')}</div>`;}
   const profile = (p,seat) => ({membro:memberFor(p?.membro)?.id||"",cor:color(p||{},seat),comandantes:JSON.parse(JSON.stringify(p?.comandantes||[null,null]))});
   const profiles = () => players.map((p,i)=>({...profile(p,i),nome:p.nome}));
-  let profileCache=new Map(), lastLookup=0, lookupBusy=false;
   const recentKey='scb-recent-commanders-v1';
   function recentCards(){const r=storage.get(recentKey,[]);return Array.isArray(r)?r.filter(c=>c&&typeof c.name==='string'&&c.name.length<=180).slice(0,12):[];}
   function rememberCards(cards){const entries=[...cards.filter(Boolean),...recentCards()];const seen=new Set();storage.set(recentKey,entries.filter(c=>{const k=c.name.toLowerCase();if(seen.has(k))return false;seen.add(k);return true;}).slice(0,12));}
-  async function lookupCard(query){
-    const key=query.trim().toLowerCase(); if(key.length<2)throw Error('Digite pelo menos dois caracteres.');
-    if(profileCache.has(key))return profileCache.get(key);
-    if(lookupBusy)throw Error('Aguarde a busca anterior.'); lookupBusy=true;
-    try{const delay=Math.max(0,250-(Date.now()-lastLookup));if(delay)await new Promise(r=>setTimeout(r,delay));lastLookup=Date.now();
-      const u=new URL('https://api.scryfall.com/cards/named');u.searchParams.set('fuzzy',query.trim());
-      const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),9000);let response;
-      try{response=await fetch(u,{headers:{Accept:'application/json'},signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer'});}finally{clearTimeout(timer);}
-      if(response.status===429)throw Error('Limite temporário do Scryfall. Tente mais tarde.');
-      if(!response.ok)throw Error('Carta não encontrada ou serviço indisponível. Confira o nome em inglês.');
-      const d=await response.json(), im=d.image_uris||d.card_faces?.[0]?.image_uris||{};
-      if(typeof d.name!=='string')throw Error('Resposta inválida do Scryfall.');
-      const c={name:d.name.slice(0,180),art:safeArt(im.art_crop),id:String(d.id||''),colors:Array.isArray(d.color_identity)?d.color_identity.filter(x=>['W','U','B','R','G'].includes(x)):[],artist:String(d.artist||d.card_faces?.[0]?.artist||'').slice(0,180),url:typeof d.scryfall_uri==='string'&&d.scryfall_uri.startsWith('https://scryfall.com/card/')?d.scryfall_uri:''};
-      if(profileCache.size>100)profileCache.clear();profileCache.set(key,c);return c;
-    }finally{lookupBusy=false;}
-  }
   function modal(title){
     const d=document.createElement('dialog');d.className='commander-dialog';d.setAttribute('aria-label',title);
     d.innerHTML=`<div class="dialog-bar"><h2>${title}</h2><button type="button" class="icon-btn" data-close aria-label="Fechar">×</button></div><div class="commander-dialog-body"></div>`;
@@ -84,49 +67,319 @@ function initCommander({ storage, escape, unlock }) {
     let draft=profile(p,seat).comandantes; const recent=recentCards();let pendingNames=[draft[0]?.name||"",draft[1]?.name||""]; let selectedMember=memberFor(p.membro)?.id||"";
     body.innerHTML=`<div data-slots></div><fieldset class="guild-member-field"><legend>Membro da guilda (opcional)</legend><div class="guild-member-picker">${guildMembers.map(m=>`<button type="button" class="guild-member-choice" data-member="${m.id}" aria-pressed="${m.id===selectedMember}">${faceHTML(m.id)}<span>${escape(m.name)}</span></button>`).join("")}</div><div class="actions"><button type="button" class="btn secondary" data-member-clear>Sem membro</button></div><p class="muted">O retrato identifica o jogador; a arte do comandante continua em destaque. Fora de uma rodada de Kingdoms, escolher um membro também preenche seu nome.</p></fieldset><label>Cor do assento <input type="color" value="${color(p,seat)}" data-color></label><div class="color-swatches">${palette.map(c=>`<button type="button" style="--swatch:${c}" data-color-value="${c}" aria-label="Cor ${c}"></button>`).join('')}</div><p class="muted" role="status" data-msg></p><button type="button" class="btn primary" data-save>Salvar jogador</button>`;
     const slots=body.querySelector('[data-slots]'), msg=body.querySelector('[data-msg]');
-    function slotHTML(i){const c=draft[i];
-      if(c)return `<section class="commander-slot picked" data-slot="${i}"><span class="slot-label">${i===0?'Comandante':'Segundo comandante'}</span><div class="picked-card">${c.art?`<img src="${escape(c.art)}" alt="">`:`<span class="picked-blank" aria-hidden="true">✦</span>`}<span><strong>${escape(c.name)}</strong>${c.colors?.length?`<small>${escape(c.colors.join(' · '))}</small>`:c.art?'':'<small>sem imagem</small>'}${c.artist?`<small>Arte: ${escape(c.artist)} · Scryfall</small>`:''}</span><button type="button" class="btn secondary" data-change>Trocar</button></div></section>`;
-      return `<section class="commander-slot" data-slot="${i}"><label class="slot-label" for="card-q-${i}">${i===0?'Comandante':'Segundo comandante'}</label><div class="card-search"><input id="card-q-${i}" maxlength="180" data-card-name autocomplete="off" spellcheck="false" enterkeyhint="search" value="${escape(pendingNames[i])}" placeholder="Digite: Atraxa, Edgar, Frodo…" role="combobox" aria-expanded="false" aria-controls="card-res-${i}" aria-autocomplete="list"><ul class="card-results" id="card-res-${i}" role="listbox" hidden></ul></div>${recent.length?`<div class="recent-cards" aria-label="Comandantes recentes">${recent.slice(0,6).map((r,k)=>`<button type="button" class="recent-chip" data-recent-pick="${k}">${r.art?`<img src="${escape(r.art)}" alt="">`:''}<span>${escape(r.name)}</span></button>`).join('')}</div>`:''}</section>`;}
+    function slotHTML(i) {
+      const c = draft[i], label = i ? "Segundo comandante" : "Comandante";
+      if (c) {
+        const art = safeArt(c.art);
+        return `<section class="commander-slot picked" data-slot="${i}">
+          <span class="slot-label">${label}</span>
+          <div class="picked-card">
+            ${art ? `<img src="${escape(art)}" alt="" referrerpolicy="no-referrer">` : '<span class="picked-blank" aria-hidden="true">✦</span>'}
+            <span><strong>${escape(c.name)}</strong>
+              ${c.artist ? `<small>${escape(c.artist)} · Scryfall</small>` : ""}
+              ${c.set ? `<small>${escape(c.set)}${c.hires ? " · Alta resolução" : ""}</small>` : ""}
+              ${!art ? "<small>Sem imagem</small>" : ""}
+            </span>
+          </div>
+          <div class="art-actions">
+            <button type="button" data-arts>Escolher arte</button>
+            ${safeScan(c.scan) ? '<button type="button" data-scan>Ver carta</button>' : ""}
+            <button type="button" data-change>Trocar</button>
+          </div>
+          <div class="art-options" hidden></div>
+        </section>`;
+      }
+      return `<section class="commander-slot" data-slot="${i}">
+        <div class="catalog-label"><label class="slot-label" for="card-q-${i}">${label}</label>
+          <button type="button" data-browse>Ver todos</button></div>
+        <div class="card-search">
+          <input id="card-q-${i}" maxlength="180" data-card-name autocomplete="off" spellcheck="false" enterkeyhint="search"
+            value="${escape(pendingNames[i])}" placeholder="Nome em português ou inglês" role="combobox" aria-expanded="false" aria-controls="card-res-${i}" aria-autocomplete="list">
+          <div class="catalog-pager" hidden></div>
+          <ul class="card-results" id="card-res-${i}" role="listbox" hidden></ul>
+        </div>
+        <small class="catalog-credit">Catálogo do Scryfall${i ? " · Inclui antecedentes" : ""}</small>
+        ${recent.length ? `<div class="recent-cards" aria-label="Comandantes recentes">${recent.slice(0, 6).map((r, k) =>
+          `<button type="button" class="recent-chip" data-recent-pick="${k}">${safeArt(r.art) ? `<img src="${escape(r.art)}" alt="">` : ""}<span>${escape(r.name)}</span></button>`).join("")}</div>` : ""}
+      </section>`;
+    }
     let partner=!!draft[1];
     function drawSlots(){partner=partner||!!draft[1];slots.innerHTML=slotHTML(0)+`<label class="switch-row"><input type="checkbox" data-partner ${partner?'checked':''}><span class="switch" aria-hidden="true"></span><span>Segundo comandante <small>parceiro, background, amigos para sempre…</small></span></label>`+(partner?slotHTML(1):'');}
     drawSlots();
-    // Busca ao vivo no Scryfall (estilo PreCommander): resultados com arte enquanto digita; tocar escolhe.
-    let searchTimer=0,searchCtl=null;const found=new Map();
-    const toCard=d=>{const im=d.image_uris||d.card_faces?.[0]?.image_uris||{};return {name:String(d.name||'').slice(0,180),art:safeArt(im.art_crop),id:String(d.id||''),colors:Array.isArray(d.color_identity)?d.color_identity.filter(x=>['W','U','B','R','G'].includes(x)):[],artist:String(d.artist||d.card_faces?.[0]?.artist||'').slice(0,180),url:typeof d.scryfall_uri==='string'&&d.scryfall_uri.startsWith('https://scryfall.com/card/')?d.scryfall_uri:'',type:String(d.type_line||'').slice(0,120)};};
-    function showResults(slot,html){const list=slot.querySelector('.card-results'),input=slot.querySelector('[data-card-name]');if(!list)return;list.innerHTML=html;list.hidden=!html;input.setAttribute('aria-expanded',String(!!html));}
-    async function search(slot,q){const i=Number(slot.dataset.slot);searchCtl?.abort();searchCtl=new AbortController();const ctl=searchCtl;
-      const manual=`<li role="option"><button type="button" class="card-result manual" data-use-name><span class="picked-blank" aria-hidden="true">✎</span><span><strong>Usar “${escape(q)}”</strong><small>sem imagem</small></span></button></li>`;
-      showResults(slot,`<li class="card-searching" aria-live="polite">Procurando…</li>`);
-      try{const u=new URL('https://api.scryfall.com/cards/search');u.searchParams.set('q',`${q} ${i===0?'is:commander':'(is:commander or t:background)'}`);u.searchParams.set('unique','cards');u.searchParams.set('order','edhrec');
-        const timer=setTimeout(()=>ctl.abort(),8000);let r;try{r=await fetch(u,{headers:{Accept:'application/json'},signal:ctl.signal,credentials:'omit',referrerPolicy:'no-referrer'});}finally{clearTimeout(timer);}
-        if(ctl!==searchCtl||!d.open)return;
-        if(r.status===404){showResults(slot,`<li class="card-searching">Nenhum comandante com esse nome.</li>`+manual);return;}
-        if(!r.ok)throw Error(r.status===429?'Muitas buscas seguidas; espere um instante.':'Scryfall fora do ar agora.');
-        const data=(await r.json()).data;const cards=(Array.isArray(data)?data:[]).slice(0,8).map(toCard).filter(c=>c.name);found.set(i,cards);
-        showResults(slot,cards.map((c,k)=>`<li role="option"><button type="button" class="card-result" data-pick="${k}">${c.art?`<img src="${escape(c.art)}" alt="" loading="lazy">`:`<span class="picked-blank" aria-hidden="true">✦</span>`}<span><strong>${escape(c.name)}</strong><small>${escape(c.type)}</small></span></button></li>`).join('')+manual);
-      }catch(e){if(e.name==='AbortError'&&ctl!==searchCtl)return;if(ctl!==searchCtl)return;showResults(slot,`<li class="card-searching">${escape(e.name==='AbortError'?'Scryfall demorou demais.':e.message||'Sem conexão com o Scryfall.')} Dá para usar só o nome.</li>`+manual);}
+    // A busca por nome e as ilustrações compartilham o limite de requisições do Scryfall.
+    const found = new Map(), pages = new Map(), editions = new Map();
+    let searchTimer, active, lastRequest = 0;
+    function cancelSearch() {
+      clearTimeout(searchTimer);
+      active?.abort();
+      active = null;
     }
-    body.addEventListener('input',e=>{if(!e.target.matches('[data-card-name]'))return;const input=e.target,slot=input.closest('[data-slot]'),i=Number(slot.dataset.slot),q=input.value.trim();pendingNames[i]=input.value;
-      clearTimeout(searchTimer);if(q.length<2){searchCtl?.abort();showResults(slot,'');return;}
-      searchTimer=setTimeout(()=>search(slot,q),260);});
-    body.addEventListener('change',e=>{if(e.target.matches('[data-partner]')){partner=e.target.checked;if(!partner)draft[1]=null,pendingNames[1]='';drawSlots();if(e.target.checked)body.querySelector('[data-slot="1"] input')?.focus();}});
-    body.addEventListener('keydown',e=>{if(!e.target.matches('[data-card-name]'))return;const slot=e.target.closest('[data-slot]');
-      if(e.key==='Enter'){e.preventDefault();slot.querySelector('.card-result')?.click();}
-      if(e.key==='ArrowDown'){e.preventDefault();slot.querySelector('.card-result')?.focus();}
-      if(e.key==='Escape'&&!slot.querySelector('.card-results').hidden){e.preventDefault();e.stopPropagation();showResults(slot,'');}});
-    body.addEventListener('keydown',e=>{if(!e.target.matches('.card-result'))return;const items=[...e.target.closest('.card-results').querySelectorAll('.card-result')],k=items.indexOf(e.target);
-      if(e.key==='ArrowDown'){e.preventDefault();items[k+1]?.focus();}if(e.key==='ArrowUp'){e.preventDefault();(items[k-1]||e.target.closest('[data-slot]').querySelector('input')).focus();}});
-    const choose=(i,c,note)=>{draft[i]=c;pendingNames[i]=c.name;drawSlots();msg.textContent=note;body.querySelector(`[data-slot="${i}"] [data-change]`)?.focus();};
+    d.addEventListener("close", cancelSearch, { once: true });
+    function safeScan(value) {
+      return typeof value === "string" && /^https:\/\/cards\.scryfall\.io\/png\//.test(value) ? value : "";
+    }
+    function toCard(c) {
+      const face = c.card_faces?.[0], im = c.image_uris || face?.image_uris || {};
+      return {
+        name: String(c.name || "").slice(0, 180),
+        printed: String(c.printed_name || face?.printed_name || "").slice(0, 180),
+        oracle: c.oracle_id, id: c.id, illustration: c.illustration_id || face?.illustration_id,
+        art: safeArt(im.art_crop), scan: safeScan(im.png),
+        hires: c.highres_image === true || c.image_status === "highres_scan",
+        artist: String(c.artist || face?.artist || "").slice(0, 180),
+        colors: (c.color_identity || []).filter(x => "WUBRG".includes(x)),
+        type: String(c.type_line || "").slice(0, 150),
+        set: String(c.set_name || "").slice(0, 120),
+        url: c.scryfall_uri?.startsWith("https://scryfall.com/card/") ? c.scryfall_uri : "",
+      };
+    }
+    async function request(query, ctl, page = 1, prints = false) {
+      const delay = lastRequest + 200 - Date.now();
+      if (delay > 0) await new Promise(resolve => setTimeout(resolve, delay));
+      ctl.signal.throwIfAborted();
+      const url = new URL("https://api.scryfall.com/cards/search");
+      url.search = new URLSearchParams({ q: query, unique: prints ? "prints" : "cards", order: prints ? "released" : "name", page });
+      lastRequest = Date.now();
+      const timeout = setTimeout(() => ctl.abort(), 12000);
+      try {
+        const response = await fetch(url, {
+          headers: { Accept: "application/json" }, credentials: "omit", referrerPolicy: "no-referrer", signal: ctl.signal,
+        });
+        if (response.status === 404) return { data: [] };
+        if (response.status === 429) throw Error("Aguarde um instante antes da próxima busca.");
+        if (!response.ok) throw Error("Scryfall indisponível agora.");
+        return await response.json();
+      } finally {
+        clearTimeout(timeout);
+      }
+    }
+    function failure(error) {
+      if (error.name === "AbortError") return "O Scryfall demorou a responder.";
+      return error instanceof TypeError ? "Sem conexão com o Scryfall." : error.message;
+    }
+    const words = q => q.replace(/["\\]/g, " ").trim().split(/\s+/).filter(Boolean).map(w => `"${w}"`).join(" ");
+    function showResults(slot, html) {
+      const list = slot.querySelector(".card-results");
+      list.innerHTML = html;
+      list.hidden = !html;
+      list.scrollTop = 0;
+      slot.querySelector("[data-card-name]").setAttribute("aria-expanded", String(!!html));
+      if (!html) slot.querySelector(".catalog-pager").hidden = true;
+    }
+    async function search(slot, q, offset = 0) {
+      cancelSearch();
+      const i = Number(slot.dataset.slot), ctl = active = new AbortController();
+      const query = [i ? "(is:commander or t:background)" : "is:commander",
+        q ? "(lang:en or lang:pt)" : "", words(q), "prefer:best"].filter(Boolean).join(" ");
+      const pager = slot.querySelector(".catalog-pager");
+      const manual = q ? `<li role="option"><button type="button" class="card-result manual" data-use-name>
+        <span class="picked-blank">✎</span><span>Usar “${escape(q)}” sem imagem</span></button></li>` : "";
+      pager.hidden = true;
+      showResults(slot, '<li class="card-searching" role="status">Buscando no Scryfall…</li>');
+      try {
+        let batch = pages.get(i);
+        if (!batch || batch.query !== query || offset < batch.first || offset >= batch.first + batch.cards.length) {
+          const page = batch?.query === query ? Math.floor(offset / batch.size) + 1 : 1;
+          const result = await request(query, ctl, page);
+          if (active !== ctl || !slot.isConnected || !d.open) return;
+          const cards = result.data.map(toCard);
+          if (!cards.length) {
+            showResults(slot, '<li class="card-searching">Nenhum comandante encontrado.</li>' + manual);
+            return;
+          }
+          const size = page === 1 ? cards.length : batch.size;
+          batch = { query, first: (page - 1) * size, size, cards, total: result.total_cards || cards.length };
+          pages.set(i, batch);
+        }
+        // A página da API contém 175 cartas. Só monte até 25 miniaturas de cada vez.
+        const limit = Math.min(25, batch.size), start = offset - batch.first;
+        const cards = batch.cards.slice(start, start + limit);
+        found.set(i, cards);
+        const end = offset + cards.length;
+        const prev = start ? Math.max(batch.first, offset - limit) : offset - (batch.size % limit || limit);
+        pager.innerHTML = `<button type="button" data-offset="${prev}" aria-label="Resultados anteriores" ${offset ? "" : "disabled"}>←</button>
+          <select data-jump aria-label="Intervalo de resultados">
+            ${Array.from({length: Math.ceil(batch.total / limit)}, (_, k) => {
+              const first = k * limit;
+              return `<option value="${first}" ${offset === first ? "selected" : ""}>${first + 1}–${Math.min(first + limit, batch.total)} de ${batch.total.toLocaleString("pt-BR")}</option>`;
+            }).join("")}
+          </select>
+          <button type="button" data-offset="${end}" aria-label="Próximos resultados" ${end < batch.total ? "" : "disabled"}>→</button>`;
+        pager.hidden = batch.total <= limit;
+        showResults(slot, cards.map((c,k) =>
+          `<li role="option"><button type="button" class="card-result" data-pick="${k}">
+            ${c.art ? `<img src="${escape(c.art)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : '<span class="picked-blank">✦</span>'}
+            <span><strong>${escape(c.printed || c.name)}</strong><small>${escape(c.printed ? c.name : c.type)}</small></span>
+          </button></li>`).join("") + manual);
+      } catch (error) {
+        if (active === ctl && slot.isConnected) showResults(slot, `<li class="card-searching">${escape(failure(error))}</li>` + manual);
+      }
+    }
+    async function illustrations(card, ctl) {
+      const key = card.oracle || card.name;
+      if (editions.has(key)) return editions.get(key);
+      const query = card.oracle ? `oracleid:${card.oracle}` : `!"${card.name.replace(/["\\]/g,"")}"`;
+      const art = new Map();
+      let page = 1, result;
+      do {
+        result = await request(query, ctl, page++, true);
+        for (const entry of result.data) {
+          const c = toCard(entry), id = c.illustration || c.id;
+          if (c.art && (!art.has(id) || (c.hires && !art.get(id).hires))) art.set(id, c);
+        }
+      } while (result.has_more);
+      const choices = [...art.values()].sort((a,b) => Number(b.hires) - Number(a.hires));
+      editions.set(key, choices);
+      return choices;
+    }
+    async function gallery(slot, card) {
+      const panel = slot.querySelector(".art-options");
+      cancelSearch();
+      panel.hidden = !panel.hidden;
+      if (panel.hidden) return;
+      const ctl = active = new AbortController();
+      panel.textContent = "Carregando ilustrações…";
+      try {
+        const choices = await illustrations(card, ctl);
+        if (active !== ctl || !slot.isConnected) return;
+        panel.innerHTML = choices.map((c,k) =>
+          `<button type="button" data-art-index="${k}" aria-pressed="${c.id === card.id}">
+            <img loading="lazy" src="${escape(c.art)}" alt="" referrerpolicy="no-referrer">
+            <strong>${escape(c.artist || c.name)}</strong><small>${escape(c.set)}</small>
+            ${c.hires ? "<small>Alta resolução</small>" : ""}
+          </button>`).join("") || "Nenhuma outra ilustração disponível.";
+      } catch (error) {
+        if (active === ctl) panel.textContent = failure(error);
+      }
+    }
+    body.addEventListener("input", (e) => {
+      if (!e.target.matches("[data-card-name]")) return;
+      const input = e.target, slot = input.closest("[data-slot]"), q = input.value.trim();
+      pendingNames[Number(slot.dataset.slot)] = input.value;
+      cancelSearch();
+      showResults(slot, "");
+      if (q) searchTimer = setTimeout(() => search(slot, q), 380);
+    });
+    body.addEventListener("change", (e) => {
+      if (e.target.matches("[data-jump]")) {
+        const slot = e.target.closest("[data-slot]");
+        return search(slot, slot.querySelector("[data-card-name]").value.trim(), Number(e.target.value));
+      }
+      if (e.target.matches("[data-partner]")) {
+        cancelSearch();
+        partner = e.target.checked;
+        if (!partner) ((draft[1] = null), (pendingNames[1] = ""));
+        drawSlots();
+        if (e.target.checked) body.querySelector('[data-slot="1"] input')?.focus();
+      }
+    });
+    body.addEventListener("keydown", (e) => {
+      if (!e.target.matches("[data-card-name]")) return;
+      const slot = e.target.closest("[data-slot]");
+      if (e.key === "Enter") {
+        e.preventDefault();
+        slot.querySelector(".card-result")?.click();
+      }
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        slot.querySelector(".card-result")?.focus();
+      }
+      if (e.key === "Escape" && !slot.querySelector(".card-results").hidden) {
+        e.preventDefault();
+        e.stopPropagation();
+        cancelSearch();
+        showResults(slot, "");
+      }
+    });
+    body.addEventListener("keydown", (e) => {
+      if (!e.target.matches(".card-result")) return;
+      const items = [...e.target.closest(".card-results").querySelectorAll(".card-result")],
+        k = items.indexOf(e.target);
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        items[k + 1]?.focus();
+      }
+      if (e.key === "ArrowUp") {
+        e.preventDefault();
+        (items[k - 1] || e.target.closest("[data-slot]").querySelector("input")).focus();
+      }
+    });
+    const choose = (i, c, note) => {
+      cancelSearch();
+      draft[i] = c;
+      pendingNames[i] = c.name;
+      drawSlots();
+      msg.textContent = note;
+      body.querySelector(`[data-slot="${i}"] [data-change]`)?.focus();
+    };
     body.onclick=async e=>{const btn=e.target.closest('button');if(!btn)return;
       if(btn.hasAttribute('data-member')||btn.hasAttribute('data-member-clear')){selectedMember=memberFor(btn.dataset.member)?.id||"";for(const b of body.querySelectorAll('[data-member]'))b.setAttribute('aria-pressed',String(b.dataset.member===selectedMember));return;}
       if(btn.dataset.colorValue){body.querySelector('[data-color]').value=btn.dataset.colorValue;return;}
       if(btn.hasAttribute('data-save')){if(!body.querySelector('[data-partner]').checked)draft[1]=null;for(let i=0;i<2;i++){const typed=(pendingNames[i]||'').trim();if(!draft[i]&&typed&&(i===0||body.querySelector('[data-partner]').checked))draft[i]={name:typed.slice(0,180),art:'',colors:[]};}for(let i=0;i<2;i++){const old=p.comandantes?.[i]?.name;if(old&&old!==draft[i]?.name&&players.some(target=>(target.dano?.[seat+i*SECOND]||0)>0)){msg.textContent='Esse comandante já causou dano registrado. Reinicie a partida antes de trocar a carta para preservar os totais.';return;}}if(selectedMember&&visible().some((other,i)=>i!==seat&&other.membro===selectedMember)){msg.textContent='Este membro já está em outro assento.';return;}const memberChanged=p.membro!==selectedMember;const kingdomActive=storage.get('kingdoms-progress-v2',null)?.active===true;if(memberChanged&&selectedMember&&!kingdomActive){p.nome=memberFor(selectedMember).name;}p.membro=selectedMember;p.cor=body.querySelector('[data-color]').value;p.comandantes=draft;rememberCards(draft);d.close();draw();save();announceRoster();grid.querySelector(`[data-seat="${seat}"] [data-profile]`)?.focus({preventScroll:true});return;}
-      const slot=btn.closest('[data-slot]');if(!slot)return;const i=Number(slot.dataset.slot), name=(slot.querySelector('[data-card-name]')?.value||'').trim();
-      if(btn.hasAttribute('data-change')){draft[i]=null;drawSlots();const input=body.querySelector(`[data-slot="${i}"] input`);input?.focus();input?.select();return;}
-      if(btn.dataset.pick!==undefined){const c=found.get(i)?.[Number(btn.dataset.pick)];if(c)choose(i,c,'Pronto. Salve o jogador.');return;}
-      if(btn.hasAttribute('data-use-name')){if(name)choose(i,{name,art:'',colors:[]},'Nome sem imagem. Salve o jogador.');return;}
-      if(btn.dataset.recentPick!==undefined){const c=recent[Number(btn.dataset.recentPick)];if(c)choose(i,JSON.parse(JSON.stringify(c)),'Comandante recente escolhido. Salve o jogador.');return;}
-    };d.showModal();
+      const slot = btn.closest("[data-slot]");
+      if (!slot) return;
+      const i = Number(slot.dataset.slot),
+        name = (slot.querySelector("[data-card-name]")?.value || "").trim();
+      if (btn.hasAttribute("data-browse")) {
+        pendingNames[i] = "";
+        slot.querySelector("[data-card-name]").value = "";
+        return search(slot, "");
+      }
+      if (btn.hasAttribute("data-offset")) return search(slot, name, Number(btn.dataset.offset));
+      if (btn.hasAttribute("data-arts")) return gallery(slot, draft[i]);
+      if (btn.dataset.artIndex !== undefined) {
+        const c = editions.get(draft[i].oracle || draft[i].name)?.[Number(btn.dataset.artIndex)];
+        if (c) choose(i, c, "Arte selecionada. Salve o jogador.");
+        return;
+      }
+      if (btn.hasAttribute("data-scan")) {
+        const card = draft[i], scan = safeScan(card.scan);
+        if (!scan) return;
+        const viewer = modal("Carta completa");
+        viewer.classList.add("scan-viewer");
+        viewer.querySelector(".commander-dialog-body").innerHTML =
+          `<img src="${escape(scan)}" alt="${escape(card.name)}" referrerpolicy="no-referrer">`;
+        viewer.showModal();
+        return;
+      }
+      if (btn.hasAttribute("data-change")) {
+        cancelSearch();
+        draft[i] = null;
+        drawSlots();
+        const input = body.querySelector(`[data-slot="${i}"] input`);
+        input?.focus();
+        input?.select();
+        return;
+      }
+      if (btn.dataset.pick !== undefined) {
+        const c = found.get(i)?.[Number(btn.dataset.pick)];
+        if (!c) return;
+        choose(i, c, "Pronto. Salve o jogador.");
+        if (!c.hires && c.oracle) {
+          const ctl = active = new AbortController();
+          msg.textContent = "Procurando uma impressão mais nítida…";
+          let best;
+          try {
+            const options = await illustrations(c, ctl);
+            best = options.find(x => x.hires && x.illustration === c.illustration) || options.find(x => x.hires);
+          } catch { /* O recorte original ainda pode ser usado. */ }
+          if (active !== ctl || draft[i] !== c || !d.open) return;
+          if (best) choose(i, best, "Arte em alta resolução selecionada. Salve o jogador.");
+          else msg.textContent = "Usando a arte disponível no Scryfall.";
+        }
+        return;
+      }
+      if (btn.hasAttribute("data-use-name")) {
+        if (name) choose(i, { name, art: "", colors: [] }, "Nome sem imagem. Salve o jogador.");
+        return;
+      }
+      if (btn.dataset.recentPick !== undefined) {
+        const c = recent[Number(btn.dataset.recentPick)];
+        if (c) choose(i, JSON.parse(JSON.stringify(c)), "Comandante recente escolhido. Salve o jogador.");
+        return;
+      }
+    };
+    d.showModal();
   }
   function combat(seat){
     const p=players[seat],d=modal('Registrar dano de combate'),body=d.querySelector('.commander-dialog-body');
